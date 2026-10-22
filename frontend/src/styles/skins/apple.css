@@ -78,6 +78,7 @@
 /* ------------------------------------------------------------ dark: obsidian */
 [data-skin="apple"][data-vl-theme="dark"] {
   --apple-glass-bg: rgba(14, 18, 34, 0.75);
+  --apple-glass-bg-stuck: rgba(12, 16, 30, 0.93);
   --apple-glass-border: rgba(255, 255, 255, 0.16);
   --apple-glass-border-strong: rgba(255, 255, 255, 0.28);
   --apple-text-primary: #ffffff;
@@ -104,6 +105,7 @@
   --apple-primary-hover: #0066cc;
   --apple-text-primary: #0f172a;
   --apple-glass-bg: rgba(255, 255, 255, 0.56);
+  --apple-glass-bg-stuck: rgba(255, 255, 255, 0.86);
   --apple-glass-border: rgba(255, 255, 255, 0.65);
   --apple-glass-border-strong: rgba(255, 255, 255, 0.95);
   --apple-text-secondary: rgba(15, 23, 42, 0.82);
@@ -258,6 +260,7 @@
 }
 
 [data-skin="apple"] .vl-topbar.is-stuck {
+  background: var(--apple-glass-bg-stuck);
   border-color: var(--apple-glass-border-strong);
   box-shadow: var(--apple-shadow-pop);
 }
