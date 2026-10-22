@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VideoLingo 10 大定制设计系统全景画廊 · Style Showcase</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles-themes.css">
+  <style>
+    body {
+      background-color: #0E1015;
+      color: #F4F4F6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+      padding: 0;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .showcase-header {
+      background: rgba(18, 20, 26, 0.9);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 16px 32px;
+    }
+
+    .showcase-header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .showcase-title-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .showcase-logo {
+      height: 38px;
+    }
+
+    .showcase-heading h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .showcase-heading p {
+      font-size: 0.8125rem;
+      color: #9496A1;
+      margin: 2px 0 0 0;
+    }
+
+    .showcase-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hero-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .hero-btn-primary {
+      background: linear-gradient(135deg, #2563EB, #1D4ED8);
+      color: #FFFFFF;
+      box-shadow: 0 4px 15px rgba(37, 99, 235, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .hero-btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .hero-btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: #F4F4F6;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .hero-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .showcase-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 36px 32px 80px;
+    }
+
+    .showcase-banner {
+      background: linear-gradient(135deg, #131722 0%, #0F1219 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 36px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .showcase-banner h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .showcase-banner p {
+      font-size: 0.875rem;
+      color: #A1A1AA;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      max-width: 900px;
+    }
+
+    .filter-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-tag {
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #D4D4D8;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-tag:hover, .filter-tag.active {
+      background: #3B82F6;
+      color: #FFFFFF;
+      border-color: #3B82F6;
+    }
+
+    /* Grid of 10 Style Showcase Cards */
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(430px, 1fr));
+      gap: 24px;
+    }
+
+    .showcase-card {
+      background: #151821;
+      border: 1px solid #262B3B;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .showcase-card:hover {
+      transform: translateY(-4px);
+      border-color: #3B82F6;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Top Strip / Swatches */
+    .card-top-strip {
+      height: 8px;
+      width: 100%;
+    }
+
+    .card-inner {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 16px;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .style-title-group h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .style-en-name {
+      font-size: 0.75rem;
+      color: #71717A;
+      font-family: monospace;
+      margin-top: 2px;
+    }
+
+    .style-badge-tag {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Color Palette Bar */
+    .palette-box {
+      display: flex;
+      height: 38px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .palette-cell {
+      flex: 1;
+      display: flex;
+      align-items: flex-end;
+      padding: 4px;
+      transition: flex 0.2s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .palette-cell:hover {
+      flex: 2;
+    }
+
+    .palette-cell span {
+      font-size: 0.5625rem;
+      font-family: monospace;
+      font-weight: 700;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 1px 3px;
+      border-radius: 3px;
+      color: #FFFFFF;
+      white-space: nowrap;
+      opacity: 0.85;
+    }
+
+    /* Style Philosophy & Critique */
+    .style-critique {
+      font-size: 0.8125rem;
+      color: #A1A1AA;
+      line-height: 1.55;
+    }
+
+    /* Mini Live Mock Preview Area */
+    .mini-live-preview {
+      padding: 14px;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mini-stepper {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-step {
+      flex: 1;
+      height: 24px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6875rem;
+      font-weight: 700;
+    }
+
+    .mini-button-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .mini-btn {
+      flex: 1;
+      height: 28px;
+      border-radius: 4px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Metrics Grid */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-label {
+      font-size: 0.6875rem;
+      color: #71717A;
+    }
+
+    .metric-value {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #E4E4E7;
+    }
+
+    /* Card Footer Action */
+    .card-footer-action {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .card-enter-btn {
+      flex: 1;
+      height: 38px;
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      color: #FFFFFF;
+      transition: all 0.2s ease;
+    }
+
+    .card-enter-btn:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Showcase Navigation -->
+  <header class="showcase-header">
+    <div class="showcase-header-inner">
+      <div class="showcase-title-area">
+        <img src="assets/logo.svg" alt="VideoLingo" class="showcase-logo">
+        <div class="showcase-heading">
+          <h1>🎨 VideoLingo 10 大定制设计系统全景画廊</h1>
+          <p>Design Showcase · 探索不同美学流派在 AI 视频双语配音工具中的无限可能</p>
+        </div>
+      </div>
+      <div class="showcase-actions">
+        <a href="index.html" class="hero-btn hero-btn-secondary">← 返回主交互预览</a>
+        <a href="index.html?style=md3-harmony" class="hero-btn hero-btn-primary">进入主设计工坊 ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="showcase-container">
+    <!-- Showcase Banner -->
+    <section class="showcase-banner">
+      <h2><span>✨</span> 为 VideoLingo 量身定制的 10 款艺术与工程美学方案</h2>
+      <p>
+        每一个方案不仅包含独特的配色方案（Color Palette），更深入定制了圆角半径（Corner Radius）、阴影发光（Shadow & Glow）、字体体系（Typography）、步进流程（Pipeline Stepper）以及按钮物理按压交互。点击任意卡片下方的<strong>“一键全景体验”</strong>，即可直接载入完整互动的 VideoLingo 工作台！
+      </p>
+      <div class="filter-tags">
+        <span class="filter-tag active">全部 10 款风格</span>
+        <span class="filter-tag">极简工程</span>
+        <span class="filter-tag">前卫赛博</span>
+        <span class="filter-tag">毛玻璃空间</span>
+        <span class="filter-tag">冷地护眼</span>
+        <span class="filter-tag">复古潮流</span>
+        <span class="filter-tag">奢雅黑金</span>
+        <span class="filter-tag">新野兽波普</span>
+        <span class="filter-tag">极客代码</span>
+        <span class="filter-tag">禅意纸墨</span>
+      </div>
+    </section>
+
+    <!-- The 10 Styles Grid -->
+    <div class="style-grid">
+
+      <!-- 1. MD3 Harmony -->
+      <article class="showcase-card">
+        <div class="card-top-strip" style="background: linear-gradient(90deg, #0284C7, #2563EB, #1E40AF);"></div>
+        <div class="card-inner">
+          <div class="card-title-row">
+            <div class="style-title-group">
+              <h3>1. MD3 黄金微阶</h3>
+              <div class="style-en-name">MD3 Harmony · 官方基线</div>
+            </div>
+            <span class="style-badge-tag" style="background: rgba(37,99,235,0.2); color: #60A5FA;">官方首发基线</span>
+          </div>
+
+          <div class="palette-box">
+            <div class="palette-cell" style="background: #121214;"><span>#121214</span></div>
+            <div class="palette-cell" style="background: #18181B;"><span>#18181B</span></div>
+            <div class="palette-cell" style="background: #0284C7;"><span>#0284C7</span></div>
+            <div class="palette-cell" style="background: #2563EB;"><span>#2563EB</span></div>
+            <div class="palette-cell" style="background: #1E40AF;"><span>#1E40AF</span></div>
+          </div>
+
+          <div class="style-critique">
+            <strong>设计哲学</strong>：Google Material Design 3 规范结合 Zinc 950 中性冷灰底，在 0% 单调蓝与 100% 彩虹杂色间精准标定在 30% 位置，三阶段仅做微冷阶展开。沉稳、克制、官方规范。
+          </div>
+
+          <!-- Mini Preview -->
+          <div class="mini-live-preview" style="background: #18181B; border: 1px solid #38383E;">
+            <div class="mini-stepper">
+              <div class="mini-step" style="background: #0284C7; color: #FFF;">1. 媒体准备</div>
+              <div class="mini-step" style="background: #2563EB; color: #FFF;">2. 字幕翻译</div>
+              <div class="mini-step" style="background: #1E40AF; color: #FFF;">3. 配音混流</div>
+            </div>
+            <div class="mini-button-row">
+              <button class="mini-btn" style="background: #2563EB; color: #FFF; border-radius: 9999px;">开始意译流水线</button>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-item"><span class="metric-label">信息密度</span><span class="metric-value">均衡规整</span></div>
+            <div class="metric-item"><span class="metric-label">护眼指数</span><span class="metric-value">★★★★☆</span></div>
+            <div class="metric-item"><span class="metric-label">适用场景</span><span class="metric-value">标准企业级工具</span></div>
+          </div>
+
+          <div class="card-footer-action">
+            <a href="index.html?style=md3-harmony" class="card-enter-btn" style="background: #2563EB;">一键全景体验 (按 1) →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. Linear Dark -->
+      <article class="showcase-card">
+        <div class="card-top-strip" style="background: linear-gradient(90deg, #5E6AD2, #8B5CF6, #38BDF8);"></div>
+        <div class="card-inner">
+          <div class="card-title-row">
+            <div class="style-title-group">
+              <h3>2. Linear 黑曜极简</h3>
+              <div class="style-en-name">Obsidian Precision · 极简工程</div>
+            </div>
+            <span class="style-badge-tag" style="background: rgba(94,106,210,0.2); color: #A5B4FC;">开发者热捧</span>
+          </div>
+
+          <div class="palette-box">
+            <div class="palette-cell" style="background: #08090A;"><span>#08090A</span></div>
+            <div class="palette-cell" style="background: #0E1015;"><span>#0E1015</span></div>
+            <div class="palette-cell" style="background: #1E2028;"><span>#1E2028</span></div>
+            <div class="palette-cell" style="background: #5E6AD2;"><span>#5E6AD2</span></div>
+            <div class="palette-cell" style="background: #8B5CF6;"><span>#8B5CF6</span></div>
+          </div>
+
+          <div class="style-critique">
+            <strong>设计哲学</strong>：源于 Linear.app 与 Vercel 的纯粹极简工程哲学。极致黑底、超细 1px 微发光边框、锐利倒角（6-7px），去除所有多余装饰，专为深度专注设计。
+          </div>
+
+          <!-- Mini Preview -->
+          <div class="mini-live-preview" style="background: #0E1015; border: 1px solid #1E2028; border-radius: 7px;">
+            <div class="mini-stepper">
+              <div class="mini-step" style="background: #151720; color: #38BDF8; border: 1px solid #23252E; border-radius: 6px;">1. 媒体</div>
+              <div class="mini-step" style="background: #5E6AD2; color: #FFF; border-radius: 6px;">2. 翻译</div>
+              <div class="mini-step" style="background: #151720; color: #8B5CF6; border: 1px solid #23252E; border-radius: 6px;">3. 配音</div>
+            </div>
+            <div class="mini-button-row">
+              <button class="mini-btn" style="background: #5E6AD2; color: #FFF; border-radius: 6px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);">执行字幕任务</button>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-item"><span class="metric-label">信息密度</span><span class="metric-value">高密度紧凑</span></div>
+            <div class="metric-item"><span class="metric-label">护眼指数</span><span class="metric-value">★★★★★</span></div>
+            <div class="metric-item"><span class="metric-label">适用场景</span><span class="metric-value">极客/工程产研</span></div>
+          </div>
+
+          <div class="card-footer-action">
+            <a href="index.html?style=linear-dark" class="card-enter-btn" style="background: #5E6AD2;">一键全景体验 (按 2) →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Cyberpunk HUD -->
+      <article class="showcase-card">
+        <div class="card-top-strip" style="background: linear-gradient(90deg, #00F0FF, #FF007F, #FFE600);"></div>
+        <div class="card-inner">
+          <div class="card-title-row">
+            <div class="style-title-group">
+              <h3>3. 赛博霓虹战术</h3>
+              <div class="style-en-name">Cyber Tactical HUD · 战术终端</div>
+            </div>
+            <span class="style-badge-tag" style="background: rgba(0,240,255,0.2); color: #00F0FF;">战术平显</span>
+          </div>
+
+          <div class="palette-box">
+            <div class="palette-cell" style="background: #050811;"><span>#050811</span></div>
+            <div class="palette-cell" style="background: #080D1D;"><span>#080D1D</span></div>
+            <div class="palette-cell" style="background: #00F0FF;"><span>#00F0FF</span></div>
+            <div class="palette-cell" style="background: #FF007F;"><span>#FF007F</span></div>
+            <div class="palette-cell" style="background: #FFE600;"><span>#FFE600</span></div>
+          </div>
+
+          <div class="style-critique">
+            <strong>设计哲学</strong>：攻壳机动队与科幻战斗机 HUD 平视显示器。四角瞄准准星刻度、等宽数字、电光青绿与霓虹品红光晕，充满未来科技工业的打击感。
+          </div>
+
+          <!-- Mini Preview -->
+          <div class="mini-live-preview" style="background: #080D1D; border: 1px solid #00F0FF; border-radius: 2px; box-shadow: 0 0 10px rgba(0,240,255,0.2);">
+            <div class="mini-stepper">
+              <div class="mini-step" style="background: #0A1326; color: #00F0FF; border: 1px solid #00F0FF; border-radius: 2px;">[ 01 ]</div>
+              <div class="mini-step" style="background: #FF007F; color: #FFF; border-radius: 2px;">[ 02:RUN ]</div>
+              <div class="mini-step" style="background: #0A1326; color: #FFE600; border: 1px solid #FFE600; border-radius: 2px;">[ 03 ]</div>
+            </div>
+            <div class="mini-button-row">
+              <button class="mini-btn" style="background: #00F0FF; color: #050811; border-radius: 2px; font-weight: 800; letter-spacing: 0.05em;">EXECUTE PIPELINE</button>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-item"><span class="metric-label">视觉冲击</span><span class="metric-value">★★★★★</span></div>
+            <div class="metric-item"><span class="metric-label">护眼指数</span><span class="metric-value">★★★☆☆</span></div>
+            <div class="metric-item"><span class="metric-label">适用场景</span><span class="metric-value">科幻/游戏/极客</span></div>
+          </div>
+
+          <div class="card-footer-action">
+            <a href="index.html?style=cyberpunk-hud" class="card-enter-btn" style="background: #00F0FF; color: #050811;">一键全景体验 (按 3) →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. Cupertino Glass -->
+      <article class="showcase-card">
+        <div class="card-top-strip" style="background: linear-gradient(90deg, #38BDF8, #0A84FF, #5E5CE6);"></div>
+        <div class="card-inner">
+          <div class="card-title-row">
+            <div class="style-title-group">
+              <h3>4. 苹果流光毛玻璃</h3>
+              <div class="style-en-name">Cupertino Glass · visionOS</div>
+            </div>
+            <span class="style-badge-tag" style="background: rgba(10,132,255,0.2); color: #38BDF8;">空间计算</span>
+          </div>
+
+          <div class="palette-box">
+            <div class="palette-cell" style="background: #0B0E17;"><span>#0B0E17</span></div>
+            <div class="palette-cell" style="background: #181D2C;"><span>#181D2C</span></div>
+            <div class="palette-cell" style="background: #38BDF8;"><span>#38BDF8</span></div>
+            <div class="palette-cell" style="background: #0A84FF;"><span>#0A84FF</span></div>
+            <div class="palette-cell" style="background: #5E5CE6;"><span>#5E5CE6</span></div>
+          </div>
+
+          <div class="style-critique">
+            <strong>设计哲学</strong>：macOS Sonoma 与 Apple Vision Pro 空间计算流光玻璃。24px 极致圆弧、多层毛玻璃高透模糊与冰霜边缘反光，充满晶莹透亮的优雅。
+          </div>
+
+          <!-- Mini Preview -->
+          <div class="mini-live-preview" style="background: rgba(24, 29, 44, 0.7); border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; backdrop-filter: blur(10px);">
+            <div class="mini-stepper">
+              <div class="mini-step" style="background: rgba(255,255,255,0.08); color: #38BDF8; border-radius: 9999px;">媒体</div>
+              <div class="mini-step" style="background: #0A84FF; color: #FFF; border-radius: 9999px;">翻译</div>
+              <div class="mini-step" style="background: rgba(255,255,255,0.08); color: #5E5CE6; border-radius: 9999px;">配音</div>
+            </div>
+            <div class="mini-button-row">
+              <button class="mini-btn" style="background: #0A84FF; color: #FFF; border-radius: 9999px; box-shadow: 0 4px 12px rgba(10,132,255,0.3);">生成字幕与对齐</button>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-item"><span class="metric-label">材质美感</span><span class="metric-value">★★★★★</span></div>
+            <div class="metric-item"><span class="metric-label">护眼指数</span><span class="metric-value">★★★★☆</span></div>
+            <div class="metric-item"><span class="metric-label">适用场景</span><span class="metric-value">Mac/高阶审美用户</span></div>
+          </div>
+
+          <div class="card-footer-action">
+            <a href="index.html?style=cupertino-glass" class="card-enter-btn" style="background: #0A84FF;">一键全景体验 (按 4) →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. Nordic Aurora -->
+      <article class="showcase-card">
+        <div class="card-top-strip" style="background: linear-gradient(90deg, #81A1C1, #88C0D0, #A3BE8C);"></div>
+        <div class="card-inner">
+          <div class="card-title-row">
+            <div class="style-title-group">
+              <h3>5. 北欧极光极地冷</h3>
+              <div class="style-en-name">Nordic Aurora · Arctic Frost</div>
+            </div>
+            <span class="style-badge-tag" style="background: rgba(136,192,208,0.2); color: #88C0D0;">极度护眼</span>
+          </div>
+
+          <div class="palette-box">
+            <div class="palette-cell" style="background: #242933;"><span>#242933</span></div>
+            <div class="palette-cell" style="background: #2E3440;"><span>#2E3440</span></div>
+            <div class="palette-cell" style="background: #3B4252;"><span>#3B4252</span></div>
+            <div class="palette-cell" style="background: #88C0D0;"><span>#88C0D0</span></div>
+            <div class="palette-cell" style="background: #A3BE8C;"><span>#A3BE8C</span></div>
+          </div>
+
+          <div class="style-critique">
+            <strong>设计哲学</strong>：经典 Nord 极地调色体系。极夜冰海灰蓝搭配清泉青与欧若拉柔粉绿。低饱和哑光质感，长时间连续翻译与字幕精修绝不疲劳。
+          </div>
+
+          <!-- Mini Preview -->
+          <div class="mini-live-preview" style="background: #2E3440; border: 1px solid #3B4252; border-radius: 10px;">
+            <div class="mini-stepper">
+              <div class="mini-step" style="background: #3B4252; color: #81A1C1; border-radius: 8px;">1. 抓取</div>
+              <div class="mini-step" style="background: #88C0D0; color: #242933; border-radius: 8px;">2. 意译</div>
+              <div class="mini-step" style="background: #3B4252; color: #A3BE8C; border-radius: 8px;">3. 渲染</div>
+            </div>
+            <div class="mini-button-row">
+              <button class="mini-btn" style="background: #88C0D0; color: #242933; border-radius: 8px; font-weight: 700;">启动 WhisperX 处理</button>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-item"><span class="metric-label">耐看度</span><span class="metric-value">★★★★★</span></div>
+            <div class="metric-item"><span class="metric-label">护眼指数</span><span class="metric-value">★★★★★</span></div>
+            <div class="metric-item"><span class="metric-label">适用场景</span><span class="metric-value">长时间深度字幕校对</span></div>
+          </div>
+
+          <div class="card-footer-action">
+            <a href="index.html?style=nord-aurora" class="card-enter-btn" style="background: #88C0D0; color: #242933;">一键全景体验 (按 5) →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. Tokyo Synthwave -->
+      <article class="showcase-card">
+        <div class="card-top-strip" style="background: linear-gradient(90deg, #F59E0B, #EC4899, #8B5CF6);"></div>
+        <div class="card-inner">
+          <div class="card-title-row">
+            <div class="style-title-group">
+              <h3>6. 东京蒸气波落日</h3>
+              <div class="style-en-name">Tokyo Synthwave · 80s Retro</div>
+            </div>
+            <span class="style-badge-tag" style="background: rgba(245,158,11,0.2); color: #F59E0B;">80s 浪漫</span>
+          </div>
+
+          <div class="palette-box">
+            <div class="palette-cell" style="background: #120924;"><span>#120924</span></div>
+            <div class="palette-cell" style="background: #1A0D33;"><span>#1A0D33</span></div>
+            <div class="palette-cell" style="background: #F59E0B;"><span>#F59E0B</span></div>
+            <div class="palette-cell" style="background: #D946EF;"><span>#D946EF</span></div>
+            <div class="palette-cell" style="background: #06B6D4;"><span>#06B6D4</span></div>
+          </div>
+
+          <div class="style-critique">
+            <strong>设计哲学</strong>：80 年代复古合成波、落日飞车与迈阿密风云。紫绀午夜底色，加州落日暖金橙与东京霓虹紫罗兰线性渐变，兼具怀旧与时尚辨识度。
+          </div>
+
+          <!-- Mini Preview -->
+          <div class="mini-live-preview" style="background: #1A0D33; border: 1px solid rgba(217,70,239,0.35); border-radius: 12px; box-shadow: 0 0 15px rgba(217,70,239,0.15);">
+            <div class="mini-stepper">
+              <div class="mini-step" style="background: #241246; color: #06B6D4; border-radius: 8px;">媒体</div>
+              <div class="mini-step" style="background: linear-gradient(135deg, #F59E0B, #EC4899); color: #120924; border-radius: 8px;">意译</div>
+              <div class="mini-step" style="background: #241246; color: #D946EF; border-radius: 8px;">配音</div>
+            </div>
+            <div class="mini-button-row">
+              <button class="mini-btn" style="background: linear-gradient(135deg, #F59E0B, #D946EF); color: #120924; border-radius: 8px; font-weight: 700;">开启 AI 意译</button>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-item"><span class="metric-label">艺术个性</span><span class="metric-value">★★★★★</span></div>
+            <div class="metric-item"><span class="metric-label">护眼指数</span><span class="metric-value">★★★☆☆</span></div>
+            <div class="metric-item"><span class="metric-label">适用场景</span><span class="metric-value">音乐/潮酷影视剪辑</span></div>
+          </div>
+
+          <div class="card-footer-action">
+            <a href="index.html?style=tokyo-synthwave" class="card-enter-btn" style="background: linear-gradient(135deg, #F59E0B, #D946EF); color: #120924;">一键全景体验 (按 6) →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 7. Obsidian Gold -->
+      <article class="showcase-card">
+        <div class="card-top-strip" style="background: linear-gradient(90deg, #F5E0A3, #D4AF37, #997819);"></div>
+        <div class="card-inner">
+          <div class="card-title-row">
+            <div class="style-title-group">
+              <h3>7. 黑金奢华旗舰</h3>
+              <div class="style-en-name">Obsidian Gold · Luxury Royal</div>
+            </div>
+            <span class="style-badge-tag" style="background: rgba(212,175,55,0.2); color: #D4AF37;">尊荣典雅</span>
+          </div>
+
+          <div class="palette-box">
+            <div class="palette-cell" style="background: #0B0C0E;"><span>#0B0C0E</span></div>
+            <div class="palette-cell" style="background: #131518;"><span>#131518</span></div>
+            <div class="palette-cell" style="background: #D4AF37;"><span>#D4AF37</span></div>
+            <div class="palette-cell" style="background: #F5E0A3;"><span>#F5E0A3</span></div>
+            <div class="palette-cell" style="background: #997819;"><span>#997819</span></div>
+          </div>
+
+          <div class="style-critique">
+            <strong>设计哲学</strong>：顶级瑞士高级制表与黑金旗舰。哑光黑曜岩底色搭配香槟哑金微光边缘与金属拉丝高光，不媚俗、不浮夸，沉静高贵。
+          </div>
+
+          <!-- Mini Preview -->
+          <div class="mini-live-preview" style="background: #121417; border: 1px solid rgba(212,175,55,0.3); border-radius: 8px; box-shadow: inset 0 1px 0 rgba(245,224,163,0.15);">
+            <div class="mini-stepper">
+              <div class="mini-step" style="background: #181B1F; color: #A39062; border-radius: 6px;">Ⅰ 媒体</div>
+              <div class="mini-step" style="background: #D4AF37; color: #0B0C0E; border-radius: 6px;">Ⅱ 翻译</div>
+              <div class="mini-step" style="background: #181B1F; color: #F5E0A3; border-radius: 6px;">Ⅲ 配音</div>
+            </div>
+            <div class="mini-button-row">
+              <button class="mini-btn" style="background: linear-gradient(135deg, #F5E0A3, #D4AF37); color: #0B0C0E; border-radius: 6px; font-weight: 700;">启动旗舰处理流水线</button>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-item"><span class="metric-label">尊荣质感</span><span class="metric-value">★★★★★</span></div>
+            <div class="metric-item"><span class="metric-label">护眼指数</span><span class="metric-value">★★★★☆</span></div>
+            <div class="metric-item"><span class="metric-label">适用场景</span><span class="metric-value">高端发布会/商务演示</span></div>
+          </div>
+
+          <div class="card-footer-action">
+            <a href="index.html?style=obsidian-gold" class="card-enter-btn" style="background: linear-gradient(135deg, #F5E0A3, #D4AF37); color: #0B0C0E;">一键全景体验 (按 7) →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 8. Neo-Brutalism -->
+      <article class="showcase-card">
+        <div class="card-top-strip" style="background: linear-gradient(90deg, #FDE047, #34D399, #38BDF8);"></div>
+        <div class="card-inner">
+          <div class="card-title-row">
+            <div class="style-title-group">
+              <h3>8. 新野兽撞色波普</h3>
+              <div class="style-en-name">Neo-Brutalism · Pop Block</div>
+            </div>
+            <span class="style-badge-tag" style="background: #FDE047; color: #000; font-weight: 800;">潮流新锐</span>
+          </div>
+
+          <div class="palette-box">
+            <div class="palette-cell" style="background: #F5F2EB;"><span>#F5F2EB</span></div>
+            <div class="palette-cell" style="background: #000000;"><span>#000000</span></div>
+            <div class="palette-cell" style="background: #FDE047;"><span>#FDE047</span></div>
+            <div class="palette-cell" style="background: #34D399;"><span>#34D399</span></div>
+            <div class="palette-cell" style="background: #38BDF8;"><span>#38BDF8</span></div>
+          </div>
+
+          <div class="style-critique">
+            <strong>设计哲学</strong>：当代设计圈大火的 Neo-Brutalism。2.5px 纯黑实体硬框、4px 无模糊物理下沉阴影、纯色几何撞色积木。触感极度真实有趣，令人过目不忘。
+          </div>
+
+          <!-- Mini Preview -->
+          <div class="mini-live-preview" style="background: #FFFFFF; border: 2.5px solid #000000; border-radius: 6px; box-shadow: 4px 4px 0px #000000;">
+            <div class="mini-stepper">
+              <div class="mini-step" style="background: #38BDF8; color: #000; border: 1.5px solid #000; border-radius: 4px;">媒体输入</div>
+              <div class="mini-step" style="background: #FDE047; color: #000; border: 1.5px solid #000; border-radius: 4px;">字幕翻译</div>
+              <div class="mini-step" style="background: #34D399; color: #000; border: 1.5px solid #000; border-radius: 4px;">配音成片</div>
+            </div>
+            <div class="mini-button-row">
+              <button class="mini-btn" style="background: #FDE047; color: #000; border: 2px solid #000; box-shadow: 2px 2px 0px #000; border-radius: 4px; font-weight: 800;">即刻开始制作</button>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-item"><span class="metric-label">趣味互动</span><span class="metric-value">★★★★★</span></div>
+            <div class="metric-item"><span class="metric-label">护眼指数</span><span class="metric-value">★★★☆☆</span></div>
+            <div class="metric-item"><span class="metric-label">适用场景</span><span class="metric-value">年轻群体/创意工坊</span></div>
+          </div>
+
+          <div class="card-footer-action">
+            <a href="index.html?style=neo-brutalism" class="card-enter-btn" style="background: #FDE047; color: #000; border: 2px solid #000;">一键全景体验 (按 8) →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 9. Hacker Matrix -->
+      <article class="showcase-card">
+        <div class="card-top-strip" style="background: linear-gradient(90deg, #047857, #00FF66, #10B981);"></div>
+        <div class="card-inner">
+          <div class="card-title-row">
+            <div class="style-title-group">
+              <h3>9. 绿影矩阵极客流</h3>
+              <div class="style-en-name">Hacker Matrix · Terminal CLI</div>
+            </div>
+            <span class="style-badge-tag" style="background: rgba(0,255,102,0.15); color: #00FF66;">极客工坊</span>
+          </div>
+
+          <div class="palette-box">
+            <div class="palette-cell" style="background: #030A04;"><span>#030A04</span></div>
+            <div class="palette-cell" style="background: #061208;"><span>#061208</span></div>
+            <div class="palette-cell" style="background: #00FF66;"><span>#00FF66</span></div>
+            <div class="palette-cell" style="background: #10B981;"><span>#10B981</span></div>
+            <div class="palette-cell" style="background: #059669;"><span>#059669</span></div>
+          </div>
+
+          <div class="style-critique">
+            <strong>设计哲学</strong>：黑客帝国与 Linux 终端控制台。深黑底色、全站等宽代码字体、代码行号与战术方括号标引 `[ 01::READY ]`，真正的开源工程师生产力之魂。
+          </div>
+
+          <!-- Mini Preview -->
+          <div class="mini-live-preview" style="background: #061208; border: 1px solid rgba(0,255,102,0.4); border-radius: 2px; box-shadow: 0 0 10px rgba(0,255,102,0.1);">
+            <div class="mini-stepper">
+              <div class="mini-step" style="background: #0A1E0D; color: #059669; border: 1px solid #059669; border-radius: 2px; font-family: monospace;">[INPUT]</div>
+              <div class="mini-step" style="background: #00FF66; color: #030A04; border-radius: 2px; font-family: monospace; font-weight: 800;">[RUN:LLM]</div>
+              <div class="mini-step" style="background: #0A1E0D; color: #10B981; border: 1px solid #10B981; border-radius: 2px; font-family: monospace;">[MUX]</div>
+            </div>
+            <div class="mini-button-row">
+              <button class="mini-btn" style="background: #00FF66; color: #030A04; border-radius: 2px; font-family: monospace; font-weight: 800;">>_ RUN_PIPELINE</button>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-item"><span class="metric-label">极客指数</span><span class="metric-value">★★★★★</span></div>
+            <div class="metric-item"><span class="metric-label">护眼指数</span><span class="metric-value">★★★★☆</span></div>
+            <div class="metric-item"><span class="metric-label">适用场景</span><span class="metric-value">程序员/Linux资深玩家</span></div>
+          </div>
+
+          <div class="card-footer-action">
+            <a href="index.html?style=hacker-matrix" class="card-enter-btn" style="background: #00FF66; color: #030A04;">一键全景体验 (按 9) →</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- 10. Paper & Ink Editorial -->
+      <article class="showcase-card">
+        <div class="card-top-strip" style="background: linear-gradient(90deg, #78716C, #C2410C, #272522);"></div>
+        <div class="card-inner">
+          <div class="card-title-row">
+            <div class="style-title-group">
+              <h3>10. 和纸墨书禅意雅</h3>
+              <div class="style-en-name">Paper & Ink · Wabi-Sabi Editorial</div>
+            </div>
+            <span class="style-badge-tag" style="background: #FFEDD5; color: #C2410C;">纸墨印泥</span>
+          </div>
+
+          <div class="palette-box">
+            <div class="palette-cell" style="background: #F6F4ED;"><span>#F6F4ED</span></div>
+            <div class="palette-cell" style="background: #FFFFFF;"><span>#FFFFFF</span></div>
+            <div class="palette-cell" style="background: #C2410C;"><span>#C2410C</span></div>
+            <div class="palette-cell" style="background: #272522;"><span>#272522</span></div>
+            <div class="palette-cell" style="background: #D6CEBE;"><span>#D6CEBE</span></div>
+          </div>
+
+          <div class="style-critique">
+            <strong>设计哲学</strong>：日式和纸、出版物排版、禅意书卷极简。温暖象牙米纸底色，朱砂印泥红与松烟墨黑，书法印章式章戳，宛如一本静谧庄重的艺术设计专著。
+          </div>
+
+          <!-- Mini Preview -->
+          <div class="mini-live-preview" style="background: #FFFFFF; border: 1px solid #D6CEBE; border-radius: 4px;">
+            <div class="mini-stepper">
+              <div class="mini-step" style="background: #F0ECE0; color: #78716C; border-radius: 2px; font-family: serif;">壹·媒体</div>
+              <div class="mini-step" style="background: #C2410C; color: #FFFFFF; border-radius: 2px; font-family: serif;">贰·译文</div>
+              <div class="mini-step" style="background: #F0ECE0; color: #854D0E; border-radius: 2px; font-family: serif;">叁·成片</div>
+            </div>
+            <div class="mini-button-row">
+              <button class="mini-btn" style="background: #C2410C; color: #FFFFFF; border-radius: 4px; font-family: serif; font-weight: 600;">研墨开启字幕润色</button>
+            </div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-item"><span class="metric-label">禅意雅致</span><span class="metric-value">★★★★★</span></div>
+            <div class="metric-item"><span class="metric-label">护眼指数</span><span class="metric-value">★★★★★</span></div>
+            <div class="metric-item"><span class="metric-label">适用场景</span><span class="metric-value">文化纪录片/人文社科</span></div>
+          </div>
+
+          <div class="card-footer-action">
+            <a href="index.html?style=paper-editorial" class="card-enter-btn" style="background: #C2410C; color: #FFFFFF;">一键全景体验 (按 0) →</a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+</body>
+</html>

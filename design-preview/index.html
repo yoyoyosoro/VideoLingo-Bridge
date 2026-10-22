@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-style="cupertino-glass">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VideoLingo - 苹果流光毛玻璃 · VisionOS 动效演示工坊</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="styles.css?v=20261021_v12">
+  <link rel="stylesheet" href="styles-themes.css?v=20261021_v12">
+</head>
+<body data-style="cupertino-glass" data-wallpaper="sonoma">
+
+<!-- Apple Dynamic Vector Wallpaper Canvas Layer -->
+<div class="apple-wallpaper-canvas" id="appleWallpaperCanvas" aria-hidden="true"></div>
+
+<!-- Ambient Fluid Aurora Orbs Layer for Apple Glassmorphism -->
+<div class="ambient-aurora-layer" id="ambientAuroraLayer" aria-hidden="true">
+  <div class="aurora-orb aurora-orb-1"></div>
+  <div class="aurora-orb aurora-orb-2"></div>
+  <div class="aurora-orb aurora-orb-3"></div>
+  <div class="aurora-orb aurora-orb-4"></div>
+</div>
+
+<div class="app-layout">
+  <!-- Top Style Studio Banner (10 大探索风格即时切换栏) -->
+  <aside class="style-studio-banner" id="styleStudioBanner">
+    <div class="studio-banner-inner">
+      <div class="studio-banner-top">
+        <div class="studio-title-badge">
+          <span class="studio-badge-pill">STYLE STUDIO</span>
+          <span class="studio-title-text">VideoLingo 风格探索工坊 · 10 大定制设计系统</span>
+          <span class="studio-key-hint">键盘快捷键 [1 - 9, 0] 瞬时秒切</span>
+        </div>
+        <div class="studio-controls-right">
+          <!-- VisionOS & Apple Wallpaper Controls -->
+          <div class="visionos-fx-toolbar" id="visionosFxToolbar">
+            <!-- Apple Wallpaper Picker -->
+            <div class="apple-wallpaper-toolbar" id="appleWallpaperToolbar" title="切换苹果官方级动态壁纸">
+              <span style="font-size: 0.75rem; font-weight: 700; margin-right: 2px;">🍎 壁纸:</span>
+              <button class="wp-pill active" id="wp_sonoma" onclick="setAppleWallpaper('sonoma')" title="macOS Sonoma 索诺玛暮光">🌅 索诺玛</button>
+              <button class="wp-pill" id="wp_sequoia" onclick="setAppleWallpaper('sequoia')" title="macOS Sequoia 红杉霞光">🌲 红杉</button>
+              <button class="wp-pill" id="wp_visionos" onclick="setAppleWallpaper('visionos')" title="visionOS 空间晶体流光">🌌 空间</button>
+              <button class="wp-pill" id="wp_monterey" onclick="setAppleWallpaper('monterey')" title="macOS Monterey 蒙特利丝带">🌊 蒙特利</button>
+            </div>
+            <button class="fx-pill-btn active" id="btnToggleAurora" onclick="toggleAuroraEffect()" title="切换背景流动极光光晕">✨ 极光: 开</button>
+            <button class="fx-pill-btn active" id="btnToggleTilt" onclick="toggleTiltEffect()" title="切换卡片光标 3D 视差透视">⚡ 3D 透视: 开</button>
+            <button class="fx-pill-btn active" id="btnToggleSound" onclick="toggleSoundEffect()" title="切换苹果玻璃敲击音效">🔊 音效: 开</button>
+            <button class="fx-pill-btn fx-tour-btn" id="btnTour" onclick="startShowcaseTour()" title="自动播放全流程动效演示">▶ 演示巡礼 (Tour)</button>
+          </div>
+          <button class="studio-action-btn" onclick="randomStyle()" title="随机换一个设计风格">🎲 随机风格</button>
+          <button class="studio-action-btn studio-btn-primary" onclick="openStyleModal()" title="查看 10 大设计系统参数与对比手册">📋 风格对比手册</button>
+          <a href="showcase.html" target="_blank" class="studio-action-btn" title="在新窗口打开全景对比画廊">🖼️ 独立画廊全景 ↗</a>
+        </div>
+      </div>
+      
+      <!-- 10 Style Switcher Chips -->
+      <div class="studio-chips-row" id="styleChipsRow">
+        <button class="style-chip" id="chip_md3-harmony" onclick="applyStyle('md3-harmony')">
+          <span class="chip-num">1</span>
+          <span class="chip-dot" style="background: linear-gradient(135deg, #0284C7, #2563EB);"></span>
+          <span class="chip-name">MD3 黄金微阶</span>
+          <span class="chip-tag">基线首发</span>
+        </button>
+
+        <button class="style-chip" id="chip_linear-dark" onclick="applyStyle('linear-dark')">
+          <span class="chip-num">2</span>
+          <span class="chip-dot" style="background: linear-gradient(135deg, #5E6AD2, #8B5CF6);"></span>
+          <span class="chip-name">Linear 黑曜极简</span>
+          <span class="chip-tag">硬核工程</span>
+        </button>
+
+        <button class="style-chip" id="chip_cyberpunk-hud" onclick="applyStyle('cyberpunk-hud')">
+          <span class="chip-num">3</span>
+          <span class="chip-dot" style="background: linear-gradient(135deg, #00F0FF, #FF007F);"></span>
+          <span class="chip-name">赛博霓虹战术</span>
+          <span class="chip-tag">HUD平显</span>
+        </button>
+
+        <button class="style-chip active" id="chip_cupertino-glass" onclick="applyStyle('cupertino-glass')">
+          <span class="chip-num">4</span>
+          <span class="chip-dot" style="background: linear-gradient(135deg, rgba(255,255,255,0.9), #0A84FF);"></span>
+          <span class="chip-name">苹果流光毛玻璃</span>
+          <span class="chip-tag">visionOS</span>
+        </button>
+
+        <button class="style-chip" id="chip_nord-aurora" onclick="applyStyle('nord-aurora')">
+          <span class="chip-num">5</span>
+          <span class="chip-dot" style="background: linear-gradient(135deg, #88C0D0, #A3BE8C);"></span>
+          <span class="chip-name">北欧极光极地冷</span>
+          <span class="chip-tag">Nord护眼</span>
+        </button>
+
+        <button class="style-chip" id="chip_tokyo-synthwave" onclick="applyStyle('tokyo-synthwave')">
+          <span class="chip-num">6</span>
+          <span class="chip-dot" style="background: linear-gradient(135deg, #F59E0B, #D946EF);"></span>
+          <span class="chip-name">东京蒸气波落日</span>
+          <span class="chip-tag">80s怀旧</span>
+        </button>
+
+        <button class="style-chip" id="chip_obsidian-gold" onclick="applyStyle('obsidian-gold')">
+          <span class="chip-num">7</span>
+          <span class="chip-dot" style="background: linear-gradient(135deg, #F5E0A3, #D4AF37);"></span>
+          <span class="chip-name">黑金奢华旗舰</span>
+          <span class="chip-tag">奢雅高贵</span>
+        </button>
+
+        <button class="style-chip" id="chip_neo-brutalism" onclick="applyStyle('neo-brutalism')">
+          <span class="chip-num">8</span>
+          <span class="chip-dot" style="background: #FDE047; border: 1px solid #000;"></span>
+          <span class="chip-name">新野兽撞色波普</span>
+          <span class="chip-tag">硬核黑边</span>
+        </button>
+
+        <button class="style-chip" id="chip_hacker-matrix" onclick="applyStyle('hacker-matrix')">
+          <span class="chip-num">9</span>
+          <span class="chip-dot" style="background: #00FF66; box-shadow: 0 0 5px #00FF66;"></span>
+          <span class="chip-name">绿影矩阵极客流</span>
+          <span class="chip-tag">代码终端</span>
+        </button>
+
+        <button class="style-chip" id="chip_paper-editorial" onclick="applyStyle('paper-editorial')">
+          <span class="chip-num">0</span>
+          <span class="chip-dot" style="background: linear-gradient(135deg, #F6F4ED, #C2410C);"></span>
+          <span class="chip-name">和纸墨书禅意雅</span>
+          <span class="chip-tag">暖纸印泥</span>
+        </button>
+      </div>
+
+      <!-- Active Style Meta Ticker -->
+      <div class="studio-active-meta">
+        <span class="meta-label">当前风格特点：</span>
+        <span class="meta-desc" id="studioStyleDesc">macOS Sonoma 与 visionOS 空间计算美学。多重高透毛玻璃模糊、大圆弧、超细腻漫反射高光与流光极光。</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Top App Bar (MD3) -->
+  <header class="md-top-app-bar">
+    <div class="top-bar-inner">
+      <!-- Brand -->
+      <div class="brand-section">
+        <img src="assets/logo.svg" alt="VideoLingo Logo" class="brand-logo-img">
+        <div class="brand-title-group">
+          <span class="brand-name">VideoLingo</span>
+          <span class="brand-badge">v3.0.3 · Cupertino Glass</span>
+        </div>
+      </div>
+
+      <!-- Quick Links & Distinct Feature Pills -->
+      <div class="top-bar-center">
+        <div class="service-links">
+          <!-- Distinct Green Pill for Free QA Agent -->
+          <a href="https://share.fastgpt.in/chat/share?shareId=066w11n3r9aq6879r4z0v9rh" target="_blank" class="nav-pill-ai">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.65z"/></svg>
+            <span data-i18n="qa_agent">AI 问答助手</span>
+          </a>
+
+          <!-- Distinct Blue Pill for SaaS -->
+          <a href="https://videolingo.io" target="_blank" class="nav-pill-saas">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+            <span>videolingo.io</span>
+          </a>
+
+          <!-- Distinct Carbon-Gold Pill for GitHub Star -->
+          <a href="https://github.com/Huanshere/VideoLingo" target="_blank" class="nav-pill-github">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg>
+            <span data-i18n="star_github">Star on GitHub</span>
+            <span class="star-icon">★ 10k+</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="top-bar-actions">
+        <!-- Display Language Selector -->
+        <div style="width: 130px;">
+          <div class="md-select-container" style="min-height: 38px; height: 38px; padding: 0 10px;">
+            <select id="langSelector">
+              <option value="zh-CN" selected>🇨🇳 简体中文</option>
+              <option value="en">🇺🇸 English</option>
+            </select>
+            <div class="md-select-arrow" style="right: 10px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theme Appearance Toggle (Dark Glass / Light Glass) -->
+        <button id="themeToggleBtn" class="md-button md-button-text md-button-icon-only" onclick="toggleTheme()" title="切换透光亮色/黑曜暗色苹果毛玻璃 (快捷键 T)">
+          <svg id="themeIconSun" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.3 2a10 10 0 0 0-.19 14 9.92 9.92 0 0 0 7.9 4 9.59 9.59 0 0 0 1.9-.19A10 10 0 0 1 12.3 2z"/></svg>
+        </button>
+
+        <!-- Open Settings Drawer Button -->
+        <button id="openSettingsBtn" class="md-button md-button-tonal" style="gap: 6px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          <span data-i18n="settings_title">参数配置</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Body Content -->
+  <main class="main-content">
+    
+    <!-- Apple Glassmorphism Showcase Intro Banner -->
+    <section class="glass-showcase-intro" id="glassShowcaseIntro">
+      <div class="showcase-intro-left">
+        <div class="showcase-sparkle-pill">✨ macOS &amp; visionOS 苹果官方流光壁纸系统</div>
+        <h2 class="showcase-intro-title">苹果流光毛玻璃 · 空间全景工坊</h2>
+        <p class="showcase-intro-desc">
+          已加载官方级矢量动态壁纸与 40px 高透双层物理毛玻璃。UI 全局悬浮于壁纸之上，彻底告别枯燥死白与灰暗泥泞。
+        </p>
+        <!-- Apple Wallpaper Inline Picker -->
+        <div class="apple-wallpaper-inline-picker" style="display: flex; align-items: center; gap: 6px; margin-top: 12px; flex-wrap: wrap;">
+          <span style="font-size: 0.75rem; font-weight: 700; opacity: 0.85;">🍎 切换苹果壁纸：</span>
+          <button class="wp-pill active" id="introWp_sonoma" onclick="setAppleWallpaper('sonoma')">🌅 索诺玛 Sonoma</button>
+          <button class="wp-pill" id="introWp_sequoia" onclick="setAppleWallpaper('sequoia')">🌲 红杉 Sequoia</button>
+          <button class="wp-pill" id="introWp_visionos" onclick="setAppleWallpaper('visionos')">🌌 空间 VisionOS</button>
+          <button class="wp-pill" id="introWp_monterey" onclick="setAppleWallpaper('monterey')">🌊 蒙特利 Monterey</button>
+        </div>
+      </div>
+      <div class="showcase-intro-right">
+        <button class="md-button btn-stage2-filled" id="btnTourIntro" style="height: 42px; padding: 0 20px; font-weight: 700; font-size: 0.875rem;" onclick="startShowcaseTour()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <span>启动全流程动效演示 (Play Tour)</span>
+        </button>
+        <button class="md-button md-button-tonal" style="height: 42px; padding: 0 16px;" onclick="switchState('media_ready')">
+          <span>直接查看媒体成片与声波</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Multi-color Pipeline Stepper (Teal -> Violet -> Amber) -->
+    <div class="pipeline-stepper">
+      <!-- Step 1 (Teal) -->
+      <div class="step-item step-1 active" id="stepperStep1" onclick="switchState('media_ready')">
+        <div class="step-indicator">1</div>
+        <div class="step-content">
+          <span class="step-title" data-i18n="step1_name">视频媒体获取</span>
+          <span class="step-subtitle" data-i18n="step1_sub">下载或上传媒体文件</span>
+        </div>
+      </div>
+
+      <div class="step-separator"></div>
+
+      <!-- Step 2 (Violet) -->
+      <div class="step-item step-2" id="stepperStep2" onclick="switchState('text_running')">
+        <div class="step-indicator">2</div>
+        <div class="step-content">
+          <span class="step-title" data-i18n="step2_name">字幕智能翻译</span>
+          <span class="step-subtitle" data-i18n="step2_sub">WhisperX与多步意译</span>
+        </div>
+      </div>
+
+      <div class="step-separator"></div>
+
+      <!-- Step 3 (Amber) -->
+      <div class="step-item step-3" id="stepperStep3" onclick="switchState('dubbing_running')">
+        <div class="step-indicator">3</div>
+        <div class="step-content">
+          <span class="step-title" data-i18n="step3_name">AI 配音与混流</span>
+          <span class="step-subtitle" data-i18n="step3_sub">TTS合成与音画对齐</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE 1: Media Input Section (Oceanic Teal Theme) -->
+    <section class="md-card card-stage-1" style="margin-bottom: 24px;" id="stage1Card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-header-icon icon-stage-1">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/></svg>
+          </div>
+          <div>
+            <h2 class="card-title" data-i18n="stage1_title">阶段一：视频媒体准备</h2>
+            <p class="card-description" data-i18n="stage1_desc">支持 YouTube 在线视频下载或本地音视频文件上传，支持挂载官方 SRT 原文字幕。</p>
+          </div>
+        </div>
+        <div id="mediaStateBadge">
+          <span class="md-chip badge-stage1" id="mediaReadyChip" style="display: none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            <span data-i18n="media_ready_badge">媒体已就绪</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- View A: Input Form (When no media loaded) -->
+        <div id="mediaInputArea">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div class="md-segmented-button-group">
+              <button class="md-segment-button active" id="tabYtbBtn" onclick="switchMediaTab('ytb')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M10 15l5.19-3L10 9v6m11.56-7.83c.13.47.22 1.1.28 1.9.07.8.1 1.49.1 2.09L22 12c0 2.19-.16 3.8-.44 4.83-.25.9-.83 1.48-1.73 1.73-.47.13-1.33.22-2.65.28-1.3.07-2.49.1-3.59.1L12 19c-4.19 0-6.8-.16-7.83-.44-.9-.25-1.48-.83-1.73-1.73-.13-.47-.22-1.1-.28-1.9-.07-.8-.1-1.49-.1-2.09L2 12c0-2.19.16-3.8.44-4.83.25-.9.83-1.48 1.73-1.73.47-.13 1.33-.22 2.65-.28 1.3-.07 2.49-.1 3.59-.1L12 5c4.19 0 6.8.16 7.83.44.9.25 1.48.83 1.73 1.73z"/></svg>
+                <span data-i18n="tab_youtube">YouTube 链接下载</span>
+              </button>
+              <button class="md-segment-button" id="tabUploadBtn" onclick="switchMediaTab('upload')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+                <span data-i18n="tab_local_upload">本地音视频上传</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- YouTube Form -->
+          <div id="ytbPanel">
+            <div style="display: grid; grid-template-columns: 1fr 180px auto; gap: 16px; align-items: flex-start;">
+              <div class="md-text-field" style="margin-bottom: 0;">
+                <label class="md-text-field-label" data-i18n="input_ytb_url">输入 YouTube 视频链接</label>
+                <div class="md-text-field-container">
+                  <input type="text" id="ytbUrlInput" class="md-text-field-input" placeholder="https://www.youtube.com/watch?v=..." value="https://www.youtube.com/watch?v=kCc8FmEb1nY">
+                </div>
+                <div class="md-text-field-helper" data-i18n="helper_ytb">支持完整链接或短链 (youtu.be)</div>
+              </div>
+
+              <div class="md-select-field" style="margin-bottom: 0;">
+                <label class="md-text-field-label" data-i18n="label_res">目标分辨率</label>
+                <div class="md-select-container">
+                  <select id="ytbResolutionSelect">
+                    <option value="1080" selected>1080p (高清推荐)</option>
+                    <option value="360">360p (快速测试)</option>
+                    <option value="best" data-i18n="opt_best">最佳画质 (Best)</option>
+                  </select>
+                  <div class="md-select-arrow">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+                  </div>
+                </div>
+              </div>
+
+              <div style="padding-top: 23px;">
+                <button class="md-button btn-stage1-filled md-button-large" style="height: 44px;" onclick="triggerDownloadMedia()">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+                  <span data-i18n="btn_download_video">下载视频</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Local Upload Dropzone -->
+          <div id="uploadPanel" style="display: none;">
+            <div class="media-dropzone" onclick="triggerUploadFile()">
+              <div class="dropzone-icon-circle">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/></svg>
+              </div>
+              <div class="dropzone-title" data-i18n="dropzone_title">拖拽音视频文件到此处，或点击浏览选择</div>
+              <div class="dropzone-sub" data-i18n="dropzone_sub">单文件最大支持 4GB · 支持 MP4, MOV, AVI, MKV, FLV, WMV, WEBM, WAV, MP3, FLAC, M4A</div>
+              <button class="md-button btn-stage1-filled">
+                <span data-i18n="btn_browse_files">选择本地文件</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Optional Official SRT Upload Accordion -->
+          <div style="margin-top: 16px; padding: 12px 16px; background-color: var(--md-sys-color-surface-container-low); border-radius: var(--md-sys-shape-corner-medium); border: 1px dashed var(--stage1-color);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--stage1-color);"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12zM6 10h2v2H6zm0 4h8v2H6zm10 0h2v2h-2zm-6-4h8v2h-8z"/></svg>
+                <span style="font-weight: 600; font-size: 0.875rem;" data-i18n="official_srt_title">原文字幕（可选：官方 SRT 挂载）</span>
+              </div>
+              <button class="md-button md-button-outlined" style="height: 32px; font-size: 0.8125rem; border-color: var(--stage1-color); color: var(--stage1-color);" onclick="triggerSrtUpload()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+                <span data-i18n="btn_upload_srt">上传 SRT 文件</span>
+              </button>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); margin-top: 4px;" data-i18n="official_srt_desc">
+              若上传官方 SRT，系统将保留原厂精确时间轴与断句，跳过 Whisper ASR 语音识别直接进入翻译阶段。
+            </div>
+          </div>
+        </div>
+
+        <!-- View B: Loaded Media Preview (When media is ready) -->
+        <div id="mediaLoadedView" style="display: none;">
+          <div class="loaded-media-preview">
+            <div class="loaded-media-player-col">
+              <div class="video-container">
+                <!-- Ambilight Halo (Vision Cinema Mode) -->
+                <div class="ambilight-halo"></div>
+                <!-- Video Placeholder with controls -->
+                <div class="video-screen-mock" onclick="toggleAudioWave('stage1')" title="点击播放/暂停声波模拟" style="cursor: pointer;">
+                  <div class="video-play-btn-mock">
+                    <svg id="stage1PlayIcon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  </div>
+                  <div class="video-mock-title">Why_Greatness_Cannot_Be_Planned_Kenneth_Stanley.mp4</div>
+                  <div class="video-mock-sub">1920 × 1080 · 08:42 · Stereo 48kHz</div>
+                </div>
+                <div class="video-controls-overlay">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="cursor: pointer;" onclick="toggleAudioWave('stage1')"><path d="M8 5v14l11-7z"/></svg>
+                  <span style="font-size: 0.75rem;">00:00 / 08:42</span>
+                  <div style="flex: 1; height: 4px; background: rgba(255,255,255,0.3); border-radius: 2px;">
+                    <div style="width: 25%; height: 100%; background: var(--stage1-color);"></div>
+                  </div>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+                </div>
+              </div>
+
+              <!-- Live Audio Waveform Equalizer (Positioned underneath video player) -->
+              <div class="audio-equalizer-container" id="stage1AudioEqualizer">
+                <div class="equalizer-meta">
+                  <div class="equalizer-icon-pill">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size: 0.8125rem; font-weight: 700; color: #F5F7FA;">原声音轨实时频谱 (Audio Spectrum)</div>
+                    <div style="font-size: 0.6875rem; color: #94A3B8;">48kHz · 24-bit PCM · 高信噪比</div>
+                  </div>
+                </div>
+                <div class="equalizer-bars-group" id="stage1BarsGroup"></div>
+                <button class="md-button md-button-outlined" style="height: 28px; font-size: 0.6875rem; border-color: #38BDF8; color: #38BDF8; border-radius: 9999px;" onclick="toggleAudioWave('stage1')">
+                  <span id="stage1AudioBtnText">⏸ 模拟声波</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="media-metadata-panel">
+              <div>
+                <div style="font-weight: 600; font-size: 0.9375rem; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="color: var(--stage1-color);"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                  <span data-i18n="media_info_title">媒体文件信息</span>
+                </div>
+                <div class="metadata-item">
+                  <span class="metadata-label" data-i18n="meta_source">文件来源</span>
+                  <span class="metadata-value" id="metaSourceVal">YouTube 下载</span>
+                </div>
+                <div class="metadata-item">
+                  <span class="metadata-label" data-i18n="meta_duration">视频时长</span>
+                  <span class="metadata-value">08分 42秒</span>
+                </div>
+                <div class="metadata-item">
+                  <span class="metadata-label" data-i18n="meta_resolution">分辨率</span>
+                  <span class="metadata-value">1080p (1920x1080)</span>
+                </div>
+                <div class="metadata-item">
+                  <span class="metadata-label" data-i18n="meta_srt_mode">原文字幕</span>
+                  <span class="metadata-value" id="metaSrtVal" style="color: var(--stage1-color);">WhisperX 自动识别</span>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 8px; margin-top: 16px;">
+                <button class="md-button md-button-outlined" style="flex: 1;" onclick="switchState('initial')">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                  <span data-i18n="btn_delete_reselect">清除并重新选择</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 2: Subtitle Translation & Generation Section (Iris Violet Theme) -->
+    <section class="md-card card-stage-2" style="margin-bottom: 24px;" id="stage2Card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-header-icon icon-stage-2">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+          </div>
+          <div>
+            <h2 class="card-title" data-i18n="stage2_title">阶段二：字幕生成与多步智能翻译</h2>
+            <p class="card-description" data-i18n="stage2_desc">WhisperX 词级对齐、NLP与LLM语义断句、上下文术语库提取及高质量两阶段翻译。</p>
+          </div>
+        </div>
+        <div id="stage2StatusBadge">
+          <!-- Status pill injected dynamically -->
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- Sub-step checklist with natural cold spectrum accent lines (Teal -> Blue -> Indigo -> Violet -> Emerald) -->
+        <div class="pipeline-steps-checklist">
+          <div class="pipeline-step-row step-accent-1" id="substep_1">
+            <div class="pipeline-step-info">
+              <div class="step-status-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--md-sys-color-outline);"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+              <div>
+                <strong style="font-size: 0.875rem;" data-i18n="substep1_title">1. WhisperX 词级高精转录 (ASR)</strong>
+                <div style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant);" data-i18n="substep1_desc">提取音频高信噪比音轨，执行多音标词级别对齐时间戳</div>
+              </div>
+            </div>
+            <span class="md-chip" style="font-size: 0.75rem; height: 24px;" id="substep1_badge">待开始</span>
+          </div>
+
+          <div class="pipeline-step-row step-accent-2" id="substep_2">
+            <div class="pipeline-step-info">
+              <div class="step-status-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--md-sys-color-outline);"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+              <div>
+                <strong style="font-size: 0.875rem;" data-i18n="substep2_title">2. NLP 与 LLM 语义完整断句</strong>
+                <div style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant);" data-i18n="substep2_desc">基于 Spacy 与语言模型纠正长句、分词并保证语法语义单元完整</div>
+              </div>
+            </div>
+            <span class="md-chip" style="font-size: 0.75rem; height: 24px;" id="substep2_badge">待开始</span>
+          </div>
+
+          <div class="pipeline-step-row step-accent-3" id="substep_3">
+            <div class="pipeline-step-info">
+              <div class="step-status-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--md-sys-color-outline);"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+              <div>
+                <strong style="font-size: 0.875rem;" data-i18n="substep3_title">3. 视频背景摘要与多步反思翻译</strong>
+                <div style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant);" data-i18n="substep3_desc">抽取专业术语表，结合视频语境上下文，多轮意译润色与反思</div>
+              </div>
+            </div>
+            <span class="md-chip" style="font-size: 0.75rem; height: 24px;" id="substep3_badge">待开始</span>
+          </div>
+
+          <div class="pipeline-step-row step-accent-4" id="substep_4">
+            <div class="pipeline-step-info">
+              <div class="step-status-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--md-sys-color-outline);"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+              <div>
+                <strong style="font-size: 0.875rem;" data-i18n="substep4_title">4. 长字幕智能切割与音画时间戳对齐</strong>
+                <div style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant);" data-i18n="substep4_desc">依据视觉排版单行字数限制，精准拆分并平滑时间线</div>
+              </div>
+            </div>
+            <span class="md-chip" style="font-size: 0.75rem; height: 24px;" id="substep4_badge">待开始</span>
+          </div>
+
+          <div class="pipeline-step-row step-accent-5" id="substep_5">
+            <div class="pipeline-step-info">
+              <div class="step-status-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--md-sys-color-outline);"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+              </div>
+              <div>
+                <strong style="font-size: 0.875rem;" data-i18n="substep5_title">5. 生成多规格 SRT 字幕与硬字幕压制</strong>
+                <div style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant);" data-i18n="substep5_desc">生成原文、译文及双语字幕；若开启烧录则合成进入视频</div>
+              </div>
+            </div>
+            <span class="md-chip" style="font-size: 0.75rem; height: 24px;" id="substep5_badge">待开始</span>
+          </div>
+        </div>
+
+        <!-- Inputs before start -->
+        <div id="stage2ParamsForm">
+          <div class="md-text-field">
+            <label class="md-text-field-label" data-i18n="input_video_style">视频背景说明 / 翻译风格偏好（选填）</label>
+            <div class="md-text-field-container" style="min-height: 84px; padding: 10px 14px;">
+              <textarea id="videoStyleInput" class="md-text-field-input" rows="3" placeholder="例如：“关于强化学习与进化算法的学术演讲，风格专业严谨，保留专有名词例如 Novelty Search”" style="resize: vertical;"></textarea>
+            </div>
+            <div class="md-text-field-helper" data-i18n="helper_video_style">
+              例如：“关于强化学习与进化算法的学术演讲，风格专业严谨，保留专有名词例如 Novelty Search”
+            </div>
+          </div>
+
+          <!-- Collapsible Subtitle Length Tuning -->
+          <details style="margin-bottom: 20px; background-color: var(--md-sys-color-surface-container-low); border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium); padding: 12px 16px;">
+            <summary style="font-weight: 600; font-size: 0.875rem; cursor: pointer; color: var(--stage2-color); display: flex; align-items: center; gap: 6px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+              <span data-i18n="tuning_title">字幕长度微调 (Subtitle Length Tuning)</span>
+            </summary>
+            <div style="margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+              <div>
+                <label style="font-size: 0.8125rem; font-weight: 500; display: block; margin-bottom: 4px;" data-i18n="split_label">max_split_length (粗切词数/Token)</label>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <input type="range" min="8" max="60" value="20" style="flex: 1; accent-color: var(--stage2-color);" id="splitRange" oninput="document.getElementById('splitVal').innerText = this.value">
+                  <span id="splitVal" style="font-weight: 700; width: 32px; color: var(--stage2-color);">20</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); margin-top: 2px;" data-i18n="split_hint">建议 18-25。过小断句碎影响翻译，过长不利对齐。</div>
+              </div>
+              <div>
+                <label style="font-size: 0.8125rem; font-weight: 500; display: block; margin-bottom: 4px;" data-i18n="length_label">max_length (字幕单行最大字符数)</label>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <input type="range" min="20" max="150" value="75" style="flex: 1; accent-color: var(--stage2-color);" id="lengthRange" oninput="document.getElementById('lengthVal').innerText = this.value">
+                  <span id="lengthVal" style="font-weight: 700; width: 32px; color: var(--stage2-color);">75</span>
+                </div>
+                <div style="font-size: 0.75rem; color: var(--md-sys-color-on-surface-variant); margin-top: 2px;" data-i18n="length_hint">建议 50-90。偏小画面留白清爽，偏大可容纳完整句。</div>
+              </div>
+            </div>
+          </details>
+
+          <!-- Distinct Violet Filled Action Button for AI Translation -->
+          <button class="md-button btn-stage2-filled md-button-large" style="width: 100%;" onclick="startTextProcessing()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <span data-i18n="btn_start_subtitles">开始生成与翻译字幕</span>
+          </button>
+        </div>
+
+        <!-- Task Running Controller (Dynamic) -->
+        <div id="textTaskProgressPanel" class="task-running-banner" style="display: none;">
+          <div class="task-running-header">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="task-status-badge running" id="taskStatusPill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+                <span id="taskStatusText">正在执行任务</span>
+              </span>
+              <strong style="font-size: 0.9375rem;" id="taskCurrentStepLabel">(2/5) Sentence segmentation using NLP and LLM</strong>
+            </div>
+            <span style="font-size: 0.875rem; font-weight: 700; color: var(--stage2-color);" id="taskProgressPercent">45%</span>
+          </div>
+
+          <div class="md-linear-progress laser-progress-bar" style="margin-bottom: 16px;">
+            <div class="md-linear-progress-bar" id="taskProgressBar" style="width: 45%;"></div>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button class="md-button md-button-outlined" id="taskPauseBtn" onclick="toggleTaskPause()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span id="taskPauseBtnLabel">暂停</span>
+            </button>
+            <button class="md-button md-button-danger" onclick="stopTask()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>
+              <span>停止</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Completed Subtitle Results Section (Dynamic) -->
+        <div id="textDonePanel" style="display: none; margin-top: 16px;">
+          <!-- Dual-language Subtitle Inspection Box -->
+          <div style="margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <div style="font-weight: 600; font-size: 0.9375rem; display: flex; align-items: center; gap: 6px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--stage2-color);"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                <span data-i18n="sub_compare_title">双语字幕成果预览</span>
+              </div>
+              <span style="font-size: 0.75rem; color: var(--stage2-color); font-weight: 600;" data-i18n="sub_compare_count">已生成 128 条时间戳对齐字幕</span>
+            </div>
+
+            <div class="subtitle-preview-box">
+              <table class="subtitle-table">
+                <thead>
+                  <tr>
+                    <th style="width: 150px;" data-i18n="th_time">时间戳</th>
+                    <th data-i18n="th_original">英文原句 (WhisperX + NLP)</th>
+                    <th data-i18n="th_translated">中文意译 (LLM 反思润色)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="subtitle-timestamp">00:00:01 → 00:00:04</span></td>
+                    <td>Today I want to share a paradoxical idea about achievement.</td>
+                    <td>今天我想和大家分享一个关于“取得成就”的<span class="term-highlight">悖论</span>。</td>
+                  </tr>
+                  <tr>
+                    <td><span class="subtitle-timestamp">00:00:04 → 00:00:08</span></td>
+                    <td>Greatness cannot be planned in the way we traditionally believe.</td>
+                    <td>伟大的创造并不能按照我们传统设想的方式被规划出来。</td>
+                  </tr>
+                  <tr>
+                    <td><span class="subtitle-timestamp">00:00:08 → 00:00:13</span></td>
+                    <td>If you set a fixed objective, you might completely blind yourself to the stepping stones.</td>
+                    <td>如果你设定了过于僵化的目标，反而可能彻底错失真正通往突破的<span class="term-highlight">垫脚石</span>。</td>
+                  </tr>
+                  <tr>
+                    <td><span class="subtitle-timestamp">00:00:13 → 00:00:18</span></td>
+                    <td>This concept comes from evolutionary computation and novelty search.</td>
+                    <td>这一理念源于演化计算以及<span class="term-highlight">新奇性探索搜索 (Novelty Search)</span>。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Download & Export Controls -->
+          <div style="background-color: var(--md-sys-color-surface-container-low); border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-medium); padding: 16px;">
+            <div style="font-weight: 600; font-size: 0.9375rem; margin-bottom: 12px;" data-i18n="download_subs_title">字幕文件导出与下载</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;">
+              <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 0.875rem; cursor: pointer;">
+                  <input type="checkbox" checked id="chk_trans" style="accent-color: var(--stage2-color);">
+                  <span>中文翻译 (trans.srt)</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 0.875rem; cursor: pointer;">
+                  <input type="checkbox" checked id="chk_src" style="accent-color: var(--stage2-color);">
+                  <span>英文原版 (src.srt)</span>
+                </label>
+                <label style="display: flex; align-items: center; gap: 6px; font-size: 0.875rem; cursor: pointer;">
+                  <input type="checkbox" checked id="chk_bilingual" style="accent-color: var(--stage2-color);">
+                  <span>双语对照 (src_trans.srt)</span>
+                </label>
+              </div>
+
+              <div style="display: flex; gap: 10px;">
+                <button class="md-button btn-stage2-filled" onclick="simulateDownloadSubtitles()">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+                  <span data-i18n="btn_download_zip">打包下载字幕 (ZIP)</span>
+                </button>
+                <button class="md-button md-button-tonal" onclick="archiveTask()">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5L6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z"/></svg>
+                  <span data-i18n="btn_archive">归档到历史 (Archive)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 3: AI Dubbing Section (Warm Amber / Sunset Theme) -->
+    <section class="md-card card-stage-3" style="margin-bottom: 24px;" id="stage3Card">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="card-header-icon icon-stage-3">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+          </div>
+          <div>
+            <h2 class="card-title" data-i18n="stage3_title">阶段三：AI 配音合成与音画混流</h2>
+            <p class="card-description" data-i18n="stage3_desc">依据分句精确时间戳生成高自然度语音并混流对齐。</p>
+          </div>
+        </div>
+        <div id="stage3StatusBadge">
+          <span class="md-chip" id="dubbingLockChip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+            <span data-i18n="stage3_locked">需先完成字幕生成</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div id="dubbingContentArea" style="opacity: 0.6; pointer-events: none;">
+          <!-- Dubbing Engine Card -->
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background-color: var(--stage3-badge-bg); border-radius: var(--md-sys-shape-corner-medium); border: 1px solid var(--stage3-container); margin-bottom: 16px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="md-chip badge-stage3" style="font-weight: 600;">Azure TTS · 云希 (Yunxi Neural)</span>
+              <span style="font-size: 0.8125rem; color: var(--md-sys-color-on-surface-variant);" data-i18n="dubbing_engine_hint">可在右侧“参数配置”中切换为 SiliconFlow FishTTS 或 CosyVoice2</span>
+            </div>
+            <button class="md-button md-button-text" style="color: var(--stage3-color); font-weight: 600;" onclick="openDrawerTab('dubbing')">
+              <span data-i18n="btn_change_voice">更换音色</span>
+            </button>
+          </div>
+
+          <!-- Dubbing Steps List with Cohesive Navy/Blue Accents -->
+          <div class="pipeline-steps-checklist" style="margin-bottom: 20px;">
+            <div class="pipeline-step-row" style="border-left: 3px solid #0284C7;" id="dubstep_1">
+              <div class="pipeline-step-info">
+                <span class="step-status-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--md-sys-color-outline);"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+                <span style="font-size: 0.875rem;" data-i18n="dubstep1">1. 生成音频切片任务 (Generate audio tasks & chunks)</span>
+              </div>
+            </div>
+            <div class="pipeline-step-row" style="border-left: 3px solid #2563EB;" id="dubstep_2">
+              <div class="pipeline-step-info">
+                <span class="step-status-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--md-sys-color-outline);"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+                <span style="font-size: 0.875rem;" data-i18n="dubstep2">2. 提取原视频参考音频 (Extract reference audio)</span>
+              </div>
+            </div>
+            <div class="pipeline-step-row" style="border-left: 3px solid #1D4ED8;" id="dubstep_3">
+              <div class="pipeline-step-info">
+                <span class="step-status-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--md-sys-color-outline);"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+                <span style="font-size: 0.875rem;" data-i18n="dubstep3">3. TTS 批量音频生成与分段拼接 (Gen & merge audio chunks)</span>
+              </div>
+            </div>
+            <div class="pipeline-step-row" style="border-left: 3px solid #1E40AF;" id="dubstep_4">
+              <div class="pipeline-step-info">
+                <span class="step-status-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--md-sys-color-outline);"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+                <span style="font-size: 0.875rem;" data-i18n="dubstep4">4. 人声与背景伴奏声像平衡 (Merge full audio & normalize)</span>
+              </div>
+            </div>
+            <div class="pipeline-step-row" style="border-left: 3px solid #0369A1;" id="dubstep_5">
+              <div class="pipeline-step-info">
+                <span class="step-status-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="color: var(--md-sys-color-outline);"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+                <span style="font-size: 0.875rem;" data-i18n="dubstep5">5. 最终配音音轨合成至成片 (Mux final audio into video)</span>
+              </div>
+            </div>
+          </div>
+
+          <button id="startDubbingBtn" class="md-button btn-stage3-filled md-button-large" style="width: 100%;" onclick="startDubbingTask()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+            <span data-i18n="btn_start_dubbing">开始 AI 智能配音</span>
+          </button>
+        </div>
+
+        <!-- Dubbing Progress (Dynamic) -->
+        <div id="dubbingProgressPanel" class="task-running-banner" style="display: none;">
+          <div class="task-running-header">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="task-status-badge badge-stage3">
+                <span data-i18n="badge_dubbing_running">配音生成中</span>
+              </span>
+              <strong style="font-size: 0.9375rem;" id="dubbingStepLabel">(3/5) Generating audio chunk (18/32)...</strong>
+            </div>
+            <span style="font-size: 0.875rem; font-weight: 700; color: var(--stage3-color);">68%</span>
+          </div>
+          <div class="md-linear-progress" style="margin-bottom: 16px;">
+            <div class="md-linear-progress-bar" style="width: 68%; background: var(--stage3-gradient);"></div>
+          </div>
+          <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button class="md-button md-button-outlined" onclick="toggleDubbingPause()">
+              <span>暂停</span>
+            </button>
+            <button class="md-button md-button-danger" onclick="stopDubbingTask()">
+              <span>停止</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dubbing Done Final Video (Dynamic) -->
+        <div id="dubbingDonePanel" style="display: none; margin-top: 16px;">
+          <div style="background-color: var(--md-sys-color-success-container); color: var(--md-sys-color-on-success-container); padding: 12px 16px; border-radius: var(--md-sys-shape-corner-small); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            <strong data-i18n="dubbing_success_text">AI 配音与成片渲染完成！可在下方试听成片或下载。</strong>
+          </div>
+
+          <div class="loaded-media-preview" style="margin-bottom: 16px;">
+            <div class="loaded-media-player-col">
+              <div class="video-container">
+                <!-- Ambilight Halo (Vision Cinema Mode) -->
+                <div class="ambilight-halo"></div>
+                <div class="video-screen-mock" onclick="toggleAudioWave('stage3')" title="点击播放/暂停 AI 配音声谱" style="cursor: pointer;">
+                  <div class="video-play-btn-mock">
+                    <svg id="stage3PlayIcon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                  </div>
+                  <div class="video-mock-title">output_dub.mp4 (AI 中文配音成片)</div>
+                  <div class="video-mock-sub">双语音轨 · 智能语速缩放对齐 · 压制双语硬字幕</div>
+                </div>
+              </div>
+
+              <!-- Live Audio Waveform Equalizer for Dubbing (Positioned underneath video player) -->
+              <div class="audio-equalizer-container" id="stage3AudioEqualizer">
+                <div class="equalizer-meta">
+                  <div class="equalizer-icon-pill" style="background: rgba(94, 92, 230, 0.25); color: #A78BFA;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size: 0.8125rem; font-weight: 700; color: #F5F7FA;">TTS 合成人声声谱 (Yunxi Neural 动态频谱)</div>
+                    <div style="font-size: 0.6875rem; color: #94A3B8;">实时响度动态平滑 · 语速自适应 1.08x</div>
+                  </div>
+                </div>
+                <div class="equalizer-bars-group" id="stage3BarsGroup"></div>
+                <button class="md-button md-button-outlined" style="height: 28px; font-size: 0.6875rem; border-color: #5E5CE6; color: #A78BFA; border-radius: 9999px;" onclick="toggleAudioWave('stage3')">
+                  <span id="stage3AudioBtnText">⏸ 试听配音波形</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="media-metadata-panel">
+              <div>
+                <div style="font-weight: 600; font-size: 0.9375rem; margin-bottom: 12px;" data-i18n="final_info_title">成片文件详情</div>
+                <div class="metadata-item">
+                  <span class="metadata-label">输出文件</span>
+                  <span class="metadata-value">output/output_dub.mp4</span>
+                </div>
+                <div class="metadata-item">
+                  <span class="metadata-label">音频格式</span>
+                  <span class="metadata-value">AAC 192kbps (Stereo)</span>
+                </div>
+                <div class="metadata-item">
+                  <span class="metadata-label">语速自适应</span>
+                  <span class="metadata-value" style="color: var(--md-sys-color-success);">平滑对齐完成 (0.9x ~ 1.25x)</span>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;">
+                <button class="md-button btn-stage3-filled" onclick="simulateDownloadFinalVideo()">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg>
+                  <span data-i18n="btn_download_final">下载成片 (output_dub.mp4)</span>
+                </button>
+                <div style="display: flex; gap: 8px;">
+                  <button class="md-button md-button-outlined" style="flex: 1;" onclick="deleteDubbingFiles()">
+                    <span data-i18n="btn_delete_dub">清除配音重试</span>
+                  </button>
+                  <button class="md-button md-button-tonal" style="flex: 1;" onclick="archiveTask()">
+                    <span data-i18n="btn_archive">归档历史</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Settings Navigation Drawer (MD3 Modal Sheet) -->
+  <div class="settings-drawer-backdrop" id="drawerBackdrop" onclick="closeSettingsDrawer()"></div>
+  <aside class="settings-drawer" id="settingsDrawer">
+    <div class="drawer-header">
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="color: var(--md-sys-color-primary);"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <span style="font-weight: 600; font-size: 1.125rem;" data-i18n="drawer_title">全局参数配置中心</span>
+      </div>
+      <button class="md-button md-button-text md-button-icon-only" onclick="closeSettingsDrawer()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Group 1: LLM Settings -->
+      <div class="drawer-section">
+        <div class="drawer-section-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16.5C21 16.88 20.79 17.21 20.47 17.38L12.57 21.82C12.41 21.94 12.21 22 12 22C11.79 22 11.59 21.94 11.43 21.82L3.53 17.38C3.21 17.21 3 16.88 3 16.5V7.5C3 7.12 3.21 6.79 3.53 6.62L11.43 2.18C11.59 2.06 11.79 2 12 2C12.21 2 12.41 2.06 12.57 2.18L20.47 6.62C20.79 6.79 21 7.12 21 7.5V16.5Z"/></svg>
+          <span data-i18n="cfg_llm_title">大模型配置 (LLM API)</span>
+        </div>
+
+        <div class="md-select-field">
+          <label class="md-text-field-label">API 协议类型</label>
+          <div class="md-select-container">
+            <select id="cfgApiProtocol" onchange="handleProtocolChange(this.value)">
+              <option value="cc_switch" selected>CC Switch · Claude Code (本地路由)</option>
+              <option value="openai">OpenAI Compatible (如 DeepSeek, GPT-4o)</option>
+              <option value="anthropic">Claude Messages API (原生 Anthropic)</option>
+            </select>
+            <div class="md-select-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div id="cfgCcSwitchPanel">
+          <div class="md-text-field">
+            <label class="md-text-field-label">CC Switch Local URL</label>
+            <div class="md-text-field-container">
+              <input type="text" class="md-text-field-input" id="cfgCcUrl" value="http://127.0.0.1:15721">
+            </div>
+          </div>
+        </div>
+
+        <div id="cfgStandardApiPanel" style="display: none;">
+          <div class="md-text-field">
+            <label class="md-text-field-label">API Key</label>
+            <div class="md-text-field-container">
+              <input type="password" class="md-text-field-input" id="cfgApiKey" value="sk-f529d4c8e3ccd1b69cb85c24a04a5ce8">
+            </div>
+          </div>
+          <div class="md-text-field">
+            <label class="md-text-field-label">Base URL</label>
+            <div class="md-text-field-container">
+              <input type="text" class="md-text-field-input" id="cfgBaseUrl" value="https://api.openai.com/v1">
+            </div>
+          </div>
+        </div>
+
+        <div class="md-select-field">
+          <label class="md-text-field-label">MODEL 映射模型</label>
+          <div class="md-select-container">
+            <select id="cfgModelSelect">
+              <option value="sonnet" selected>Claude 3.7 Sonnet (推荐)</option>
+              <option value="opus">Claude 3.5 Opus</option>
+              <option value="haiku">Claude 3.5 Haiku</option>
+              <option value="gpt-4o">GPT-4o</option>
+              <option value="deepseek-chat">DeepSeek-V3</option>
+            </select>
+            <div class="md-select-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="md-select-field">
+          <label class="md-text-field-label">Reasoning Effort (思考强度)</label>
+          <div class="md-select-container">
+            <select id="cfgReasoningSelect">
+              <option value="default" selected>Auto / Default (遵循模型)</option>
+              <option value="off">关闭思考 (Thinking Off)</option>
+              <option value="low">Low (轻度推理)</option>
+              <option value="medium">Medium (中度推理)</option>
+              <option value="high">High (深度思考)</option>
+            </select>
+            <div class="md-select-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-top: 10px;">
+          <button class="md-button md-button-outlined" style="flex: 1;" onclick="simulateCheckApi()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <span data-i18n="btn_check_api">连通性测试 (Check API)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Group 2: Subtitles & ASR Settings -->
+      <div class="drawer-section">
+        <div class="drawer-section-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/></svg>
+          <span data-i18n="cfg_sub_title">语音识别与翻译 (ASR & Subtitles)</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="md-select-field">
+            <label class="md-text-field-label">Recog Lang (识别语言)</label>
+            <div class="md-select-container">
+              <select id="cfgRecogLang">
+                <option value="en" selected>🇺🇸 English</option>
+                <option value="zh">🇨🇳 简体中文</option>
+                <option value="ja">🇯🇵 日本語</option>
+                <option value="auto">Auto 自动检测</option>
+              </select>
+              <div class="md-select-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg></div>
+            </div>
+          </div>
+
+          <div class="md-text-field">
+            <label class="md-text-field-label">Target Lang (目标翻译)</label>
+            <div class="md-text-field-container">
+              <input type="text" class="md-text-field-input" id="cfgTargetLang" value="简体中文">
+            </div>
+          </div>
+        </div>
+
+        <div class="md-select-field">
+          <label class="md-text-field-label">WhisperX 运行时</label>
+          <div class="md-select-container">
+            <select id="cfgWhisperRuntime">
+              <option value="local" selected>Local (本地 GPU 显存 >8GB)</option>
+              <option value="elevenlabs">ElevenLabs (云端高精转录 API)</option>
+            </select>
+            <div class="md-select-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg></div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px;">
+          <label class="md-switch">
+            <input type="checkbox" id="cfgDemucsToggle">
+            <div class="md-switch-track"><div class="md-switch-thumb"></div></div>
+            <span class="md-switch-label" data-i18n="switch_demucs">Demucs 人声分离增强（推荐嘈杂背景）</span>
+          </label>
+
+          <label class="md-switch">
+            <input type="checkbox" id="cfgBurnSubToggle" checked>
+            <div class="md-switch-track"><div class="md-switch-thumb"></div></div>
+            <span class="md-switch-label" data-i18n="switch_burn">压制硬字幕到成片 (Burn-in Subtitles)</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Group 3: Dubbing TTS Settings -->
+      <div class="drawer-section" id="drawerDubbingSection">
+        <div class="drawer-section-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/></svg>
+          <span data-i18n="cfg_dub_title">配音合成 (TTS Dubbing)</span>
+        </div>
+
+        <div class="md-select-field">
+          <label class="md-text-field-label">TTS 引擎方式</label>
+          <div class="md-select-container">
+            <select id="cfgTtsMethod">
+              <option value="azure_tts" selected>Azure TTS (高真实感/多发音人)</option>
+              <option value="sf_fish_tts">SiliconFlow Fish TTS (声音克隆)</option>
+              <option value="openai_tts">OpenAI TTS</option>
+              <option value="edge_tts">Edge TTS (免费免 Key)</option>
+              <option value="sf_cosyvoice2">SiliconFlow CosyVoice2</option>
+              <option value="gpt_sovits">GPT-SoVITS 本地克隆</option>
+            </select>
+            <div class="md-select-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg></div>
+          </div>
+        </div>
+
+        <div class="md-text-field">
+          <label class="md-text-field-label">发音人 Voice</label>
+          <div class="md-text-field-container">
+            <input type="text" class="md-text-field-input" id="cfgTtsVoice" value="zh-CN-YunxiNeural">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <button class="md-button md-button-filled" style="width: 100%;" onclick="saveSettings()">
+        <span data-i18n="btn_save_settings">保存当前设置</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Interactive Floating State Simulator Toolbar -->
+  <div class="state-simulator-bar">
+    <div class="simulator-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="color: #60a5fa;"><circle cx="12" cy="12" r="10"/></svg>
+      <span>状态模拟器：</span>
+    </div>
+    <div class="simulator-pills">
+      <button class="simulator-pill-btn active" id="pill_initial" onclick="switchState('initial')">1. 初始空状态</button>
+      <button class="simulator-pill-btn" id="pill_media_ready" onclick="switchState('media_ready')">2. 媒体已载入</button>
+      <button class="simulator-pill-btn" id="pill_text_running" onclick="switchState('text_running')">3. 字幕生成中 (45%)</button>
+      <button class="simulator-pill-btn" id="pill_text_done" onclick="switchState('text_done')">4. 字幕完成可下载</button>
+      <button class="simulator-pill-btn" id="pill_dubbing_running" onclick="switchState('dubbing_running')">5. 配音合成中 (68%)</button>
+      <button class="simulator-pill-btn" id="pill_all_done" onclick="switchState('all_done')">6. 全部完成出成片</button>
+      <button class="simulator-pill-btn" id="pill_error" onclick="switchState('error')">7. 异常报错状态</button>
+    </div>
+  </div>
+
+  <!-- Toast / MD3 Snackbar -->
+  <div class="md-snackbar" id="appSnackbar">
+    <span id="snackbarText">操作成功</span>
+  </div>
+
+  <!-- Style Comparison & Exploration Modal (10 大设计系统参数对比手册) -->
+  <div class="style-modal-overlay" id="styleModalOverlay" onclick="closeStyleModal(event)">
+    <div class="style-modal-dialog" onclick="event.stopPropagation()">
+      <div class="style-modal-header">
+        <div class="style-modal-title-group">
+          <h2><span>🎨</span> VideoLingo 10 大定制设计系统参数对比手册</h2>
+          <p>涵盖企业工程、赛博战术、空间计算、冷地护眼、新野兽波普与禅意纸墨等 10 种独立美学流派</p>
+        </div>
+        <button class="style-modal-close-btn" onclick="closeStyleModal()" title="关闭弹窗">✕</button>
+      </div>
+
+      <div class="style-modal-body" id="styleModalGrid">
+        <!-- 1: MD3 Harmony -->
+        <div class="spec-card">
+          <div class="spec-card-header">
+            <div class="spec-card-name">
+              <span>1. MD3 黄金微阶</span>
+            </div>
+            <span class="spec-tag-pill" style="color: #60A5FA;">官方基线</span>
+          </div>
+          <div class="spec-swatches">
+            <div class="swatch-bar" style="background: #121214;" title="#121214 (画板纯灰)"></div>
+            <div class="swatch-bar" style="background: #18181B;" title="#18181B (卡片深灰)"></div>
+            <div class="swatch-bar" style="background: #0284C7;" title="#0284C7 (天青蓝)"></div>
+            <div class="swatch-bar" style="background: #2563EB;" title="#2563EB (宝蓝)"></div>
+            <div class="swatch-bar" style="background: #1E40AF;" title="#1E40AF (海军蓝)"></div>
+          </div>
+          <div class="spec-desc">Google MD3 规范与 Zinc 950 中性冷灰底，30% 精准调和蓝微冷阶展开。经用户确认的第一版标准基线。</div>
+          <div class="spec-details-list">
+            <div>• 圆角：12px 标准圆角</div>
+            <div>• 边框：#38383E 中性细分界线</div>
+            <div>• 适用：严谨桌面级生产力工具</div>
+          </div>
+          <button class="spec-apply-btn" onclick="applyStyle('md3-harmony'); closeStyleModal();">应用此风格 (按 1)</button>
+        </div>
+
+        <!-- 2: Linear Dark -->
+        <div class="spec-card">
+          <div class="spec-card-header">
+            <div class="spec-card-name">
+              <span>2. Linear 黑曜极简</span>
+            </div>
+            <span class="spec-tag-pill" style="color: #A5B4FC;">硬核工程</span>
+          </div>
+          <div class="spec-swatches">
+            <div class="swatch-bar" style="background: #08090A;" title="#08090A (纯黑底)"></div>
+            <div class="swatch-bar" style="background: #0E1015;" title="#0E1015 (黑曜卡片)"></div>
+            <div class="swatch-bar" style="background: #1E2028;" title="#1E2028 (超细发光边框)"></div>
+            <div class="swatch-bar" style="background: #5E6AD2;" title="#5E6AD2 (Linear 靛蓝)"></div>
+            <div class="swatch-bar" style="background: #8B5CF6;" title="#8B5CF6 (电光紫)"></div>
+          </div>
+          <div class="spec-desc">灵感源自 Linear / Vercel / Raycast。极致黑底、超细微光边框、紧凑专业间距与高对比度文字。</div>
+          <div class="spec-details-list">
+            <div>• 圆角：6-7px 锐利倒角</div>
+            <div>• 边框：1px 细微光线 (#1E2028)</div>
+            <div>• 适用：硬核开发者与高专注度深夜剪辑</div>
+          </div>
+          <button class="spec-apply-btn" style="background: #5E6AD2;" onclick="applyStyle('linear-dark'); closeStyleModal();">应用此风格 (按 2)</button>
+        </div>
+
+        <!-- 3: Cyberpunk HUD -->
+        <div class="spec-card">
+          <div class="spec-card-header">
+            <div class="spec-card-name">
+              <span>3. 赛博霓虹战术</span>
+            </div>
+            <span class="spec-tag-pill" style="color: #00F0FF;">战术终端</span>
+          </div>
+          <div class="spec-swatches">
+            <div class="swatch-bar" style="background: #050811;" title="#050811 (战术深渊)"></div>
+            <div class="swatch-bar" style="background: #00F0FF;" title="#00F0FF (电光青绿)"></div>
+            <div class="swatch-bar" style="background: #FF007F;" title="#FF007F (霓虹品红)"></div>
+            <div class="swatch-bar" style="background: #FFE600;" title="#FFE600 (警示激光黄)"></div>
+          </div>
+          <div class="spec-desc">攻壳机动队与战术平视显示器 (HUD)。切角棱角边饰、背景雷达细网格、霓虹发光文字与等宽数字。</div>
+          <div class="spec-details-list">
+            <div>• 圆角：2px 硬核切角直边</div>
+            <div>• 边框：青绿微光 + 四角瞄准点标</div>
+            <div>• 适用：极客玩家与科幻影视创作者</div>
+          </div>
+          <button class="spec-apply-btn" style="background: #00F0FF; color: #050811;" onclick="applyStyle('cyberpunk-hud'); closeStyleModal();">应用此风格 (按 3)</button>
+        </div>
+
+        <!-- 4: Cupertino Glass -->
+        <div class="spec-card">
+          <div class="spec-card-header">
+            <div class="spec-card-name">
+              <span>4. 苹果流光毛玻璃</span>
+            </div>
+            <span class="spec-tag-pill" style="color: #38BDF8;">visionOS</span>
+          </div>
+          <div class="spec-swatches">
+            <div class="swatch-bar" style="background: #0B0E17;" title="#0B0E17 (深空暗夜)"></div>
+            <div class="swatch-bar" style="background: rgba(45, 55, 85, 0.8);" title="透光冰霜"></div>
+            <div class="swatch-bar" style="background: #0A84FF;" title="#0A84FF (Apple 晶蓝)"></div>
+            <div class="swatch-bar" style="background: #5E5CE6;" title="#5E5CE6 (Apple 紫)"></div>
+          </div>
+          <div class="spec-desc">macOS Sonoma 与 visionOS 空间计算美学。多层液态毛玻璃模糊、大圆弧、超细腻漫反射高光投影。</div>
+          <div class="spec-details-list">
+            <div>• 圆角：20-24px 极顺滑连续大圆弧</div>
+            <div>• 材质：Backdrop Blur 28px 高透磨砂</div>
+            <div>• 适用：Mac 用户与追求优雅高级质感者</div>
+          </div>
+          <button class="spec-apply-btn" style="background: #0A84FF;" onclick="applyStyle('cupertino-glass'); closeStyleModal();">应用此风格 (按 4)</button>
+        </div>
+
+        <!-- 5: Nordic Aurora -->
+        <div class="spec-card">
+          <div class="spec-card-header">
+            <div class="spec-card-name">
+              <span>5. 北欧极光极地冷</span>
+            </div>
+            <span class="spec-tag-pill" style="color: #88C0D0;">Nord 护眼</span>
+          </div>
+          <div class="spec-swatches">
+            <div class="swatch-bar" style="background: #242933;" title="#242933 (Polar Night)"></div>
+            <div class="swatch-bar" style="background: #2E3440;" title="#2E3440 (Nord Card)"></div>
+            <div class="swatch-bar" style="background: #88C0D0;" title="#88C0D0 (Frost Ice)"></div>
+            <div class="swatch-bar" style="background: #A3BE8C;" title="#A3BE8C (Aurora Green)"></div>
+          </div>
+          <div class="spec-desc">北欧 Nord 色彩哲学。极夜冰海蓝灰，搭配清泉青与欧若拉柔绿。低饱和度极度耐看护眼，如在深冬深夜。</div>
+          <div class="spec-details-list">
+            <div>• 圆角：10px 柔润岩石圆角</div>
+            <div>• 质感：哑光不反光，长时间不累眼</div>
+            <div>• 适用：长时间连续翻译与字幕精修工作</div>
+          </div>
+          <button class="spec-apply-btn" style="background: #88C0D0; color: #242933;" onclick="applyStyle('nord-aurora'); closeStyleModal();">应用此风格 (按 5)</button>
+        </div>
+
+        <!-- 6: Tokyo Synthwave -->
+        <div class="spec-card">
+          <div class="spec-card-header">
+            <div class="spec-card-name">
+              <span>6. 东京蒸气波落日</span>
+            </div>
+            <span class="spec-tag-pill" style="color: #F59E0B;">80s 怀旧</span>
+          </div>
+          <div class="spec-swatches">
+            <div class="swatch-bar" style="background: #120924;" title="#120924 (紫绀黑)"></div>
+            <div class="swatch-bar" style="background: #F59E0B;" title="#F59E0B (落日金橙)"></div>
+            <div class="swatch-bar" style="background: #D946EF;" title="#D946EF (霓虹紫罗兰)"></div>
+            <div class="swatch-bar" style="background: #06B6D4;" title="#06B6D4 (电波青)"></div>
+          </div>
+          <div class="spec-desc">80 年代蒸汽波、Outrun、落日飞车与东京夜行。落日线性渐变、温暖柔光霓虹 Halo，充满浪漫辨识度。</div>
+          <div class="spec-details-list">
+            <div>• 圆角：12px 怀旧霓虹圆弧</div>
+            <div>• 渐变：金橙 → 品红 → 紫罗兰落日渐变</div>
+            <div>• 适用：音乐/娱乐/Vlog 创作者与潮酷用户</div>
+          </div>
+          <button class="spec-apply-btn" style="background: linear-gradient(135deg, #F59E0B, #D946EF); color: #120924;" onclick="applyStyle('tokyo-synthwave'); closeStyleModal();">应用此风格 (按 6)</button>
+        </div>
+
+        <!-- 7: Obsidian Gold -->
+        <div class="spec-card">
+          <div class="spec-card-header">
+            <div class="spec-card-name">
+              <span>7. 黑金奢华旗舰</span>
+            </div>
+            <span class="spec-tag-pill" style="color: #D4AF37;">奢雅王者</span>
+          </div>
+          <div class="spec-swatches">
+            <div class="swatch-bar" style="background: #0B0C0E;" title="#0B0C0E (哑光黑曜岩)"></div>
+            <div class="swatch-bar" style="background: #131518;" title="#131518 (碳晶底色)"></div>
+            <div class="swatch-bar" style="background: #D4AF37;" title="#D4AF37 (香槟哑金)"></div>
+            <div class="swatch-bar" style="background: #F5E0A3;" title="#F5E0A3 (淡冠金)"></div>
+          </div>
+          <div class="spec-desc">瑞士高级制表与顶级定制旗舰。黑曜石哑光黑底配香槟哑金微光边缘，金属拉丝质感高光，王者气度。</div>
+          <div class="spec-details-list">
+            <div>• 圆角：8px 腕表倒角规整度</div>
+            <div>• 边框：金色微光外边框 (0.3 Opacity Gold)</div>
+            <div>• 适用：高管商务演示与高端视频工作室</div>
+          </div>
+          <button class="spec-apply-btn" style="background: linear-gradient(135deg, #F5E0A3, #D4AF37); color: #0B0C0E;" onclick="applyStyle('obsidian-gold'); closeStyleModal();">应用此风格 (按 7)</button>
+        </div>
+
+        <!-- 8: Neo-Brutalism -->
+        <div class="spec-card">
+          <div class="spec-card-header">
+            <div class="spec-card-name">
+              <span>8. 新野兽撞色波普</span>
+            </div>
+            <span class="spec-tag-pill" style="color: #000; background: #FDE047;">潮流爆款</span>
+          </div>
+          <div class="spec-swatches">
+            <div class="swatch-bar" style="background: #F5F2EB;" title="#F5F2EB (奶油浅灰底)"></div>
+            <div class="swatch-bar" style="background: #000000;" title="#000000 (纯黑粗硬线)"></div>
+            <div class="swatch-bar" style="background: #FDE047;" title="#FDE047 (高饱和明黄)"></div>
+            <div class="swatch-bar" style="background: #34D399;" title="#34D399 (波普薄荷)"></div>
+            <div class="swatch-bar" style="background: #38BDF8;" title="#38BDF8 (电光蓝)"></div>
+          </div>
+          <div class="spec-desc">Figma / Gumroad 圈风靡的 Neo-Brutalism。纯黑 2.5px 粗硬框、4px 硬阴影无模糊、纯色积木撞色。</div>
+          <div class="spec-details-list">
+            <div>• 边框：2.5px 纯黑实体描边</div>
+            <div>• 阴影：4px 4px 0px #000 实体物理下沉按压</div>
+            <div>• 适用：年轻极客、短视频创作者与现代波普风</div>
+          </div>
+          <button class="spec-apply-btn" style="background: #FDE047; color: #000; border: 2px solid #000;" onclick="applyStyle('neo-brutalism'); closeStyleModal();">应用此风格 (按 8)</button>
+        </div>
+
+        <!-- 9: Hacker Matrix -->
+        <div class="spec-card">
+          <div class="spec-card-header">
+            <div class="spec-card-name">
+              <span>9. 绿影矩阵极客流</span>
+            </div>
+            <span class="spec-tag-pill" style="color: #00FF66;">代码终端</span>
+          </div>
+          <div class="spec-swatches">
+            <div class="swatch-bar" style="background: #030A04;" title="#030A04 (深渊黑绿)"></div>
+            <div class="swatch-bar" style="background: #061208;" title="#061208 (终端卡片)"></div>
+            <div class="swatch-bar" style="background: #00FF66;" title="#00FF66 (磷光矩阵绿)"></div>
+            <div class="swatch-bar" style="background: #10B981;" title="#10B981 (翡翠绿)"></div>
+          </div>
+          <div class="spec-desc">黑客帝国与 Linux CLI 生产力终端。极度深黑底，全站等宽代码字体，代码行号标引与磷光代码绿。</div>
+          <div class="spec-details-list">
+            <div>• 字体：JetBrains Mono / Consolas 等宽字体</div>
+            <div>• 元素：[ OK ] [ RUNNING ] 战术方括号指令标记</div>
+            <div>• 适用：Linux 极客、程序员与开源硬核贡献者</div>
+          </div>
+          <button class="spec-apply-btn" style="background: #00FF66; color: #030A04;" onclick="applyStyle('hacker-matrix'); closeStyleModal();">应用此风格 (按 9)</button>
+        </div>
+
+        <!-- 10: Paper Editorial -->
+        <div class="spec-card">
+          <div class="spec-card-header">
+            <div class="spec-card-name">
+              <span>10. 和纸墨书禅意雅</span>
+            </div>
+            <span class="spec-tag-pill" style="color: #C2410C;">纸墨印泥</span>
+          </div>
+          <div class="spec-swatches">
+            <div class="swatch-bar" style="background: #F6F4ED;" title="#F6F4ED (暖和纸米白)"></div>
+            <div class="swatch-bar" style="background: #FFFFFF;" title="#FFFFFF (卡片纯净白)"></div>
+            <div class="swatch-bar" style="background: #C2410C;" title="#C2410C (朱砂印泥红)"></div>
+            <div class="swatch-bar" style="background: #272522;" title="#272522 (松烟墨炭黑)"></div>
+          </div>
+          <div class="spec-desc">日式和纸、出版物排版、禅意书卷极简。温暖象牙米纸底色，朱砂印泥红与松烟墨黑，书法印章式章戳。</div>
+          <div class="spec-details-list">
+            <div>• 字体：精湛衬线字体 (Georgia, 宋体)</div>
+            <div>• 边框：墨线般细致纤巧 (1px #D6CEBE)</div>
+            <div>• 适用：人文社科、文化纪录片与静心文字翻译</div>
+          </div>
+          <button class="spec-apply-btn" style="background: #C2410C; color: #FFFFFF;" onclick="applyStyle('paper-editorial'); closeStyleModal();">应用此风格 (按 0)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="app.js?v=20261021_v12"></script>
+</body>
+</html>

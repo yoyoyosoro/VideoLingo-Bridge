@@ -1,0 +1,1551 @@
+/**
+ * VideoLingo - Material Design 3 (Material You) Design System
+ * Independent Design Preview - 30% Calibrated Subtle Palette & Top-aligned Labels
+ * 视觉定位：第一版（单色）到第二版（多色）30%位置，沉稳、素雅、专业
+ * 交互规范：表单项目名全部统一位于输入框正上方，杜绝框线切字与浮动错乱
+ */
+
+/* ==========================================================================
+   1. Design Tokens: 30% Balanced Palette (沉稳深蓝系，微冷阶展开)
+   ========================================================================== */
+:root {
+  /* Typography Scale */
+  --md-sys-typescale-display-large: 400 57px/64px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-sys-typescale-headline-large: 400 32px/40px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-sys-typescale-headline-medium: 400 28px/36px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-sys-typescale-headline-small: 400 24px/32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-sys-typescale-title-large: 500 22px/28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-sys-typescale-title-medium: 500 16px/24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-sys-typescale-title-small: 500 14px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-sys-typescale-body-large: 400 16px/24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-sys-typescale-body-medium: 400 14px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-sys-typescale-body-small: 400 12px/16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-sys-typescale-label-large: 500 14px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-sys-typescale-label-medium: 500 12px/16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --md-sys-typescale-label-small: 500 11px/16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  /* Corner Radius */
+  --md-sys-shape-corner-none: 0px;
+  --md-sys-shape-corner-extra-small: 4px;
+  --md-sys-shape-corner-small: 8px;
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+  --md-sys-shape-corner-extra-large: 28px;
+  --md-sys-shape-corner-full: 9999px;
+
+  /* Transitions */
+  --md-sys-motion-easing-standard: cubic-bezier(0.2, 0.0, 0, 1.0);
+  --md-sys-motion-duration-short: 150ms;
+  --md-sys-motion-duration-medium: 250ms;
+  --md-sys-motion-duration-long: 350ms;
+
+  /* Shadows */
+  --md-sys-elevation-level1: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.06);
+  --md-sys-elevation-level2: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+  --md-sys-elevation-level3: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.04);
+}
+
+/* Light Theme: 30% Calibrated Slate & Royal Blue (素净高级) */
+[data-theme="light"], :root {
+  /* System Core (沉稳深宝蓝) */
+  --md-sys-color-primary: #1D4ED8;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #DBEAFE;
+  --md-sys-color-on-primary-container: #1E3A8A;
+
+  /* Backgrounds */
+  --md-sys-color-surface: #F8FAFC;
+  --md-sys-color-surface-dim: #E2E8F0;
+  --md-sys-color-surface-bright: #FFFFFF;
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-sys-color-surface-container-low: #F1F5F9;
+  --md-sys-color-surface-container: #E2E8F0;
+  --md-sys-color-surface-container-high: #CBD5E1;
+  --md-sys-color-surface-container-highest: #94A3B8;
+
+  --md-sys-color-on-surface: #0F172A;
+  --md-sys-color-on-surface-variant: #475569;
+  --md-sys-color-outline: #94A3B8;
+  --md-sys-color-outline-variant: #D8E0E9;
+
+  /* 30% 位置的三阶段微调：以沉稳深蓝为主，仅保留 30% 的极淡冷暖微差 */
+  --stage1-color: #0369A1; /* 深天青蓝 */
+  --stage1-on-color: #FFFFFF;
+  --stage1-container: #E0F2FE;
+  --stage1-on-container: #0C4A6E;
+  --stage1-badge-bg: #F0F9FF;
+  --stage1-badge-color: #0369A1;
+  --stage1-gradient: linear-gradient(135deg, #0284C7, #0369A1);
+
+  --stage2-color: #1D4ED8; /* 纯正深宝蓝 */
+  --stage2-on-color: #FFFFFF;
+  --stage2-container: #EFF6FF;
+  --stage2-on-container: #1E3A8A;
+  --stage2-badge-bg: #EFF6FF;
+  --stage2-badge-color: #1D4ED8;
+  --stage2-gradient: linear-gradient(135deg, #2563EB, #1D4ED8);
+
+  --stage3-color: #1E40AF; /* 深海军蓝 */
+  --stage3-on-color: #FFFFFF;
+  --stage3-container: #F1F5F9;
+  --stage3-on-container: #1E3A8A;
+  --stage3-badge-bg: #F8FAFC;
+  --stage3-badge-color: #1E40AF;
+  --stage3-gradient: linear-gradient(135deg, #2563EB, #1E40AF);
+
+  /* Status Colors (极为素雅收敛) */
+  --md-sys-color-success: #059669;
+  --md-sys-color-on-success: #FFFFFF;
+  --md-sys-color-success-container: #D1FAE5;
+  --md-sys-color-on-success-container: #064E3B;
+
+  --md-sys-color-warning: #D97706;
+  --md-sys-color-warning-container: #FEF3C7;
+  --md-sys-color-on-warning-container: #78350F;
+
+  --md-sys-color-error: #DC2626;
+  --md-sys-color-on-error: #FFFFFF;
+  --md-sys-color-error-container: #FEE2E2;
+  --md-sys-color-on-error-container: #7F1D1D;
+
+  --md-sys-color-info: #0284C7;
+  --md-sys-color-info-container: #E0F2FE;
+  --md-sys-color-on-info-container: #0369A1;
+
+  /* Nav Pills */
+  --pill-ai-bg: #F0FDF4;
+  --pill-ai-color: #059669;
+  --pill-saas-bg: #F0F9FF;
+  --pill-saas-color: #0284C7;
+  --pill-gh-bg: #0F172A;
+  --pill-gh-color: #F8FAFC;
+  --pill-gh-star: #F59E0B;
+
+  --md-sys-color-inverse-surface: #0F172A;
+  --md-sys-color-inverse-on-surface: #F8FAFC;
+  --md-sys-color-shadow: rgba(15, 23, 42, 0.08);
+  --md-sys-color-scrim: rgba(15, 23, 42, 0.4);
+}
+
+/* Dark Theme (高端中性深灰底 · Neutral Charcoal & Zinc Foundation) */
+[data-theme="dark"] {
+  /* System Core (点缀蓝科技高光) */
+  --md-sys-color-primary: #3B82F6;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #26262B;
+  --md-sys-color-on-primary-container: #93C5FD;
+
+  /* Surfaces: 纯粹中性高级深灰底色，彻底杜绝全屏泛蓝 */
+  --md-sys-color-surface: #121214; /* 核心画板深灰底色 (Zinc 950 级) */
+  --md-sys-color-surface-dim: #0D0D0E;
+  --md-sys-color-surface-bright: #27272A;
+  --md-sys-color-surface-container-lowest: #18181B; /* 经典深灰卡片底色 (Zinc 900) */
+  --md-sys-color-surface-container-low: #202024; /* 表格、折叠块、步骤条底色 */
+  --md-sys-color-surface-container: #27272A; /* 输入框与浮层底色 (Zinc 800) */
+  --md-sys-color-surface-container-high: #303036; /* 抽屉、悬浮层、操作栏底色 */
+  --md-sys-color-surface-container-highest: #3F3F46; /* 高亮 hover 态 (Zinc 700) */
+
+  /* Text & Outlines: 干净中性高对比度文字与边框 */
+  --md-sys-color-on-surface: #F4F4F5; /* 纯净白色主文本 (Zinc 100) */
+  --md-sys-color-on-surface-variant: #A1A1AA; /* 柔和浅灰副文本 (Zinc 400) */
+  --md-sys-color-outline: #5E5E68; /* 中度边框 (Zinc 600) */
+  --md-sys-color-outline-variant: #38383E; /* 清晰细分界线，比之前略微明显一点点，精致适度 */
+
+  /* 三阶段在灰底暗黑模式下的点缀色与容器：保持灰底基底，仅用冷蓝阶梯微弱点缀 */
+  --stage1-color: #38BDF8; /* 深天青蓝点缀 (Sky 400) */
+  --stage1-on-color: #0F172A;
+  --stage1-container: #202024; /* 灰底，不泛蓝！ */
+  --stage1-on-container: #BAE6FD;
+  --stage1-badge-bg: rgba(56, 189, 248, 0.08);
+  --stage1-badge-color: #38BDF8;
+  --stage1-gradient: linear-gradient(135deg, #0284C7, #38BDF8);
+
+  --stage2-color: #60A5FA; /* 核心深宝蓝点缀 (Blue 400) */
+  --stage2-on-color: #0F172A;
+  --stage2-container: #202024; /* 灰底，不泛蓝！ */
+  --stage2-on-container: #DBEAFE;
+  --stage2-badge-bg: rgba(96, 165, 250, 0.08);
+  --stage2-badge-color: #60A5FA;
+  --stage2-gradient: linear-gradient(135deg, #2563EB, #60A5FA);
+
+  --stage3-color: #93C5FD; /* 海军蓝/淡冰蓝点缀 (Blue 300) */
+  --stage3-on-color: #0F172A;
+  --stage3-container: #202024; /* 灰底，不泛蓝！ */
+  --stage3-on-container: #DBEAFE;
+  --stage3-badge-bg: rgba(147, 197, 253, 0.08);
+  --stage3-badge-color: #93C5FD;
+  --stage3-gradient: linear-gradient(135deg, #1D4ED8, #60A5FA);
+
+  /* Status Colors (中性灰底中的清晰提示) */
+  --md-sys-color-success: #34D399;
+  --md-sys-color-on-success: #064E3B;
+  --md-sys-color-success-container: rgba(52, 211, 153, 0.12);
+  --md-sys-color-on-success-container: #6EE7B7;
+
+  --md-sys-color-warning: #FBBF24;
+  --md-sys-color-warning-container: rgba(251, 191, 36, 0.12);
+  --md-sys-color-on-warning-container: #FDE68A;
+
+  --md-sys-color-error: #F87171;
+  --md-sys-color-on-error: #7F1D1D;
+  --md-sys-color-error-container: rgba(248, 113, 113, 0.12);
+  --md-sys-color-on-error-container: #FECACA;
+
+  --md-sys-color-info: #38BDF8;
+  --md-sys-color-info-container: rgba(56, 189, 248, 0.12);
+  --md-sys-color-on-info-container: #BAE6FD;
+
+  /* Nav Pills */
+  --pill-ai-bg: rgba(52, 211, 153, 0.1);
+  --pill-ai-color: #34D399;
+  --pill-saas-bg: rgba(56, 189, 248, 0.1);
+  --pill-saas-color: #38BDF8;
+  --pill-gh-bg: #27272A;
+  --pill-gh-color: #F4F4F5;
+  --pill-gh-star: #FBBF24;
+
+  --md-sys-color-inverse-surface: #27272A;
+  --md-sys-color-inverse-on-surface: #F4F4F5;
+  --md-sys-color-shadow: rgba(0, 0, 0, 0.7);
+  --md-sys-color-scrim: rgba(0, 0, 0, 0.75);
+}
+
+/* ==========================================================================
+   2. Reset & Typography Baseline
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: var(--md-sys-color-primary);
+  text-decoration: none;
+  transition: color var(--md-sys-motion-duration-short) ease;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--md-sys-color-outline-variant);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--md-sys-color-outline);
+}
+
+/* ==========================================================================
+   3. Layout Structure
+   ========================================================================== */
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Top App Bar */
+.md-top-app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: var(--md-sys-color-surface-container-lowest);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  transition: background-color var(--md-sys-motion-duration-medium) ease,
+              border-color var(--md-sys-motion-duration-medium) ease;
+}
+
+.top-bar-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  height: 64px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-logo-img {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+}
+
+.brand-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-name {
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--md-sys-color-on-surface);
+}
+
+.brand-badge {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  background-color: var(--stage2-badge-bg);
+  color: var(--stage2-badge-color);
+  border-radius: var(--md-sys-shape-corner-extra-small);
+  border: 1px solid rgba(29, 78, 216, 0.2);
+}
+
+.top-bar-center {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.service-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-pill-ai {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--md-sys-shape-corner-full);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  background-color: var(--pill-ai-bg);
+  color: var(--pill-ai-color) !important;
+  text-decoration: none !important;
+  transition: all var(--md-sys-motion-duration-short) ease;
+  border: 1px solid rgba(5, 150, 105, 0.2);
+}
+.nav-pill-ai:hover {
+  filter: brightness(0.96);
+}
+
+.nav-pill-saas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--md-sys-shape-corner-full);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  background-color: var(--pill-saas-bg);
+  color: var(--pill-saas-color) !important;
+  text-decoration: none !important;
+  transition: all var(--md-sys-motion-duration-short) ease;
+  border: 1px solid rgba(2, 132, 199, 0.2);
+}
+.nav-pill-saas:hover {
+  filter: brightness(0.96);
+}
+
+.nav-pill-github {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: var(--md-sys-shape-corner-full);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  background-color: var(--pill-gh-bg);
+  color: var(--pill-gh-color) !important;
+  text-decoration: none !important;
+  transition: all var(--md-sys-motion-duration-short) ease;
+}
+.nav-pill-github:hover {
+  filter: brightness(1.15);
+}
+.nav-pill-github .star-icon {
+  color: var(--pill-gh-star);
+  font-weight: 600;
+}
+
+.top-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Main Container */
+.main-content {
+  flex: 1;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 24px 20px 88px;
+}
+
+/* ==========================================================================
+   4. Harmonious Pipeline Stepper (天青 → 宝蓝 → 海军蓝)
+   ========================================================================== */
+.pipeline-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--md-sys-color-surface-container-low);
+  border-radius: var(--md-sys-shape-corner-large);
+  padding: 6px 12px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: var(--md-sys-shape-corner-medium);
+  cursor: pointer;
+  transition: all var(--md-sys-motion-duration-short) ease;
+  user-select: none;
+  position: relative;
+  flex: 1;
+}
+
+.step-item:hover {
+  background-color: var(--md-sys-color-surface-container-lowest);
+}
+
+.step-indicator {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--md-sys-shape-corner-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+  background-color: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface-variant);
+  transition: all var(--md-sys-motion-duration-short) ease;
+}
+
+.step-item.step-1.active {
+  background-color: var(--stage1-container);
+  color: var(--stage1-on-container);
+}
+.step-item.step-1.active .step-indicator {
+  background-color: var(--stage1-color);
+  color: var(--stage1-on-color);
+}
+.step-item.step-1.completed {
+  color: var(--stage1-color);
+}
+.step-item.step-1.completed .step-indicator {
+  background-color: var(--stage1-color);
+  color: var(--stage1-on-color);
+}
+
+.step-item.step-2.active {
+  background-color: var(--stage2-container);
+  color: var(--stage2-on-container);
+}
+.step-item.step-2.active .step-indicator {
+  background-color: var(--stage2-color);
+  color: var(--stage2-on-color);
+}
+.step-item.step-2.completed {
+  color: var(--stage2-color);
+}
+.step-item.step-2.completed .step-indicator {
+  background-color: var(--stage2-color);
+  color: var(--stage2-on-color);
+}
+
+.step-item.step-3.active {
+  background-color: var(--stage3-container);
+  color: var(--stage3-on-container);
+}
+.step-item.step-3.active .step-indicator {
+  background-color: var(--stage3-color);
+  color: var(--stage3-on-color);
+}
+.step-item.step-3.completed {
+  color: var(--stage3-color);
+}
+.step-item.step-3.completed .step-indicator {
+  background-color: var(--stage3-color);
+  color: var(--stage3-on-color);
+}
+
+.step-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.step-title {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+
+.step-subtitle {
+  font-size: 0.75rem;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+.step-separator {
+  width: 24px;
+  height: 2px;
+  background-color: var(--md-sys-color-outline-variant);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   5. Cohesive MD3 Cards Architecture
+   ========================================================================== */
+.md-card {
+  border-radius: var(--md-sys-shape-corner-medium);
+  transition: all var(--md-sys-motion-duration-medium) ease;
+  overflow: hidden;
+  position: relative;
+  background-color: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+
+.md-card:hover {
+  border-color: rgba(29, 78, 216, 0.2);
+  box-shadow: var(--md-sys-elevation-level2);
+}
+
+.card-stage-1::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--stage1-gradient);
+}
+
+.card-stage-2::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--stage2-gradient);
+}
+
+.card-stage-3::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--stage3-gradient);
+}
+
+.card-header {
+  padding: 18px 24px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.card-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.card-header-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--md-sys-shape-corner-small);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform var(--md-sys-motion-duration-short) ease;
+}
+
+.icon-stage-1 {
+  background-color: var(--stage1-container);
+  color: var(--stage1-color);
+}
+
+.icon-stage-2 {
+  background-color: var(--stage2-container);
+  color: var(--stage2-color);
+}
+
+.icon-stage-3 {
+  background-color: var(--stage3-container);
+  color: var(--stage3-color);
+}
+
+.card-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+}
+
+.card-description {
+  font-size: 0.8125rem;
+  color: var(--md-sys-color-on-surface-variant);
+  margin-top: 2px;
+}
+
+.card-body {
+  padding: 22px 24px;
+}
+
+.card-footer {
+  padding: 16px 24px;
+  background-color: var(--md-sys-color-surface-container-low);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+/* ==========================================================================
+   6. Unified Top-Aligned Form Fields (彻底统一：Label 居于输入框上方)
+   ========================================================================== */
+.md-text-field,
+.md-select-field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 18px;
+  position: relative;
+}
+
+/* 统一在框上方的清晰 Label */
+.md-text-field-label,
+.md-select-label,
+.field-top-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+  margin-bottom: 6px;
+  line-height: 1.3;
+  position: static !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
+
+/* 输入框统一外容器 */
+.md-text-field-container,
+.md-select-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  background-color: var(--md-sys-color-surface-container-lowest);
+  min-height: 44px;
+  padding: 0 14px;
+  transition: all var(--md-sys-motion-duration-short) ease;
+}
+
+.md-text-field-container:focus-within,
+.md-select-container:focus-within {
+  border-color: var(--md-sys-color-primary);
+  box-shadow: 0 0 0 1px var(--md-sys-color-primary);
+}
+
+/* 文本输入框本身：文字垂直居中，干净无阻碍 */
+.md-text-field-input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.875rem;
+  padding: 10px 0;
+  outline: none;
+  width: 100%;
+}
+
+/* 下拉菜单本身 */
+.md-select-container select {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--md-sys-color-on-surface);
+  font-size: 0.875rem;
+  padding: 10px 24px 10px 0;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+}
+
+.md-select-arrow {
+  position: absolute;
+  right: 14px;
+  pointer-events: none;
+  color: var(--md-sys-color-on-surface-variant);
+  display: flex;
+  align-items: center;
+}
+
+.md-text-field-helper {
+  font-size: 0.75rem;
+  color: var(--md-sys-color-on-surface-variant);
+  padding: 4px 0 0 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Buttons */
+.md-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 18px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border-radius: var(--md-sys-shape-corner-full);
+  border: none;
+  cursor: pointer;
+  outline: none;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  transition: all var(--md-sys-motion-duration-short) ease;
+}
+
+.md-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-stage1-filled {
+  background-color: var(--stage1-color);
+  color: var(--stage1-on-color);
+  box-shadow: 0 1px 3px rgba(3, 105, 161, 0.25);
+}
+.btn-stage1-filled:hover {
+  filter: brightness(1.1);
+}
+
+.btn-stage2-filled {
+  background-color: var(--stage2-color);
+  color: var(--stage2-on-color);
+  box-shadow: 0 1px 3px rgba(29, 78, 216, 0.25);
+}
+.btn-stage2-filled:hover {
+  filter: brightness(1.1);
+}
+
+.btn-stage3-filled {
+  background-color: var(--stage3-color);
+  color: var(--stage3-on-color);
+  box-shadow: 0 1px 3px rgba(30, 64, 175, 0.25);
+}
+.btn-stage3-filled:hover {
+  filter: brightness(1.1);
+}
+
+.md-button-filled {
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.md-button-outlined {
+  background-color: transparent;
+  border: 1px solid var(--md-sys-color-outline);
+  color: var(--md-sys-color-primary);
+}
+.md-button-outlined:hover {
+  background-color: var(--md-sys-color-primary-container);
+  border-color: var(--md-sys-color-primary);
+}
+
+.md-button-tonal {
+  background-color: var(--md-sys-color-surface-container);
+  color: var(--md-sys-color-on-surface);
+}
+.md-button-tonal:hover {
+  background-color: var(--md-sys-color-surface-container-high);
+}
+
+.md-button-text {
+  background-color: transparent;
+  color: var(--md-sys-color-primary);
+  padding: 0 12px;
+}
+.md-button-text:hover {
+  background-color: var(--md-sys-color-surface-container);
+}
+
+.md-button-danger {
+  background-color: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+.md-button-danger:hover {
+  filter: brightness(0.95);
+}
+
+.md-button-large {
+  height: 44px;
+  padding: 0 24px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.md-button-icon-only {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+}
+
+/* Segmented Buttons */
+.md-segmented-button-group {
+  display: inline-flex;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-full);
+  overflow: hidden;
+  background-color: var(--md-sys-color-surface-container-low);
+}
+
+.md-segment-button {
+  padding: 8px 18px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all var(--md-sys-motion-duration-short) ease;
+  position: relative;
+}
+
+.md-segment-button.active {
+  background-color: var(--md-sys-color-surface-container-lowest);
+  color: var(--stage1-color);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.md-segment-button:hover:not(.active) {
+  background-color: var(--md-sys-color-surface-container);
+}
+
+/* Switch */
+.md-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.md-switch input {
+  display: none;
+}
+
+.md-switch-track {
+  width: 48px;
+  height: 28px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-surface-container-high);
+  position: relative;
+  transition: all var(--md-sys-motion-duration-short) ease;
+}
+
+.md-switch-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: #FFFFFF;
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  transition: all var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+}
+
+.md-switch input:checked + .md-switch-track {
+  background-color: var(--md-sys-color-primary);
+}
+
+.md-switch input:checked + .md-switch-track .md-switch-thumb {
+  transform: translateX(20px);
+}
+
+.md-switch-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface);
+}
+
+/* Badges & Chips */
+.md-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--md-sys-shape-corner-small);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface-container-low);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+  user-select: none;
+}
+
+.badge-stage1 {
+  background-color: var(--stage1-badge-bg);
+  color: var(--stage1-badge-color);
+  border-color: rgba(3, 105, 161, 0.2);
+  font-weight: 600;
+}
+
+.badge-stage2 {
+  background-color: var(--stage2-badge-bg);
+  color: var(--stage2-badge-color);
+  border-color: rgba(29, 78, 216, 0.2);
+  font-weight: 600;
+}
+
+.badge-stage3 {
+  background-color: var(--stage3-badge-bg);
+  color: var(--stage3-badge-color);
+  border-color: rgba(30, 64, 175, 0.2);
+  font-weight: 600;
+}
+
+/* Linear Progress Bar */
+.md-linear-progress {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--md-sys-color-surface-container);
+  overflow: hidden;
+  position: relative;
+}
+
+.md-linear-progress-bar {
+  height: 100%;
+  background-color: var(--stage2-color);
+  border-radius: var(--md-sys-shape-corner-full);
+  transition: width var(--md-sys-motion-duration-medium) ease;
+}
+
+/* ==========================================================================
+   7. Checklist & Sub-steps (30% 蓝调微差阶梯，素净清晰)
+   ========================================================================== */
+.pipeline-steps-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.pipeline-step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-radius: var(--md-sys-shape-corner-small);
+  background-color: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-left: 3px solid transparent;
+  transition: all var(--md-sys-motion-duration-short) ease;
+}
+
+.step-accent-1 { border-left-color: #0284C7; }
+.step-accent-2 { border-left-color: #2563EB; }
+.step-accent-3 { border-left-color: #1D4ED8; }
+.step-accent-4 { border-left-color: #1E40AF; }
+.step-accent-5 { border-left-color: #059669; }
+
+.pipeline-step-row.done {
+  background-color: var(--md-sys-color-surface-container-low);
+  border-color: var(--md-sys-color-outline-variant);
+}
+
+.pipeline-step-row.current {
+  background-color: var(--stage2-container);
+  border-color: var(--stage2-color);
+  color: var(--stage2-on-container);
+}
+
+.pipeline-step-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.step-status-icon {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==========================================================================
+   8. Media Views, Video & Tables
+   ========================================================================== */
+.media-dropzone {
+  border: 2px dashed rgba(3, 105, 161, 0.4);
+  border-radius: var(--md-sys-shape-corner-large);
+  padding: 38px 24px;
+  text-align: center;
+  background-color: var(--stage1-badge-bg);
+  cursor: pointer;
+  transition: all var(--md-sys-motion-duration-medium) ease;
+}
+
+.media-dropzone:hover, .media-dropzone.dragover {
+  border-color: var(--stage1-color);
+  background-color: var(--stage1-container);
+}
+
+.dropzone-icon-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--md-sys-shape-corner-full);
+  background-color: var(--stage1-container);
+  color: var(--stage1-color);
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loaded-media-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  background-color: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  padding: 18px;
+  align-items: stretch;
+}
+
+@media (max-width: 960px) {
+  .loaded-media-preview {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+.loaded-media-player-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+}
+
+.video-container {
+  border-radius: var(--md-sys-shape-corner-small);
+  overflow: hidden;
+  background-color: #0B111A;
+  aspect-ratio: 16/9;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.video-screen-mock {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1C1C20, #0E0E10);
+  color: #F4F4F5;
+  user-select: none;
+  border-radius: inherit;
+  overflow: hidden;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.video-mock-title {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  max-width: 88%;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.video-mock-sub {
+  font-size: 0.8125rem;
+  opacity: 0.8;
+  margin-top: 4px;
+}
+
+.video-controls-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 12px;
+  background: linear-gradient(transparent, rgba(11, 17, 26, 0.85));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  z-index: 1;
+}
+
+.media-metadata-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  height: 100%;
+}
+
+.metadata-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  font-size: 0.875rem;
+  gap: 12px;
+}
+
+.metadata-label {
+  color: var(--md-sys-color-on-surface-variant);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.metadata-value {
+  font-weight: 600;
+  color: var(--md-sys-color-on-surface);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* Task Control Panel */
+.task-running-banner {
+  background-color: var(--md-sys-color-surface-container-low);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  padding: 18px 20px;
+  margin-top: 18px;
+}
+
+.task-running-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.task-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--md-sys-shape-corner-full);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.task-status-badge.running {
+  background-color: var(--stage2-container);
+  color: var(--stage2-on-container);
+}
+
+.task-status-badge.paused {
+  background-color: var(--md-sys-color-warning-container);
+  color: var(--md-sys-color-on-warning-container);
+}
+
+.task-status-badge.error {
+  background-color: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}
+
+/* Subtitle Preview Table */
+.subtitle-preview-box {
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  overflow: hidden;
+  background-color: var(--md-sys-color-surface-container-lowest);
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.subtitle-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.subtitle-table th {
+  position: sticky;
+  top: 0;
+  background-color: var(--stage2-badge-bg);
+  color: var(--stage2-badge-color);
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.subtitle-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  vertical-align: top;
+}
+
+.subtitle-timestamp {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--stage1-color);
+  background-color: var(--stage1-badge-bg);
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
+  border: 1px solid rgba(3, 105, 161, 0.2);
+}
+
+.term-highlight {
+  background-color: var(--stage2-badge-bg);
+  color: var(--stage2-badge-color);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+  border: 1px solid rgba(29, 78, 216, 0.2);
+}
+
+/* Settings Drawer */
+.settings-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: var(--md-sys-color-scrim);
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-duration-medium) ease;
+}
+
+.settings-drawer-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.settings-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 480px;
+  max-width: 90vw;
+  background-color: var(--md-sys-color-surface);
+  box-shadow: var(--md-sys-elevation-level3);
+  z-index: 100;
+  transform: translateX(100%);
+  transition: transform var(--md-sys-motion-duration-long) var(--md-sys-motion-easing-standard);
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-drawer.open {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.drawer-section {
+  background-color: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-medium);
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.drawer-section-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--md-sys-color-primary);
+}
+
+/* Floating State Simulator Bar */
+.state-simulator-bar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  background-color: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  padding: 7px 14px;
+  border-radius: var(--md-sys-shape-corner-full);
+  box-shadow: var(--md-sys-elevation-level3);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 95vw;
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.simulator-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.simulator-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.simulator-pill-btn {
+  background-color: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: inherit;
+  font-size: 0.75rem;
+  padding: 5px 12px;
+  border-radius: var(--md-sys-shape-corner-full);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--md-sys-motion-duration-short) ease;
+}
+
+.simulator-pill-btn:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+.simulator-pill-btn.active {
+  background-color: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-weight: 600;
+}
+
+/* Toast */
+.md-snackbar {
+  position: fixed;
+  bottom: 80px;
+  right: 24px;
+  background-color: var(--md-sys-color-inverse-surface);
+  color: var(--md-sys-color-inverse-on-surface);
+  padding: 12px 20px;
+  border-radius: var(--md-sys-shape-corner-small);
+  box-shadow: var(--md-sys-elevation-level3);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 120;
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  transition: all var(--md-sys-motion-duration-medium) ease;
+}
+
+.md-snackbar.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   10. Dark Theme Neutral Gray Component Overrides (灰底暗黑模式组件强化)
+   ========================================================================== */
+[data-theme="dark"] .step-item.step-1.active {
+  background-color: #242429;
+  box-shadow: inset 0 0 0 1px var(--stage1-color);
+}
+[data-theme="dark"] .step-item.step-2.active {
+  background-color: #242429;
+  box-shadow: inset 0 0 0 1px var(--stage2-color);
+}
+[data-theme="dark"] .step-item.step-3.active {
+  background-color: #242429;
+  box-shadow: inset 0 0 0 1px var(--stage3-color);
+}
+
+[data-theme="dark"] .step-item.step-1.active .step-indicator {
+  background-color: var(--stage1-color);
+  color: #0F172A;
+}
+[data-theme="dark"] .step-item.step-2.active .step-indicator {
+  background-color: var(--stage2-color);
+  color: #0F172A;
+}
+[data-theme="dark"] .step-item.step-3.active .step-indicator {
+  background-color: var(--stage3-color);
+  color: #0F172A;
+}
+
+[data-theme="dark"] .md-card:hover {
+  border-color: #4B4B54;
+}
+
+[data-theme="dark"] .md-text-field-container,
+[data-theme="dark"] .md-select-container {
+  background-color: #1E1E22;
+  border-color: #383840;
+}
+
+[data-theme="dark"] .md-text-field-container:focus-within,
+[data-theme="dark"] .md-select-container:focus-within {
+  border-color: var(--md-sys-color-primary);
+  background-color: #242429;
+  box-shadow: 0 0 0 1px var(--md-sys-color-primary);
+}
+
+[data-theme="dark"] .subtitle-table th {
+  background-color: #202024;
+  color: #F4F4F5;
+  border-bottom: 1px solid #383840;
+}
+
+[data-theme="dark"] .subtitle-timestamp {
+  background-color: #242428;
+  border-color: #383840;
+  color: var(--stage1-color);
+}
+
+[data-theme="dark"] .term-highlight {
+  background-color: #242428;
+  border-color: #383840;
+  color: var(--stage2-color);
+}
+
+[data-theme="dark"] .media-dropzone {
+  background-color: #18181B;
+  border-color: #383840;
+}
+
+[data-theme="dark"] .media-dropzone:hover {
+  background-color: #202024;
+  border-color: var(--stage1-color);
+}
+
+[data-theme="dark"] .dropzone-icon-circle {
+  background-color: #27272A;
+  color: var(--stage1-color);
+}
+
+[data-theme="dark"] .md-segment-button.active {
+  background-color: #2C2C32;
+  color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* Neutral Cinema Video Canvas (纯粹中性暗黑影音画布，去除蓝色渐变) */
+.video-screen-mock {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1C1C20, #0E0E10);
+  color: #F4F4F5;
+  user-select: none;
+}
+
+.video-play-btn-mock {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+  cursor: pointer;
+  color: #FFFFFF;
+  transition: all var(--md-sys-motion-duration-short) ease;
+}
+
+.video-play-btn-mock:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: scale(1.05);
+}

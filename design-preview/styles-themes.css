@@ -1,0 +1,2485 @@
+/**
+ * VideoLingo - 10 Distinct Design Styles & Exploration Studio
+ * Styles Extension Module (styles-themes.css)
+ * 包含 10 大定制设计系统、全局风格切换工坊、对比手册弹窗与独立全景画廊样式
+ */
+
+/* ==========================================================================
+   0. Style Studio Top Navigation Bar (风格探索工坊顶部控制栏)
+   ========================================================================== */
+.style-studio-banner {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(14, 15, 18, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  color: #F4F4F5;
+  padding: 10px 24px;
+  transition: all 0.3s ease;
+}
+
+[data-theme="light"] .style-studio-banner {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  color: #0F172A;
+}
+
+.studio-banner-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.studio-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.studio-title-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+
+.studio-badge-pill {
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+  color: #FFFFFF;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.studio-title-text {
+  font-weight: 700;
+  font-size: 0.9375rem;
+  color: inherit;
+}
+
+.studio-key-hint {
+  font-size: 0.75rem;
+  opacity: 0.65;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="light"] .studio-key-hint {
+  background: rgba(0, 0, 0, 0.05);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+.studio-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.studio-action-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+[data-theme="light"] .studio-action-btn {
+  border-color: rgba(0, 0, 0, 0.1);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="light"] .studio-action-btn:hover {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.studio-btn-primary {
+  background: linear-gradient(135deg, #2563EB, #1D4ED8);
+  color: #FFFFFF !important;
+  border-color: transparent;
+}
+
+.studio-btn-primary:hover {
+  box-shadow: 0 0 12px rgba(37, 99, 235, 0.4);
+}
+
+/* 10 Style Chips Strip */
+.studio-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.style-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+  position: relative;
+  user-select: none;
+}
+
+[data-theme="light"] .style-chip {
+  border-color: rgba(0, 0, 0, 0.08);
+  background: rgba(0, 0, 0, 0.03);
+}
+
+.style-chip:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.style-chip.active {
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--md-sys-color-primary, #3B82F6);
+  box-shadow: 0 0 0 2px var(--md-sys-color-primary, #3B82F6), 0 4px 12px rgba(0,0,0,0.3);
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .style-chip.active {
+  background: #FFFFFF;
+  color: #0F172A;
+  box-shadow: 0 0 0 2px var(--md-sys-color-primary, #1D4ED8), 0 2px 8px rgba(0,0,0,0.12);
+}
+
+.chip-num {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  opacity: 0.7;
+  font-family: monospace;
+}
+
+.chip-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.chip-name {
+  color: inherit;
+}
+
+.chip-tag {
+  font-size: 0.625rem;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  opacity: 0.75;
+}
+
+[data-theme="light"] .chip-tag {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.studio-active-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  opacity: 0.85;
+  padding-top: 2px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .studio-active-meta {
+  border-top-color: rgba(0, 0, 0, 0.06);
+}
+
+.meta-label {
+  font-weight: 700;
+  color: var(--md-sys-color-primary, #3B82F6);
+}
+
+.meta-desc {
+  color: inherit;
+}
+
+/* ==========================================================================
+   1. STYLE 1: md3-harmony (Material 3 黄金微阶 · 原版基线)
+   ========================================================================== */
+[data-style="md3-harmony"] {
+  /* 已由原 styles.css 默认承载，完整保留 v1 规范 */
+}
+
+/* ==========================================================================
+   2. STYLE 2: linear-dark (Linear 黑曜极简 · Obsidian Engineering)
+   ========================================================================== */
+[data-style="linear-dark"] {
+  --md-sys-color-surface: #08090A;
+  --md-sys-color-surface-dim: #050506;
+  --md-sys-color-surface-bright: #1E2028;
+  --md-sys-color-surface-container-lowest: #0D0E12;
+  --md-sys-color-surface-container-low: #13151B;
+  --md-sys-color-surface-container: #181A22;
+  --md-sys-color-surface-container-high: #20232E;
+  --md-sys-color-surface-container-highest: #282C3A;
+
+  --md-sys-color-primary: #5E6AD2;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #272A45;
+  --md-sys-color-on-primary-container: #C7D2FE;
+
+  --md-sys-color-on-surface: #F4F4F6;
+  --md-sys-color-on-surface-variant: #9496A1;
+  --md-sys-color-outline: #2B2E3B;
+  --md-sys-color-outline-variant: #1C1E26;
+
+  --stage1-color: #38BDF8;
+  --stage1-gradient: linear-gradient(135deg, #0284C7, #38BDF8);
+  --stage1-badge-bg: rgba(56, 189, 248, 0.1);
+  --stage1-badge-color: #38BDF8;
+  --stage1-container: #13151B;
+
+  --stage2-color: #5E6AD2;
+  --stage2-gradient: linear-gradient(135deg, #4338CA, #5E6AD2);
+  --stage2-badge-bg: rgba(94, 106, 210, 0.12);
+  --stage2-badge-color: #818CF8;
+  --stage2-container: #13151B;
+
+  --stage3-color: #8B5CF6;
+  --stage3-gradient: linear-gradient(135deg, #6D28D9, #8B5CF6);
+  --stage3-badge-bg: rgba(139, 92, 246, 0.12);
+  --stage3-badge-color: #A78BFA;
+  --stage3-container: #13151B;
+
+  --md-sys-shape-corner-medium: 7px;
+  --md-sys-shape-corner-large: 9px;
+}
+
+[data-style="linear-dark"] body {
+  background-color: #08090A;
+  color: #F4F4F6;
+  letter-spacing: -0.012em;
+}
+
+[data-style="linear-dark"] .md-card {
+  background-color: #0E1015;
+  border: 1px solid #1E2028;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  border-radius: 7px;
+}
+
+[data-style="linear-dark"] .md-top-app-bar {
+  background-color: #0D0E12;
+  border-bottom: 1px solid #1C1E26;
+}
+
+[data-style="linear-dark"] .md-button-filled,
+[data-style="linear-dark"] .btn-stage1-filled,
+[data-style="linear-dark"] .btn-stage2-filled,
+[data-style="linear-dark"] .btn-stage3-filled {
+  border-radius: 6px;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.18);
+}
+
+[data-style="linear-dark"] .pipeline-stepper {
+  background-color: #0D0E12;
+  border: 1px solid #1C1E26;
+  border-radius: 8px;
+}
+
+[data-style="linear-dark"] .step-item.active {
+  background-color: #151720;
+}
+
+[data-style="linear-dark"] .step-indicator {
+  border-radius: 6px;
+}
+
+[data-style="linear-dark"] .brand-badge {
+  background: rgba(94, 106, 210, 0.15);
+  color: #A5B4FC;
+  border: 1px solid rgba(94, 106, 210, 0.35);
+}
+
+/* ==========================================================================
+   3. STYLE 3: cyberpunk-hud (赛博霓虹战术终端 · Cyber HUD)
+   ========================================================================== */
+[data-style="cyberpunk-hud"] {
+  --md-sys-color-surface: #050811;
+  --md-sys-color-surface-dim: #03050B;
+  --md-sys-color-surface-bright: #141C34;
+  --md-sys-color-surface-container-lowest: #080D1D;
+  --md-sys-color-surface-container-low: #0D162F;
+  --md-sys-color-surface-container: #121F42;
+  --md-sys-color-surface-container-high: #192A57;
+  --md-sys-color-surface-container-highest: #233A76;
+
+  --md-sys-color-primary: #00F0FF;
+  --md-sys-color-on-primary: #050811;
+  --md-sys-color-primary-container: rgba(0, 240, 255, 0.15);
+  --md-sys-color-on-primary-container: #00F0FF;
+
+  --md-sys-color-on-surface: #E8F7FF;
+  --md-sys-color-on-surface-variant: #7AA2C0;
+  --md-sys-color-outline: #1A365D;
+  --md-sys-color-outline-variant: #0F2342;
+
+  --stage1-color: #00F0FF;
+  --stage1-gradient: linear-gradient(135deg, #00A3FF, #00F0FF);
+  --stage1-badge-bg: rgba(0, 240, 255, 0.12);
+  --stage1-badge-color: #00F0FF;
+  --stage1-container: #0A1326;
+
+  --stage2-color: #FF007F;
+  --stage2-gradient: linear-gradient(135deg, #B5005A, #FF007F);
+  --stage2-badge-bg: rgba(255, 0, 127, 0.12);
+  --stage2-badge-color: #FF2E93;
+  --stage2-container: #0A1326;
+
+  --stage3-color: #FFE600;
+  --stage3-gradient: linear-gradient(135deg, #D4AF37, #FFE600);
+  --stage3-badge-bg: rgba(255, 230, 0, 0.12);
+  --stage3-badge-color: #FFE600;
+  --stage3-container: #0A1326;
+
+  --md-sys-shape-corner-medium: 2px;
+  --md-sys-shape-corner-large: 4px;
+}
+
+[data-style="cyberpunk-hud"] body {
+  background-color: #050811;
+  background-image: 
+    linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: #E8F7FF;
+}
+
+[data-style="cyberpunk-hud"] .md-card {
+  background-color: #080D1D;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.08), inset 0 0 20px rgba(0, 240, 255, 0.03);
+  border-radius: 3px;
+  position: relative;
+}
+
+[data-style="cyberpunk-hud"] .md-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 12px;
+  height: 12px;
+  border-top: 2px solid #00F0FF;
+  border-left: 2px solid #00F0FF;
+  pointer-events: none;
+}
+
+[data-style="cyberpunk-hud"] .md-card::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 12px;
+  height: 12px;
+  border-bottom: 2px solid #FF007F;
+  border-right: 2px solid #FF007F;
+  pointer-events: none;
+}
+
+[data-style="cyberpunk-hud"] .card-title {
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+}
+
+[data-style="cyberpunk-hud"] .md-top-app-bar {
+  background-color: #070B18;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
+}
+
+[data-style="cyberpunk-hud"] .pipeline-stepper {
+  background: #080D1D;
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  border-radius: 4px;
+}
+
+[data-style="cyberpunk-hud"] .step-indicator {
+  border-radius: 2px;
+  font-family: monospace;
+  font-weight: 800;
+}
+
+[data-style="cyberpunk-hud"] .md-button-filled,
+[data-style="cyberpunk-hud"] .btn-stage1-filled,
+[data-style="cyberpunk-hud"] .btn-stage2-filled,
+[data-style="cyberpunk-hud"] .btn-stage3-filled {
+  border-radius: 2px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+}
+
+[data-style="cyberpunk-hud"] .btn-stage2-filled {
+  background: linear-gradient(135deg, #D6006C, #FF007F) !important;
+  box-shadow: 0 0 12px rgba(255, 0, 127, 0.4) !important;
+}
+
+[data-style="cyberpunk-hud"] .btn-stage3-filled {
+  background: linear-gradient(135deg, #D4AF37, #FFE600) !important;
+  color: #050811 !important;
+  box-shadow: 0 0 12px rgba(255, 230, 0, 0.4) !important;
+}
+
+/* ==========================================================================
+   4. STYLE 4: cupertino-glass (苹果流光毛玻璃 · Vision Glass)
+   ========================================================================== */
+[data-style="cupertino-glass"] {
+  --md-sys-color-surface: #0B0E17;
+  --md-sys-color-surface-dim: #07090F;
+  --md-sys-color-surface-bright: #20273B;
+  --md-sys-color-surface-container-lowest: rgba(24, 29, 44, 0.65);
+  --md-sys-color-surface-container-low: rgba(30, 36, 56, 0.55);
+  --md-sys-color-surface-container: rgba(36, 44, 68, 0.5);
+  --md-sys-color-surface-container-high: rgba(45, 55, 85, 0.6);
+  --md-sys-color-surface-container-highest: rgba(55, 67, 104, 0.7);
+
+  --md-sys-color-primary: #0A84FF;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: rgba(10, 132, 255, 0.2);
+  --md-sys-color-on-primary-container: #82BFFF;
+
+  --md-sys-color-on-surface: #F5F7FA;
+  --md-sys-color-on-surface-variant: #A0A9BA;
+  --md-sys-color-outline: rgba(255, 255, 255, 0.16);
+  --md-sys-color-outline-variant: rgba(255, 255, 255, 0.08);
+
+  --stage1-color: #38BDF8;
+  --stage1-gradient: linear-gradient(135deg, #0284C7, #38BDF8);
+  --stage1-badge-bg: rgba(56, 189, 248, 0.15);
+  --stage1-badge-color: #38BDF8;
+  --stage1-container: rgba(30, 36, 56, 0.55);
+
+  --stage2-color: #0A84FF;
+  --stage2-gradient: linear-gradient(135deg, #0066CC, #0A84FF);
+  --stage2-badge-bg: rgba(10, 132, 255, 0.15);
+  --stage2-badge-color: #5AC8FA;
+  --stage2-container: rgba(30, 36, 56, 0.55);
+
+  --stage3-color: #5E5CE6;
+  --stage3-gradient: linear-gradient(135deg, #4745B8, #5E5CE6);
+  --stage3-badge-bg: rgba(94, 92, 230, 0.15);
+  --stage3-badge-color: #9D9BF5;
+  --stage3-container: rgba(30, 36, 56, 0.55);
+
+  --md-sys-shape-corner-medium: 20px;
+  --md-sys-shape-corner-large: 24px;
+}
+
+/* ==========================================================================
+   4. STYLE 4: cupertino-glass (苹果流光毛玻璃 · macOS & visionOS Glassmorphism)
+   - 官方级原生质感苹果动态壁纸系统（索诺玛暮光、红杉霞光、空间晶体、蒙特利丝带）
+   - 彻底摒弃平涂纯白与灰暗泥泞，将真机级 40px 高透流光毛玻璃置于极美壁纸之上
+   ========================================================================== */
+
+/* 1. Global Apple Wallpaper Canvas (固定全景壁纸层) */
+.apple-wallpaper-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+}
+
+[data-style="cupertino-glass"] .apple-wallpaper-canvas {
+  opacity: 1;
+}
+
+/* Wallpaper Variants */
+[data-style="cupertino-glass"] .apple-wallpaper-canvas,
+[data-wallpaper="sonoma"] .apple-wallpaper-canvas,
+html[data-wallpaper="sonoma"] .apple-wallpaper-canvas {
+  background-image: url('assets/wallpaper-sonoma.svg');
+}
+
+[data-wallpaper="sequoia"] .apple-wallpaper-canvas,
+html[data-wallpaper="sequoia"] .apple-wallpaper-canvas {
+  background-image: url('assets/wallpaper-sequoia.svg');
+}
+
+[data-wallpaper="visionos"] .apple-wallpaper-canvas,
+html[data-wallpaper="visionos"] .apple-wallpaper-canvas {
+  background-image: url('assets/wallpaper-visionos.svg');
+}
+
+[data-wallpaper="monterey"] .apple-wallpaper-canvas,
+html[data-wallpaper="monterey"] .apple-wallpaper-canvas {
+  background-image: url('assets/wallpaper-monterey.svg');
+}
+
+/* Base Body on Wallpaper */
+[data-style="cupertino-glass"] body {
+  background-color: #0B111E;
+  color: #F5F7FA;
+  overflow-x: hidden;
+  position: relative;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] body,
+html[data-theme="light"] body[data-style="cupertino-glass"] {
+  background-color: #121829 !important;
+  color: #0F172A !important;
+}
+
+/* Light mode wallpaper: 纯净透亮微增益 */
+[data-theme="light"][data-style="cupertino-glass"] .apple-wallpaper-canvas {
+  filter: saturate(112%) brightness(104%);
+}
+
+/* 1. Ambient Fluid Aurora Orbs in Background */
+.ambient-aurora-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-style="cupertino-glass"] .ambient-aurora-layer {
+  opacity: 1;
+}
+
+.aurora-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.8;
+  will-change: transform, opacity;
+}
+
+.aurora-orb-1 {
+  width: 650px;
+  height: 650px;
+  background: radial-gradient(circle, rgba(10, 132, 255, 0.7) 0%, rgba(10, 132, 255, 0) 70%);
+  top: -100px;
+  left: 8%;
+  animation: auroraDrift1 18s infinite alternate ease-in-out;
+}
+
+.aurora-orb-2 {
+  width: 700px;
+  height: 700px;
+  background: radial-gradient(circle, rgba(94, 92, 230, 0.65) 0%, rgba(94, 92, 230, 0) 70%);
+  top: 30%;
+  right: -100px;
+  animation: auroraDrift2 22s infinite alternate ease-in-out;
+}
+
+.aurora-orb-3 {
+  width: 580px;
+  height: 580px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.65) 0%, rgba(56, 189, 248, 0) 70%);
+  bottom: 5%;
+  left: 12%;
+  animation: auroraDrift3 20s infinite alternate ease-in-out;
+}
+
+.aurora-orb-4 {
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(circle, rgba(217, 70, 239, 0.55) 0%, rgba(217, 70, 239, 0) 70%);
+  top: 60%;
+  right: 20%;
+  animation: auroraDrift4 24s infinite alternate ease-in-out;
+}
+
+@keyframes auroraDrift1 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(120px, 80px, 0) scale(1.15); }
+  100% { transform: translate3d(-80px, 140px, 0) scale(0.95); }
+}
+
+@keyframes auroraDrift2 {
+  0% { transform: translate3d(0, 0, 0) scale(1.05); }
+  50% { transform: translate3d(-140px, -60px, 0) scale(0.9); }
+  100% { transform: translate3d(60px, 120px, 0) scale(1.12); }
+}
+
+@keyframes auroraDrift3 {
+  0% { transform: translate3d(0, 0, 0) scale(0.95); }
+  50% { transform: translate3d(100px, -90px, 0) scale(1.1); }
+  100% { transform: translate3d(-120px, -40px, 0) scale(1); }
+}
+
+@keyframes auroraDrift4 {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-90px, 100px, 0) scale(1.18); }
+  100% { transform: translate3d(110px, -70px, 0) scale(0.88); }
+}
+
+/* 2. Glass Cards with 3D Tilt, Spotlight & Optical Glare */
+[data-style="cupertino-glass"] .app-layout {
+  position: relative;
+  z-index: 1;
+}
+
+[data-style="cupertino-glass"] .md-card {
+  background: rgba(20, 25, 40, 0.65) !important;
+  backdrop-filter: blur(32px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+  will-change: transform;
+}
+
+/* Interactive Optical Glare Spotlight on Cards */
+[data-style="cupertino-glass"] .md-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    700px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
+    rgba(255, 255, 255, 0.12),
+    transparent 45%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 2;
+}
+
+[data-style="cupertino-glass"] .md-card:hover::before {
+  opacity: 1;
+}
+
+/* Diagonal glass light streak on card hover */
+[data-style="cupertino-glass"] .md-card::after {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: -100%;
+  width: 300%;
+  height: 300%;
+  background: linear-gradient(
+    135deg,
+    transparent 46%,
+    rgba(255, 255, 255, 0.04) 50%,
+    transparent 54%
+  );
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.8s ease;
+  z-index: 1;
+}
+
+[data-style="cupertino-glass"] .md-card:hover::after {
+  transform: translate3d(25%, 25%, 0);
+}
+
+[data-style="cupertino-glass"] .md-card:hover {
+  border-color: rgba(255, 255, 255, 0.26) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 35px rgba(10, 132, 255, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+}
+
+/* 2.5 Glass Showcase Intro Banner */
+.glass-showcase-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: linear-gradient(135deg, rgba(20, 28, 50, 0.75), rgba(30, 24, 55, 0.65)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 20px !important;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+  will-change: transform;
+}
+
+.showcase-sparkle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #0A84FF, #5E5CE6);
+  color: #FFFFFF;
+  margin-bottom: 6px;
+  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.4);
+}
+
+.showcase-intro-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin: 0 0 4px 0;
+}
+
+.showcase-intro-desc {
+  font-size: 0.8125rem;
+  color: #C7D2FE;
+  margin: 0;
+  max-width: 650px;
+  line-height: 1.5;
+}
+
+.showcase-intro-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* 3. Shimmering Border Beam for Active Processing Cards */
+@keyframes borderBeamPulse {
+  0% {
+    border-color: rgba(10, 132, 255, 0.85) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 0 1.5px rgba(10, 132, 255, 0.7), 0 0 35px rgba(10, 132, 255, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+  }
+  50% {
+    border-color: rgba(56, 189, 248, 0.95) !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(56, 189, 248, 0.9), 0 0 50px rgba(56, 189, 248, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.45) !important;
+  }
+  100% {
+    border-color: rgba(94, 92, 230, 0.85) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 0 1.5px rgba(94, 92, 230, 0.7), 0 0 35px rgba(94, 92, 230, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+  }
+}
+
+[data-style="cupertino-glass"] .card-stage-active {
+  animation: borderBeamPulse 3.5s infinite alternate ease-in-out !important;
+}
+
+/* 4. Top App Bar & Stepper Floating Glass */
+[data-style="cupertino-glass"] .md-top-app-bar {
+  background: rgba(14, 18, 30, 0.75) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3) !important;
+}
+
+[data-style="cupertino-glass"] .pipeline-stepper {
+  background: rgba(20, 25, 40, 0.65) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 9999px !important;
+  padding: 6px 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.28s ease, border-color 0.25s ease !important;
+  will-change: transform;
+}
+
+[data-style="cupertino-glass"] .pipeline-stepper:hover {
+  border-color: rgba(255, 255, 255, 0.26) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+}
+
+[data-style="cupertino-glass"] .step-item {
+  border-radius: 9999px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-style="cupertino-glass"] .step-item.active {
+  background: rgba(10, 132, 255, 0.22);
+  border: 1px solid rgba(10, 132, 255, 0.4);
+  box-shadow: 0 4px 16px rgba(10, 132, 255, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+[data-style="cupertino-glass"] .step-indicator {
+  border-radius: 50%;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+[data-style="cupertino-glass"] .step-item.active .step-indicator {
+  transform: scale(1.08);
+  box-shadow: 0 0 14px rgba(10, 132, 255, 0.6);
+}
+
+/* 5. Liquid Glass Buttons with Magnetic & Ripple Feedback */
+[data-style="cupertino-glass"] .md-button-filled,
+[data-style="cupertino-glass"] .btn-stage1-filled,
+[data-style="cupertino-glass"] .btn-stage2-filled,
+[data-style="cupertino-glass"] .btn-stage3-filled {
+  border-radius: 9999px;
+  font-weight: 600;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(10, 132, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+[data-style="cupertino-glass"] .md-button-filled:hover,
+[data-style="cupertino-glass"] .btn-stage1-filled:hover,
+[data-style="cupertino-glass"] .btn-stage2-filled:hover,
+[data-style="cupertino-glass"] .btn-stage3-filled:hover {
+  transform: translateY(-1.5px) scale(1.02);
+  box-shadow: 0 12px 30px rgba(10, 132, 255, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.6) !important;
+}
+
+[data-style="cupertino-glass"] .md-button-filled:active,
+[data-style="cupertino-glass"] .btn-stage1-filled:active,
+[data-style="cupertino-glass"] .btn-stage2-filled:active,
+[data-style="cupertino-glass"] .btn-stage3-filled:active {
+  transform: translateY(0.5px) scale(0.98);
+}
+
+/* 6. Inputs & Selects with Luminous Focus Ring */
+[data-style="cupertino-glass"] .md-text-field-container,
+[data-style="cupertino-glass"] .md-select-container {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  transition: all 0.2s ease;
+}
+
+[data-style="cupertino-glass"] .md-text-field-container:focus-within,
+[data-style="cupertino-glass"] .md-select-container:focus-within {
+  border-color: #0A84FF;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25), 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* 7. Ambilight Screen Atmosphere on Video Player */
+[data-style="cupertino-glass"] .video-container {
+  position: relative;
+  border-radius: 16px;
+  overflow: visible !important;
+}
+
+[data-style="cupertino-glass"] .video-screen-mock {
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+}
+
+[data-style="cupertino-glass"] .video-controls-overlay {
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.ambilight-halo {
+  position: absolute;
+  inset: -15px;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 50%, rgba(10, 132, 255, 0.45), rgba(94, 92, 230, 0.25) 50%, transparent 75%);
+  filter: blur(35px);
+  opacity: 0.65;
+  pointer-events: none;
+  z-index: 0;
+  animation: ambilightBreathe 7s infinite alternate ease-in-out;
+  transition: opacity 0.4s ease, filter 0.4s ease;
+}
+
+@keyframes ambilightBreathe {
+  0% {
+    transform: scale(0.98);
+    opacity: 0.55;
+    filter: blur(30px);
+    background: radial-gradient(circle at 45% 45%, rgba(10, 132, 255, 0.5), rgba(94, 92, 230, 0.2) 50%, transparent 75%);
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 0.8;
+    filter: blur(45px);
+    background: radial-gradient(circle at 55% 55%, rgba(56, 189, 248, 0.5), rgba(217, 70, 239, 0.25) 55%, transparent 80%);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.65;
+    filter: blur(35px);
+    background: radial-gradient(circle at 50% 50%, rgba(94, 92, 230, 0.55), rgba(10, 132, 255, 0.25) 50%, transparent 75%);
+  }
+}
+
+/* 8. Live Audio Equalizer Waveform Component */
+.audio-equalizer-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 10px 16px;
+  margin-top: 0;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  box-sizing: border-box;
+  gap: 12px;
+}
+
+.equalizer-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.equalizer-icon-pill {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(10, 132, 255, 0.2);
+  color: #38BDF8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.equalizer-bars-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 32px;
+  padding: 0 8px;
+}
+
+.equalizer-bar {
+  width: 3.5px;
+  background: linear-gradient(to top, #0A84FF, #38BDF8);
+  border-radius: 2px;
+  min-height: 4px;
+  animation: equalizerBounce 1.2s infinite ease-in-out;
+}
+
+@keyframes equalizerBounce {
+  0%, 100% { height: 6px; }
+  50% { height: 26px; }
+}
+
+.equalizer-bar:nth-child(2n) { animation-duration: 0.9s; animation-delay: 0.15s; background: linear-gradient(to top, #0A84FF, #5E5CE6); }
+.equalizer-bar:nth-child(3n) { animation-duration: 1.35s; animation-delay: 0.3s; background: linear-gradient(to top, #38BDF8, #818CF8); }
+.equalizer-bar:nth-child(4n) { animation-duration: 0.75s; animation-delay: 0.1s; }
+.equalizer-bar:nth-child(5n) { animation-duration: 1.1s; animation-delay: 0.4s; }
+
+.equalizer-paused .equalizer-bar {
+  animation-play-state: paused;
+  height: 6px !important;
+  opacity: 0.4;
+}
+
+/* 9. Laser Progress Pulse on Pipeline Substep */
+.laser-progress-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+.laser-progress-bar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 60px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
+  animation: laserSweep 2s infinite cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+@keyframes laserSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(600%); }
+}
+
+/* 10. VisionOS Floating FX Pill & Tour Controls */
+.visionos-fx-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(20px);
+}
+
+.fx-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.06);
+  color: #D4D4D8;
+  transition: all 0.2s ease;
+}
+
+.fx-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #FFFFFF;
+}
+
+.fx-pill-btn.active {
+  background: #0A84FF;
+  color: #FFFFFF;
+  box-shadow: 0 0 12px rgba(10, 132, 255, 0.4);
+}
+
+.fx-tour-btn {
+  background: linear-gradient(135deg, #0A84FF, #5E5CE6);
+  color: #FFFFFF !important;
+  border-color: transparent;
+  box-shadow: 0 2px 10px rgba(10, 132, 255, 0.3);
+}
+
+.fx-tour-btn:hover {
+  box-shadow: 0 4px 16px rgba(10, 132, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   4.1 cupertino-glass: Apple Dynamic Wallpaper & Liquid Frost Glass
+   - 原汁原味 macOS Sonoma / Sequoia & visionOS 官方级流光壁纸与高透晶莹毛玻璃
+   - 彻底告别枯燥死白与灰暗泥泞，UI 全悬浮于苹果动态壁纸之上，尽显通透空灵
+   ========================================================================== */
+
+/* 1. Base Variables for Apple Glass in Light Appearance */
+[data-theme="light"][data-style="cupertino-glass"] {
+  --md-sys-color-surface: rgba(255, 255, 255, 0.45);
+  --md-sys-color-surface-dim: rgba(240, 245, 255, 0.35);
+  --md-sys-color-surface-bright: rgba(255, 255, 255, 0.65);
+  --md-sys-color-surface-container-lowest: rgba(255, 255, 255, 0.25);
+  --md-sys-color-surface-container-low: rgba(255, 255, 255, 0.35);
+  --md-sys-color-surface-container: rgba(255, 255, 255, 0.45);
+  --md-sys-color-surface-container-high: rgba(255, 255, 255, 0.58);
+  --md-sys-color-surface-container-highest: rgba(255, 255, 255, 0.75);
+
+  --md-sys-color-primary: #0A84FF;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: rgba(10, 132, 255, 0.18);
+  --md-sys-color-on-primary-container: #0056B3;
+
+  --md-sys-color-on-surface: #0F172A;
+  --md-sys-color-on-surface-variant: #334155;
+  --md-sys-color-outline: rgba(255, 255, 255, 0.6);
+  --md-sys-color-outline-variant: rgba(255, 255, 255, 0.35);
+
+  --stage1-color: #0284C7;
+  --stage1-gradient: linear-gradient(135deg, #0284C7, #38BDF8);
+  --stage1-badge-bg: rgba(2, 132, 199, 0.16);
+  --stage1-badge-color: #026AA2;
+  --stage1-container: rgba(255, 255, 255, 0.45);
+
+  --stage2-color: #0066CC;
+  --stage2-gradient: linear-gradient(135deg, #0066CC, #0A84FF);
+  --stage2-badge-bg: rgba(0, 102, 204, 0.16);
+  --stage2-badge-color: #0056B3;
+  --stage2-container: rgba(255, 255, 255, 0.45);
+
+  --stage3-color: #4F46E5;
+  --stage3-gradient: linear-gradient(135deg, #4F46E5, #818CF8);
+  --stage3-badge-bg: rgba(79, 70, 229, 0.16);
+  --stage3-badge-color: #4338CA;
+  --stage3-container: rgba(255, 255, 255, 0.45);
+}
+
+/* 2. Apple Official Wallpaper Switcher Control (苹果壁纸控制栏) */
+.apple-wallpaper-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 3px 6px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .apple-wallpaper-toolbar {
+  background: rgba(255, 255, 255, 0.4);
+  border-color: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 4px 16px rgba(10, 20, 45, 0.1);
+}
+
+.wp-pill {
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #F1F5F9;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .wp-pill {
+  color: #1E293B;
+}
+
+.wp-pill:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.wp-pill.active {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #0A84FF !important;
+  font-weight: 700;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15), inset 0 1px 1px #fff;
+}
+
+/* 3. Top Studio Navigation Bar (风格探索工坊顶部栏：超清毛玻璃) */
+[data-style="cupertino-glass"] .style-studio-banner {
+  background: rgba(14, 18, 32, 0.75) !important;
+  backdrop-filter: blur(32px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .style-studio-banner {
+  background: rgba(255, 255, 255, 0.55) !important;
+  backdrop-filter: blur(32px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(180%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5) !important;
+  box-shadow: 0 8px 30px rgba(10, 20, 45, 0.12) !important;
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .studio-action-btn {
+  background: rgba(255, 255, 255, 0.4) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .studio-action-btn:hover {
+  background: rgba(255, 255, 255, 0.7) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .style-chip {
+  background: rgba(255, 255, 255, 0.35) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  color: #334155 !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .style-chip.active {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #0A84FF !important;
+  border-color: #0A84FF !important;
+  box-shadow: 0 2px 10px rgba(10, 132, 255, 0.25) !important;
+}
+
+/* 4. Top App Bar (顶部应用栏：苹果标准菜单栏毛玻璃) */
+[data-style="cupertino-glass"] .md-top-app-bar {
+  background: rgba(16, 22, 38, 0.65) !important;
+  backdrop-filter: blur(32px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .md-top-app-bar {
+  background: rgba(255, 255, 255, 0.48) !important;
+  backdrop-filter: blur(32px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(190%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5) !important;
+  box-shadow: 0 8px 25px rgba(10, 20, 45, 0.1) !important;
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .brand-title {
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .brand-subtitle {
+  color: #475569 !important;
+}
+
+/* 5. Showcase Intro Banner (演示简介横幅：通透晶体流光) */
+[data-theme="light"][data-style="cupertino-glass"] .glass-showcase-intro {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.36)) !important;
+  backdrop-filter: blur(36px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(190%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.7) !important;
+  box-shadow: 0 16px 45px rgba(10, 20, 45, 0.18), inset 0 1px 2px rgba(255, 255, 255, 0.85) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .showcase-intro-title {
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .showcase-intro-desc {
+  color: #334155 !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .showcase-sparkle-pill {
+  background: linear-gradient(135deg, #0A84FF, #5E5CE6) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 2px 8px rgba(10, 132, 255, 0.35) !important;
+}
+
+/* 6. Stepper (三阶段进度条：苹果药丸高斯胶囊，带与卡片一致的平滑微阻尼动效) */
+[data-theme="light"][data-style="cupertino-glass"] .pipeline-stepper {
+  background: rgba(255, 255, 255, 0.42) !important;
+  backdrop-filter: blur(30px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 10px 30px rgba(10, 20, 45, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.8) !important;
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.28s ease, border-color 0.25s ease !important;
+  will-change: transform;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .pipeline-stepper:hover {
+  border-color: rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 16px 40px rgba(10, 20, 45, 0.18), inset 0 1px 1px #FFFFFF !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .step-item {
+  color: #475569 !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .step-item:hover {
+  background: rgba(255, 255, 255, 0.3) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .step-item.active {
+  background: rgba(255, 255, 255, 0.88) !important;
+  color: #0F172A !important;
+  box-shadow: 0 4px 14px rgba(10, 20, 45, 0.15), inset 0 0 0 1px rgba(10, 132, 255, 0.35) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .step-item.active .step-title {
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .step-item.active .step-subtitle {
+  color: #0066CC !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .step-item.completed .step-title {
+  color: #1E293B !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .step-item .step-indicator {
+  background: rgba(15, 23, 42, 0.1) !important;
+  color: #475569 !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .step-item.step-1.active .step-indicator {
+  background: #0284C7 !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .step-item.step-2.active .step-indicator {
+  background: #0066CC !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .step-item.step-3.active .step-indicator {
+  background: #4F46E5 !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .step-separator {
+  background: rgba(255, 255, 255, 0.5) !important;
+}
+
+/* 7. Cards (.md-card 苹果高透晶莹毛玻璃，绚丽壁纸光芒自然透射) */
+[data-theme="light"][data-style="cupertino-glass"] .md-card {
+  background: rgba(255, 255, 255, 0.42) !important;
+  backdrop-filter: blur(40px) saturate(200%) brightness(105%) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(200%) brightness(105%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 16px 45px rgba(10, 20, 45, 0.18), inset 0 1px 2px rgba(255, 255, 255, 0.8) !important;
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .md-card:hover {
+  background: rgba(255, 255, 255, 0.52) !important;
+  border-color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 24px 60px rgba(10, 20, 45, 0.26), 0 0 30px rgba(255, 255, 255, 0.35), inset 0 1px 2px #FFFFFF !important;
+}
+
+/* 亮色模式卡片光斑柔和自然，避免眩光刺眼 */
+[data-theme="light"][data-style="cupertino-glass"] .md-card::before {
+  background: radial-gradient(
+    700px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
+    rgba(255, 255, 255, 0.35),
+    transparent 45%
+  ) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .card-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .card-title {
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .card-description {
+  color: #334155 !important;
+}
+
+/* 亮色模式下处理中卡片的呼吸边框 */
+[data-theme="light"][data-style="cupertino-glass"] .card-stage-active {
+  animation: borderBeamPulseLight 3.5s infinite alternate ease-in-out !important;
+}
+
+@keyframes borderBeamPulseLight {
+  0% {
+    border-color: rgba(10, 132, 255, 0.65) !important;
+    box-shadow: 0 16px 45px rgba(10, 20, 45, 0.18), 0 0 0 2px rgba(10, 132, 255, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.85) !important;
+  }
+  50% {
+    border-color: rgba(56, 189, 248, 0.85) !important;
+    box-shadow: 0 20px 55px rgba(10, 20, 45, 0.22), 0 0 0 2.5px rgba(56, 189, 248, 0.6), inset 0 1px 2px #FFFFFF !important;
+  }
+  100% {
+    border-color: rgba(94, 92, 230, 0.75) !important;
+    box-shadow: 0 16px 45px rgba(10, 20, 45, 0.18), 0 0 0 2px rgba(94, 92, 230, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.85) !important;
+  }
+}
+
+/* 8. Light Mode: Inputs & Controls (高透毛玻璃控件) */
+[data-theme="light"][data-style="cupertino-glass"] .md-text-field-container,
+[data-theme="light"] [data-style="cupertino-glass"] .md-text-field-container,
+[data-theme="light"][data-style="cupertino-glass"] .md-select-container,
+[data-theme="light"] [data-style="cupertino-glass"] .md-select-container {
+  background: rgba(255, 255, 255, 0.5) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.65) !important;
+  color: #0F172A !important;
+  box-shadow: inset 0 1px 3px rgba(10, 20, 45, 0.05), 0 2px 6px rgba(10, 20, 45, 0.05) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .md-text-field-container:focus-within,
+[data-theme="light"] [data-style="cupertino-glass"] .md-text-field-container:focus-within,
+[data-theme="light"][data-style="cupertino-glass"] .md-select-container:focus-within,
+[data-theme="light"] [data-style="cupertino-glass"] .md-select-container:focus-within {
+  border-color: #0A84FF !important;
+  background: rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.22), 0 2px 8px rgba(10, 20, 45, 0.08) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .md-text-field-input,
+[data-theme="light"] [data-style="cupertino-glass"] .md-text-field-input,
+[data-theme="light"][data-style="cupertino-glass"] select,
+[data-theme="light"] [data-style="cupertino-glass"] select {
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .md-text-field-label,
+[data-theme="light"] [data-style="cupertino-glass"] .md-text-field-label {
+  color: #334155 !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .md-text-field-helper,
+[data-theme="light"] [data-style="cupertino-glass"] .md-text-field-helper {
+  color: #64748B !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .media-dropzone,
+[data-theme="light"] [data-style="cupertino-glass"] .media-dropzone {
+  background: rgba(255, 255, 255, 0.35) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border: 1.5px dashed rgba(10, 132, 255, 0.4) !important;
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .media-dropzone:hover,
+[data-theme="light"] [data-style="cupertino-glass"] .media-dropzone:hover {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border-color: #0A84FF !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .dropzone-icon-circle,
+[data-theme="light"] [data-style="cupertino-glass"] .dropzone-icon-circle {
+  background: rgba(10, 132, 255, 0.15) !important;
+  color: #0A84FF !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .dropzone-title,
+[data-theme="light"] [data-style="cupertino-glass"] .dropzone-title {
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .dropzone-subtitle,
+[data-theme="light"] [data-style="cupertino-glass"] .dropzone-subtitle {
+  color: #64748B !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .md-segmented-button-group,
+[data-theme="light"] [data-style="cupertino-glass"] .md-segmented-button-group {
+  background: rgba(255, 255, 255, 0.3) !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .md-segment-button,
+[data-theme="light"] [data-style="cupertino-glass"] .md-segment-button {
+  color: #334155 !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .md-segment-button.active,
+[data-theme="light"] [data-style="cupertino-glass"] .md-segment-button.active {
+  background: rgba(255, 255, 255, 0.9) !important;
+  color: #0F172A !important;
+  box-shadow: 0 2px 6px rgba(10, 20, 45, 0.12) !important;
+}
+
+/* 9. Loaded Media & Audio Equalizer */
+[data-theme="light"][data-style="cupertino-glass"] .loaded-media-preview,
+[data-theme="light"] [data-style="cupertino-glass"] .loaded-media-preview {
+  background: rgba(255, 255, 255, 0.45) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow: 0 4px 16px rgba(10, 20, 45, 0.08) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .audio-equalizer-container,
+[data-theme="light"] [data-style="cupertino-glass"] .audio-equalizer-container {
+  background: rgba(255, 255, 255, 0.5) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  box-shadow: 0 4px 16px rgba(10, 20, 45, 0.08) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .audio-equalizer-container .equalizer-meta > div > div:first-child,
+[data-theme="light"] [data-style="cupertino-glass"] .audio-equalizer-container .equalizer-meta > div > div:first-child {
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .audio-equalizer-container .equalizer-meta > div > div:last-child,
+[data-theme="light"] [data-style="cupertino-glass"] .audio-equalizer-container .equalizer-meta > div > div:last-child {
+  color: #64748B !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .metadata-item,
+[data-theme="light"] [data-style="cupertino-glass"] .metadata-item {
+  border-bottom-color: rgba(255, 255, 255, 0.4) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .metadata-label,
+[data-theme="light"] [data-style="cupertino-glass"] .metadata-label {
+  color: #64748B !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .metadata-value,
+[data-theme="light"] [data-style="cupertino-glass"] .metadata-value {
+  color: #0F172A !important;
+}
+
+/* 10. Pipeline Steps & Subtitle Table */
+[data-theme="light"][data-style="cupertino-glass"] .pipeline-step-row,
+[data-theme="light"] [data-style="cupertino-glass"] .pipeline-step-row {
+  background: rgba(255, 255, 255, 0.4) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .pipeline-step-row.current,
+[data-theme="light"] [data-style="cupertino-glass"] .pipeline-step-row.current {
+  background: rgba(10, 132, 255, 0.14) !important;
+  border-color: rgba(10, 132, 255, 0.45) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .pipeline-step-title,
+[data-theme="light"] [data-style="cupertino-glass"] .pipeline-step-title {
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .pipeline-step-desc,
+[data-theme="light"] [data-style="cupertino-glass"] .pipeline-step-desc {
+  color: #475569 !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .subtitle-table-container,
+[data-theme="light"] [data-style="cupertino-glass"] .subtitle-table-container {
+  background: rgba(255, 255, 255, 0.42) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border-color: rgba(255, 255, 255, 0.55) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .subtitle-table th,
+[data-theme="light"] [data-style="cupertino-glass"] .subtitle-table th {
+  background: rgba(255, 255, 255, 0.6) !important;
+  color: #0F172A !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .subtitle-table td,
+[data-theme="light"] [data-style="cupertino-glass"] .subtitle-table td {
+  color: #1E293B !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .subtitle-timestamp,
+[data-theme="light"] [data-style="cupertino-glass"] .subtitle-timestamp {
+  background: rgba(2, 132, 199, 0.12) !important;
+  border-color: rgba(2, 132, 199, 0.3) !important;
+  color: #0284C7 !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .term-highlight,
+[data-theme="light"] [data-style="cupertino-glass"] .term-highlight {
+  background: rgba(0, 102, 204, 0.12) !important;
+  border-color: rgba(0, 102, 204, 0.3) !important;
+  color: #0066CC !important;
+}
+
+/* 11. Buttons & Badges */
+[data-theme="light"][data-style="cupertino-glass"] .md-button-tonal,
+[data-theme="light"] [data-style="cupertino-glass"] .md-button-tonal {
+  background: rgba(10, 132, 255, 0.16) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  color: #0056B3 !important;
+  border: 1px solid rgba(10, 132, 255, 0.25) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .md-button-tonal:hover,
+[data-theme="light"] [data-style="cupertino-glass"] .md-button-tonal:hover {
+  background: rgba(10, 132, 255, 0.24) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .md-button-outlined,
+[data-theme="light"] [data-style="cupertino-glass"] .md-button-outlined {
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  background: rgba(255, 255, 255, 0.25) !important;
+  backdrop-filter: blur(16px) !important;
+  color: #0F172A !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .md-button-outlined:hover,
+[data-theme="light"] [data-style="cupertino-glass"] .md-button-outlined:hover {
+  background: rgba(255, 255, 255, 0.45) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .md-button-text,
+[data-theme="light"] [data-style="cupertino-glass"] .md-button-text {
+  color: #1E293B !important;
+}
+
+/* 12. Settings Drawer */
+[data-theme="light"][data-style="cupertino-glass"] .md-drawer,
+[data-theme="light"] [data-style="cupertino-glass"] .md-drawer {
+  background: rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: blur(40px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(190%) !important;
+  color: #0F172A !important;
+  box-shadow: -15px 0 45px rgba(10, 20, 45, 0.18) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .drawer-header,
+[data-theme="light"] [data-style="cupertino-glass"] .drawer-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .drawer-section,
+[data-theme="light"] [data-style="cupertino-glass"] .drawer-section {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4) !important;
+}
+
+[data-theme="light"][data-style="cupertino-glass"] .drawer-section-title,
+[data-theme="light"] [data-style="cupertino-glass"] .drawer-section-title {
+  color: #0F172A !important;
+}
+
+/* ==========================================================================
+   5. STYLE 5: nord-aurora (北欧极光极地冷调 · Arctic Frost)
+   ========================================================================== */
+[data-style="nord-aurora"] {
+  --md-sys-color-surface: #242933; /* Nord Polar Night 0 */
+  --md-sys-color-surface-dim: #1E222A;
+  --md-sys-color-surface-bright: #3B4252;
+  --md-sys-color-surface-container-lowest: #2E3440; /* Nord Polar Night 1 */
+  --md-sys-color-surface-container-low: #3B4252; /* Nord Polar Night 2 */
+  --md-sys-color-surface-container: #434C5E; /* Nord Polar Night 3 */
+  --md-sys-color-surface-container-high: #4C566A;
+  --md-sys-color-surface-container-highest: #5E6982;
+
+  --md-sys-color-primary: #88C0D0; /* Nord Frost 0 */
+  --md-sys-color-on-primary: #242933;
+  --md-sys-color-primary-container: rgba(136, 192, 208, 0.18);
+  --md-sys-color-on-primary-container: #88C0D0;
+
+  --md-sys-color-on-surface: #ECEFF4; /* Nord Snow Storm */
+  --md-sys-color-on-surface-variant: #D8DEE9;
+  --md-sys-color-outline: #4C566A;
+  --md-sys-color-outline-variant: #3B4252;
+
+  --stage1-color: #81A1C1; /* Nord Frost 1 */
+  --stage1-gradient: linear-gradient(135deg, #5E81AC, #81A1C1);
+  --stage1-badge-bg: rgba(129, 161, 193, 0.15);
+  --stage1-badge-color: #81A1C1;
+  --stage1-container: #2E3440;
+
+  --stage2-color: #88C0D0; /* Nord Frost 0 */
+  --stage2-gradient: linear-gradient(135deg, #81A1C1, #88C0D0);
+  --stage2-badge-bg: rgba(136, 192, 208, 0.15);
+  --stage2-badge-color: #88C0D0;
+  --stage2-container: #2E3440;
+
+  --stage3-color: #A3BE8C; /* Nord Aurora Green */
+  --stage3-gradient: linear-gradient(135deg, #8FBCBB, #A3BE8C);
+  --stage3-badge-bg: rgba(163, 190, 140, 0.15);
+  --stage3-badge-color: #A3BE8C;
+  --stage3-container: #2E3440;
+
+  --md-sys-shape-corner-medium: 10px;
+  --md-sys-shape-corner-large: 14px;
+}
+
+[data-style="nord-aurora"] body {
+  background-color: #242933;
+  color: #ECEFF4;
+}
+
+[data-style="nord-aurora"] .md-card {
+  background-color: #2E3440;
+  border: 1px solid #3B4252;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  border-radius: 10px;
+}
+
+[data-style="nord-aurora"] .md-top-app-bar {
+  background-color: #2E3440;
+  border-bottom: 1px solid #3B4252;
+}
+
+[data-style="nord-aurora"] .pipeline-stepper {
+  background-color: #2E3440;
+  border: 1px solid #3B4252;
+  border-radius: 10px;
+}
+
+[data-style="nord-aurora"] .step-item.active {
+  background-color: #3B4252;
+}
+
+[data-style="nord-aurora"] .md-button-filled,
+[data-style="nord-aurora"] .btn-stage1-filled,
+[data-style="nord-aurora"] .btn-stage2-filled {
+  color: #242933 !important;
+  font-weight: 700;
+}
+
+[data-style="nord-aurora"] .btn-stage3-filled {
+  background: linear-gradient(135deg, #8FBCBB, #A3BE8C) !important;
+  color: #242933 !important;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   6. STYLE 6: tokyo-synthwave (东京落日复古合成波 · Retro 80s)
+   ========================================================================== */
+[data-style="tokyo-synthwave"] {
+  --md-sys-color-surface: #120924;
+  --md-sys-color-surface-dim: #0B0418;
+  --md-sys-color-surface-bright: #27144D;
+  --md-sys-color-surface-container-lowest: #1A0D33;
+  --md-sys-color-surface-container-low: #241246;
+  --md-sys-color-surface-container: #2E1758;
+  --md-sys-color-surface-container-high: #3A1D6E;
+  --md-sys-color-surface-container-highest: #49248A;
+
+  --md-sys-color-primary: #F59E0B;
+  --md-sys-color-on-primary: #120924;
+  --md-sys-color-primary-container: rgba(245, 158, 11, 0.15);
+  --md-sys-color-on-primary-container: #FCD34D;
+
+  --md-sys-color-on-surface: #FAF5FF;
+  --md-sys-color-on-surface-variant: #C084FC;
+  --md-sys-color-outline: #4C1D95;
+  --md-sys-color-outline-variant: #2E1065;
+
+  --stage1-color: #06B6D4;
+  --stage1-gradient: linear-gradient(135deg, #0891B2, #06B6D4);
+  --stage1-badge-bg: rgba(6, 182, 212, 0.15);
+  --stage1-badge-color: #22D3EE;
+  --stage1-container: #1E0F3B;
+
+  --stage2-color: #F59E0B;
+  --stage2-gradient: linear-gradient(135deg, #D97706, #F59E0B);
+  --stage2-badge-bg: rgba(245, 158, 11, 0.15);
+  --stage2-badge-color: #FBBF24;
+  --stage2-container: #1E0F3B;
+
+  --stage3-color: #D946EF;
+  --stage3-gradient: linear-gradient(135deg, #A21CAF, #D946EF);
+  --stage3-badge-bg: rgba(217, 70, 239, 0.15);
+  --stage3-badge-color: #E879F9;
+  --stage3-container: #1E0F3B;
+
+  --md-sys-shape-corner-medium: 12px;
+  --md-sys-shape-corner-large: 16px;
+}
+
+[data-style="tokyo-synthwave"] body {
+  background: radial-gradient(circle at 50% -20%, #4C1D95 0%, #120924 70%);
+  background-attachment: fixed;
+  color: #FAF5FF;
+}
+
+[data-style="tokyo-synthwave"] .md-card {
+  background-color: #1A0D33;
+  border: 1px solid rgba(217, 70, 239, 0.3);
+  box-shadow: 0 8px 30px rgba(18, 9, 36, 0.8), 0 0 15px rgba(217, 70, 239, 0.12);
+  border-radius: 12px;
+}
+
+[data-style="tokyo-synthwave"] .md-top-app-bar {
+  background-color: #160B2C;
+  border-bottom: 1px solid rgba(217, 70, 239, 0.25);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+[data-style="tokyo-synthwave"] .pipeline-stepper {
+  background: #1A0D33;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 12px;
+}
+
+[data-style="tokyo-synthwave"] .step-item.active {
+  background: rgba(245, 158, 11, 0.12);
+}
+
+[data-style="tokyo-synthwave"] .btn-stage1-filled {
+  background: linear-gradient(135deg, #0891B2, #06B6D4) !important;
+  box-shadow: 0 0 15px rgba(6, 182, 212, 0.4) !important;
+}
+
+[data-style="tokyo-synthwave"] .btn-stage2-filled {
+  background: linear-gradient(135deg, #F59E0B, #EC4899) !important;
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.4) !important;
+  color: #120924 !important;
+}
+
+[data-style="tokyo-synthwave"] .btn-stage3-filled {
+  background: linear-gradient(135deg, #C026D3, #E879F9) !important;
+  box-shadow: 0 0 15px rgba(217, 70, 239, 0.4) !important;
+  color: #FFFFFF !important;
+}
+
+/* ==========================================================================
+   7. STYLE 7: obsidian-gold (黑金奢华黑曜旗舰 · Luxury Royal)
+   ========================================================================== */
+[data-style="obsidian-gold"] {
+  --md-sys-color-surface: #0B0C0E;
+  --md-sys-color-surface-dim: #060708;
+  --md-sys-color-surface-bright: #1E2024;
+  --md-sys-color-surface-container-lowest: #121417;
+  --md-sys-color-surface-container-low: #181B1F;
+  --md-sys-color-surface-container: #1E2228;
+  --md-sys-color-surface-container-high: #262B33;
+  --md-sys-color-surface-container-highest: #303741;
+
+  --md-sys-color-primary: #D4AF37;
+  --md-sys-color-on-primary: #0B0C0E;
+  --md-sys-color-primary-container: rgba(212, 175, 55, 0.15);
+  --md-sys-color-on-primary-container: #F5E0A3;
+
+  --md-sys-color-on-surface: #F7F5EE;
+  --md-sys-color-on-surface-variant: #B0AAA0;
+  --md-sys-color-outline: rgba(212, 175, 55, 0.3);
+  --md-sys-color-outline-variant: #262930;
+
+  --stage1-color: #A39062;
+  --stage1-gradient: linear-gradient(135deg, #7D6B41, #A39062);
+  --stage1-badge-bg: rgba(163, 144, 98, 0.15);
+  --stage1-badge-color: #C5B58D;
+  --stage1-container: #15171B;
+
+  --stage2-color: #D4AF37;
+  --stage2-gradient: linear-gradient(135deg, #997819, #D4AF37);
+  --stage2-badge-bg: rgba(212, 175, 55, 0.15);
+  --stage2-badge-color: #E5C07B;
+  --stage2-container: #15171B;
+
+  --stage3-color: #F5E0A3;
+  --stage3-gradient: linear-gradient(135deg, #C5A03A, #F5E0A3);
+  --stage3-badge-bg: rgba(245, 224, 163, 0.15);
+  --stage3-badge-color: #F5E0A3;
+  --stage3-container: #15171B;
+
+  --md-sys-shape-corner-medium: 8px;
+  --md-sys-shape-corner-large: 12px;
+}
+
+[data-style="obsidian-gold"] body {
+  background-color: #0B0C0E;
+  color: #F7F5EE;
+}
+
+[data-style="obsidian-gold"] .md-card {
+  background-color: #121417;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(245, 224, 163, 0.15);
+  border-radius: 8px;
+}
+
+[data-style="obsidian-gold"] .md-top-app-bar {
+  background-color: #101215;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  box-shadow: 0 2px 15px rgba(0, 0, 0, 0.6);
+}
+
+[data-style="obsidian-gold"] .pipeline-stepper {
+  background-color: #121417;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 8px;
+}
+
+[data-style="obsidian-gold"] .step-item.active {
+  background: rgba(212, 175, 55, 0.08);
+}
+
+[data-style="obsidian-gold"] .step-indicator {
+  border: 1px solid #D4AF37;
+  color: #D4AF37;
+}
+
+[data-style="obsidian-gold"] .md-button-filled,
+[data-style="obsidian-gold"] .btn-stage1-filled,
+[data-style="obsidian-gold"] .btn-stage2-filled,
+[data-style="obsidian-gold"] .btn-stage3-filled {
+  background: linear-gradient(135deg, #D4AF37, #AA841C) !important;
+  color: #0B0C0E !important;
+  font-weight: 700;
+  border-radius: 6px;
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+
+[data-style="obsidian-gold"] .brand-badge {
+  background: rgba(212, 175, 55, 0.15);
+  color: #D4AF37;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+}
+
+/* ==========================================================================
+   8. STYLE 8: neo-brutalism (新野兽几何撞色波普 · Neo-Brutalist Pop)
+   ========================================================================== */
+[data-style="neo-brutalism"] {
+  --md-sys-color-surface: #F5F2EB;
+  --md-sys-color-surface-dim: #E8E3D7;
+  --md-sys-color-surface-bright: #FFFFFF;
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-sys-color-surface-container-low: #FFFBEB;
+  --md-sys-color-surface-container: #FEF3C7;
+  --md-sys-color-surface-container-high: #FDE68A;
+  --md-sys-color-surface-container-highest: #FCD34D;
+
+  --md-sys-color-primary: #FDE047;
+  --md-sys-color-on-primary: #000000;
+  --md-sys-color-primary-container: #FEF08A;
+  --md-sys-color-on-primary-container: #000000;
+
+  --md-sys-color-on-surface: #000000;
+  --md-sys-color-on-surface-variant: #262626;
+  --md-sys-color-outline: #000000;
+  --md-sys-color-outline-variant: #000000;
+
+  --stage1-color: #38BDF8;
+  --stage1-gradient: #38BDF8;
+  --stage1-badge-bg: #BAE6FD;
+  --stage1-badge-color: #000000;
+  --stage1-container: #F0F9FF;
+
+  --stage2-color: #FDE047;
+  --stage2-gradient: #FDE047;
+  --stage2-badge-bg: #FEF08A;
+  --stage2-badge-color: #000000;
+  --stage2-container: #FEFCE8;
+
+  --stage3-color: #34D399;
+  --stage3-gradient: #34D399;
+  --stage3-badge-bg: #A7F3D0;
+  --stage3-badge-color: #000000;
+  --stage3-container: #ECFDF5;
+
+  --md-sys-shape-corner-medium: 6px;
+  --md-sys-shape-corner-large: 8px;
+}
+
+[data-style="neo-brutalism"] body {
+  background-color: #F5F2EB;
+  color: #000000;
+  font-weight: 500;
+}
+
+[data-style="neo-brutalism"] .md-card {
+  background-color: #FFFFFF !important;
+  border: 2.5px solid #000000 !important;
+  box-shadow: 4px 4px 0px #000000 !important;
+  border-radius: 6px !important;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+[data-style="neo-brutalism"] .md-top-app-bar {
+  background-color: #FFFFFF !important;
+  border-bottom: 2.5px solid #000000 !important;
+  box-shadow: 0 4px 0px #000000 !important;
+}
+
+[data-style="neo-brutalism"] .pipeline-stepper {
+  background-color: #FFFFFF !important;
+  border: 2.5px solid #000000 !important;
+  box-shadow: 4px 4px 0px #000000 !important;
+  border-radius: 6px !important;
+}
+
+[data-style="neo-brutalism"] .step-item {
+  border-radius: 4px;
+}
+
+[data-style="neo-brutalism"] .step-item.active {
+  background: #FEF08A;
+}
+
+[data-style="neo-brutalism"] .step-indicator {
+  border: 2px solid #000000;
+  background: #FFFFFF;
+  color: #000000;
+  font-weight: 800;
+}
+
+[data-style="neo-brutalism"] .md-button,
+[data-style="neo-brutalism"] .md-button-filled,
+[data-style="neo-brutalism"] .btn-stage1-filled,
+[data-style="neo-brutalism"] .btn-stage2-filled,
+[data-style="neo-brutalism"] .btn-stage3-filled {
+  border: 2px solid #000000 !important;
+  box-shadow: 3px 3px 0px #000000 !important;
+  border-radius: 6px !important;
+  font-weight: 800 !important;
+  color: #000000 !important;
+  transition: all 0.12s ease;
+}
+
+[data-style="neo-brutalism"] .btn-stage1-filled {
+  background-color: #38BDF8 !important;
+}
+
+[data-style="neo-brutalism"] .btn-stage2-filled {
+  background-color: #FDE047 !important;
+}
+
+[data-style="neo-brutalism"] .btn-stage3-filled {
+  background-color: #34D399 !important;
+}
+
+[data-style="neo-brutalism"] .md-button:hover,
+[data-style="neo-brutalism"] .btn-stage1-filled:hover,
+[data-style="neo-brutalism"] .btn-stage2-filled:hover,
+[data-style="neo-brutalism"] .btn-stage3-filled:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #000000 !important;
+}
+
+[data-style="neo-brutalism"] .md-button:active,
+[data-style="neo-brutalism"] .btn-stage1-filled:active,
+[data-style="neo-brutalism"] .btn-stage2-filled:active,
+[data-style="neo-brutalism"] .btn-stage3-filled:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #000000 !important;
+}
+
+[data-style="neo-brutalism"] .md-text-field-container,
+[data-style="neo-brutalism"] .md-select-container {
+  background-color: #FFFFFF !important;
+  border: 2px solid #000000 !important;
+  box-shadow: 2px 2px 0px #000000 !important;
+  border-radius: 6px !important;
+}
+
+/* ==========================================================================
+   9. STYLE 9: hacker-matrix (绿影矩阵黑客代码流 · Terminal Matrix)
+   ========================================================================== */
+[data-style="hacker-matrix"] {
+  --md-sys-color-surface: #030A04;
+  --md-sys-color-surface-dim: #010502;
+  --md-sys-color-surface-bright: #0F2E14;
+  --md-sys-color-surface-container-lowest: #061208;
+  --md-sys-color-surface-container-low: #0C1E0F;
+  --md-sys-color-surface-container: #122A17;
+  --md-sys-color-surface-container-high: #1A3820;
+  --md-sys-color-surface-container-highest: #23482A;
+
+  --md-sys-color-primary: #00FF66;
+  --md-sys-color-on-primary: #030A04;
+  --md-sys-color-primary-container: rgba(0, 255, 102, 0.15);
+  --md-sys-color-on-primary-container: #00FF66;
+
+  --md-sys-color-on-surface: #E0FFE8;
+  --md-sys-color-on-surface-variant: #70A87D;
+  --md-sys-color-outline: rgba(0, 255, 102, 0.35);
+  --md-sys-color-outline-variant: #0F2613;
+
+  --stage1-color: #059669;
+  --stage1-gradient: linear-gradient(135deg, #047857, #10B981);
+  --stage1-badge-bg: rgba(5, 150, 105, 0.15);
+  --stage1-badge-color: #34D399;
+  --stage1-container: #08170B;
+
+  --stage2-color: #00FF66;
+  --stage2-gradient: linear-gradient(135deg, #059669, #00FF66);
+  --stage2-badge-bg: rgba(0, 255, 102, 0.15);
+  --stage2-badge-color: #00FF66;
+  --stage2-container: #08170B;
+
+  --stage3-color: #10B981;
+  --stage3-gradient: linear-gradient(135deg, #047857, #10B981);
+  --stage3-badge-bg: rgba(16, 185, 129, 0.15);
+  --stage3-badge-color: #6EE7B7;
+  --stage3-container: #08170B;
+
+  --md-sys-shape-corner-medium: 2px;
+  --md-sys-shape-corner-large: 4px;
+}
+
+[data-style="hacker-matrix"] body {
+  background-color: #030A04;
+  color: #E0FFE8;
+  font-family: 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace !important;
+}
+
+[data-style="hacker-matrix"] .md-card {
+  background-color: #061208;
+  border: 1px solid rgba(0, 255, 102, 0.35);
+  box-shadow: 0 0 15px rgba(0, 255, 102, 0.08);
+  border-radius: 2px;
+}
+
+[data-style="hacker-matrix"] .md-top-app-bar {
+  background-color: #050F07;
+  border-bottom: 1px solid rgba(0, 255, 102, 0.3);
+  box-shadow: 0 0 12px rgba(0, 255, 102, 0.1);
+}
+
+[data-style="hacker-matrix"] .pipeline-stepper {
+  background-color: #061208;
+  border: 1px solid rgba(0, 255, 102, 0.3);
+  border-radius: 2px;
+}
+
+[data-style="hacker-matrix"] .step-indicator {
+  border-radius: 2px;
+  border: 1px solid #00FF66;
+  color: #00FF66;
+}
+
+[data-style="hacker-matrix"] .card-title,
+[data-style="hacker-matrix"] .brand-name {
+  font-family: monospace;
+  text-shadow: 0 0 6px rgba(0, 255, 102, 0.4);
+}
+
+[data-style="hacker-matrix"] .md-button-filled,
+[data-style="hacker-matrix"] .btn-stage1-filled,
+[data-style="hacker-matrix"] .btn-stage2-filled,
+[data-style="hacker-matrix"] .btn-stage3-filled {
+  background: #00FF66 !important;
+  color: #030A04 !important;
+  font-weight: 800;
+  border-radius: 2px;
+  font-family: monospace;
+  box-shadow: 0 0 15px rgba(0, 255, 102, 0.4) !important;
+}
+
+[data-style="hacker-matrix"] .md-text-field-container,
+[data-style="hacker-matrix"] .md-select-container {
+  background-color: #050E07;
+  border: 1px solid rgba(0, 255, 102, 0.3);
+  border-radius: 2px;
+  color: #00FF66;
+}
+
+/* ==========================================================================
+   10. STYLE 10: paper-editorial (和纸墨书禅意雅致暖调 · Wabi-Sabi Editorial)
+   ========================================================================== */
+[data-style="paper-editorial"] {
+  --md-sys-color-surface: #F6F4ED;
+  --md-sys-color-surface-dim: #EAE6D8;
+  --md-sys-color-surface-bright: #FFFFFF;
+  --md-sys-color-surface-container-lowest: #FFFFFF;
+  --md-sys-color-surface-container-low: #F0ECE0;
+  --md-sys-color-surface-container: #E7E2D2;
+  --md-sys-color-surface-container-high: #DDD7C3;
+  --md-sys-color-surface-container-highest: #D0C9B2;
+
+  --md-sys-color-primary: #C2410C;
+  --md-sys-color-on-primary: #FFFFFF;
+  --md-sys-color-primary-container: #FFEDD5;
+  --md-sys-color-on-primary-container: #7C2D12;
+
+  --md-sys-color-on-surface: #272522;
+  --md-sys-color-on-surface-variant: #666159;
+  --md-sys-color-outline: #D6CEBE;
+  --md-sys-color-outline-variant: #E5DFD1;
+
+  --stage1-color: #78716C;
+  --stage1-gradient: linear-gradient(135deg, #57534E, #78716C);
+  --stage1-badge-bg: #E7E5E4;
+  --stage1-badge-color: #44403C;
+  --stage1-container: #F5F3EF;
+
+  --stage2-color: #C2410C;
+  --stage2-gradient: linear-gradient(135deg, #9A3412, #C2410C);
+  --stage2-badge-bg: #FFEDD5;
+  --stage2-badge-color: #9A3412;
+  --stage2-container: #FDF9F3;
+
+  --stage3-color: #854D0E;
+  --stage3-gradient: linear-gradient(135deg, #713F12, #854D0E);
+  --stage3-badge-bg: #FEF08A;
+  --stage3-badge-color: #713F12;
+  --stage3-container: #FAF8F0;
+
+  --md-sys-shape-corner-medium: 4px;
+  --md-sys-shape-corner-large: 6px;
+}
+
+[data-style="paper-editorial"] body {
+  background-color: #F6F4ED;
+  color: #272522;
+  font-family: Georgia, 'Songti SC', 'STSong', 'SimSun', serif;
+}
+
+[data-style="paper-editorial"] .md-card {
+  background-color: #FFFFFF;
+  border: 1px solid #D6CEBE;
+  box-shadow: 0 2px 10px rgba(45, 40, 35, 0.04);
+  border-radius: 4px;
+}
+
+[data-style="paper-editorial"] .card-title,
+[data-style="paper-editorial"] .brand-name {
+  font-family: Georgia, 'Songti SC', 'STSong', serif;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+[data-style="paper-editorial"] .md-top-app-bar {
+  background-color: #F8F6F0;
+  border-bottom: 1px solid #D6CEBE;
+}
+
+[data-style="paper-editorial"] .pipeline-stepper {
+  background-color: #FFFFFF;
+  border: 1px solid #D6CEBE;
+  border-radius: 4px;
+}
+
+[data-style="paper-editorial"] .step-item.active {
+  background-color: #F7F4EB;
+}
+
+[data-style="paper-editorial"] .step-indicator {
+  border-radius: 50%;
+  border: 1px solid #C2410C;
+  color: #C2410C;
+}
+
+[data-style="paper-editorial"] .md-button-filled,
+[data-style="paper-editorial"] .btn-stage1-filled,
+[data-style="paper-editorial"] .btn-stage2-filled,
+[data-style="paper-editorial"] .btn-stage3-filled {
+  background: #C2410C !important;
+  color: #FFFFFF !important;
+  font-weight: 600;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(194, 65, 12, 0.25) !important;
+}
+
+[data-style="paper-editorial"] .brand-badge {
+  background: #FFEDD5;
+  color: #C2410C;
+  border: 1px solid #FDBA74;
+}
+
+/* ==========================================================================
+   11. STYLE COMPARISON MODAL (风格对比手册弹窗)
+   ========================================================================== */
+.style-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.style-modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.style-modal-dialog {
+  background: #18181B;
+  color: #F4F4F5;
+  border: 1px solid #383840;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 1200px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  transform: translateY(20px);
+  transition: transform 0.25s ease;
+}
+
+.style-modal-overlay.open .style-modal-dialog {
+  transform: translateY(0);
+}
+
+[data-theme="light"] .style-modal-dialog {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: #CBD5E1;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+}
+
+.style-modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #27272A;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+[data-theme="light"] .style-modal-header {
+  border-bottom-color: #E2E8F0;
+}
+
+.style-modal-title-group h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.style-modal-title-group p {
+  font-size: 0.8125rem;
+  opacity: 0.7;
+  margin-top: 4px;
+}
+
+.style-modal-close-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #383840;
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.style-modal-close-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: rotate(90deg);
+}
+
+.style-modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+/* Individual Spec Card */
+.spec-card {
+  background: #202024;
+  border: 1px solid #383840;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+[data-theme="light"] .spec-card {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
+}
+
+.spec-card:hover {
+  border-color: var(--md-sys-color-primary, #3B82F6);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.spec-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.spec-card-name {
+  font-size: 1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spec-tag-pill {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="light"] .spec-tag-pill {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Palette Swatches */
+.spec-swatches {
+  display: flex;
+  height: 28px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.swatch-bar {
+  flex: 1;
+  position: relative;
+  transition: flex 0.2s ease;
+}
+
+.swatch-bar:hover {
+  flex: 2;
+}
+
+.spec-desc {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  opacity: 0.8;
+}
+
+.spec-details-list {
+  font-size: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+  opacity: 0.75;
+}
+
+[data-theme="light"] .spec-details-list {
+  border-top-color: rgba(0, 0, 0, 0.1);
+}
+
+.spec-apply-btn {
+  width: 100%;
+  height: 36px;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  background: var(--md-sys-color-primary, #3B82F6);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: auto;
+  transition: all 0.15s ease;
+}
+
+.spec-apply-btn:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}

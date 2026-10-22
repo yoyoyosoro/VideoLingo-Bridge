@@ -19,14 +19,14 @@
 3. 在侧栏选择 API 接入方式并配置自己的服务。上传媒体；有官方 SRT 时一并上传，填写可选的翻译风格后开始处理。
 4. 完成后选择字幕类型并下载。源码 ZIP 不包含本机环境、模型、真实 API 配置或运行产物。
 
-**使用 CC Switch：** 在其 Claude Code 页面启用 Local Routing，管理 Provider、真实 Key 和模型映射。在 VideoLingo 选择 CC Switch，默认入口为 `http://127.0.0.1:15721`，下拉选择 `sonnet`、`opus` 或 `haiku`；它们是逻辑角色，实际模型由 CC Switch 映射。VideoLingo 不调用 Claude Code CLI。
+**使用 CC Switch：** 在其 Claude Code 页面启用 Local Routing，管理 Provider、真实 Key 和模型映射。在 VideoLingo 选择 CC Switch，默认入口为 `http://127.0.0.1:15721`，模型菜单显示当前实际路由 Provider 配置的模型名称，相同模型只显示一次；内部仍使用对应逻辑角色转发。切换 Provider 或修改映射后，点击“刷新模型”。无法读取配置时会提示并暂时显示逻辑角色。VideoLingo 不调用 Claude Code CLI。
 
 推理档位为自动 / 默认、低、中、高、极高、最大。建议从自动档开始；显式档位表达请求意图，是否生效由 CC Switch 和上游决定。Prompt Cache 开关不保证上游命中或免除输出计费。
 
 ## 更新摘要（2026-10-19）
 
 - 新增 Messages / CC Switch 接入、按模型能力显示的推理设置和中英文界面文案。
-- 增加六档 CC Switch 推理选择及独立逻辑模型下拉，支持由 Provider 映射到不同品牌模型。
+- 增加六档 CC Switch 推理选择；独立模型下拉显示当前 Provider 配置的真实模型名，内部继续使用逻辑角色映射。
 - 修正 Provider 或模型映射变化后的缓存隔离；记录 usage / stop reason，对截断、拒绝、空响应等明确错误停止无意义重试。
 - 纳入此前已提交的 PyAV 兼容、NLTK 数据放入虚拟环境，以及 uv 基础 Python 路径消失或含空格时的环境修复。
 - 保留官方 SRT、视频风格、字幕选择和下载命名功能。

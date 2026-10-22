@@ -3,7 +3,8 @@ import requests
 from translations.translations import translate as t
 from core.utils import *
 from core.utils.llm_api import (CC_SWITCH_URL, reasoning_profile, configured_reasoning,
-                                configured_model, openai_base_url, openai_headers)
+                                configured_model, openai_base_url, openai_headers,
+                                cc_switch_model_options)
 
 
 def config_input(label, key, help=None, placeholder=None, default=None):
@@ -56,7 +57,7 @@ def page_setting():
     # with st.expander(t("Youtube Settings"), expanded=True):
     #     config_input(t("Cookies Path"), "youtube.cookies_path")
 
-    with st.expander(t("LLM Configuration"), expanded=True):
+    with st.expander(t("LLM Configuration"), expanded=True, key="vl_set_llm", icon=":material/memory:"):
         protocols = ["openai", "anthropic", "cc_switch"]
         current_protocol = load_key_or("api.protocol", "openai")
         protocol = st.selectbox(
@@ -87,12 +88,37 @@ def page_setting():
         model_key = "api.cc_switch_model" if protocol == "cc_switch" else "api.model"
         current_model = configured_model(load_key_or, load_key, protocol)
         if protocol == "cc_switch":
-            routing_models = ["opus", "sonnet", "haiku"]
+            st.button(t("Refresh Models"), key="refresh_cc_switch_models",
+                      use_container_width=True)
+            mapped_models = cc_switch_model_options()
+            if mapped_models:
+                # Deduplicate targets while preserving the selected role where possible.
+                model_roles = {}
+                for role, model in mapped_models.items():
+                    model_roles.setdefault(model, role)
+                if current_model in mapped_models:
+                    model_roles[mapped_models[current_model]] = current_model
+                routing_models = list(model_roles.values())
+                labels = {role: model for model, role in model_roles.items()}
+                preferred = model_roles.get(current_model, current_model)
+            else:
+                routing_models = ["opus", "sonnet", "haiku"]
+                labels = dict(zip(routing_models, routing_models))
+                preferred = current_model
+                st.warning(t("Cannot read the active CC Switch model configuration. Check local routing and model mappings, then refresh. Showing routing roles for now."))
+            if preferred not in routing_models:
+                preferred = "sonnet" if "sonnet" in routing_models else routing_models[0]
+            signature = tuple(labels.items())
+            if st.session_state.get("_cc_switch_model_choices") != signature:
+                st.session_state.pop("cc_switch_model", None)
+                st.session_state["_cc_switch_model_choices"] = signature
             selected_model = st.selectbox(
-                t("Logical Routing Model"), routing_models,
-                index=routing_models.index(current_model) if current_model in routing_models else 1,
+                t("MODEL") if mapped_models else t("Logical Routing Model"), routing_models,
+                index=routing_models.index(preferred),
+                format_func=lambda role: labels.get(role, role),
                 key="cc_switch_model",
-                help=t("CC Switch maps this logical model to the active provider's model."),
+                help=t("Models configured in the active CC Switch provider. Refresh after switching providers or editing models.")
+                if mapped_models else t("CC Switch maps this logical model to the active provider's model."),
             )
             if selected_model != current_model:
                 update_key(model_key, selected_model, create=True)
@@ -214,7 +240,7 @@ def page_setting():
         if llm_support_json != load_key("api.llm_support_json"):
             update_key("api.llm_support_json", llm_support_json)
             st.rerun()
-    with st.expander(t("Subtitles Settings"), expanded=True):
+    with st.expander(t("Subtitles Settings"), expanded=True, key="vl_set_sub", icon=":material/subtitles:"):
         c1, c2 = st.columns(2)
         with c1:
             langs = {
@@ -232,6 +258,7 @@ def page_setting():
                 t("Recog Lang"),
                 options=list(langs.keys()),
                 index=list(langs.values()).index(load_key("whisper.language")),
+                format_func=lambda name: name.split(" ", 1)[-1],
             )
             if langs[lang] != load_key("whisper.language"):
                 update_key("whisper.language", langs[lang])
@@ -302,7 +329,7 @@ def page_setting():
             if burn_subtitles != load_key("burn_subtitles"):
                 update_key("burn_subtitles", burn_subtitles)
                 st.rerun()
-    with st.expander(t("Dubbing Settings"), expanded=True):
+    with st.expander(t("Dubbing Settings"), expanded=True, key="vl_set_dub", icon=":material/mic:"):
         tts_methods = [
             "azure_tts",
             "openai_tts",

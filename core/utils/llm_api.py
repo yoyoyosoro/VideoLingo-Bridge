@@ -27,8 +27,8 @@ class LLMResponseError(ValueError):
         self.metadata = metadata or {}
 
 
-def cc_switch_route_identity(folder=None):
-    """Fresh, credential-free identity; uncertain/failover routes cannot use answer cache."""
+def _cc_switch_route_config(folder=None):
+    """Read only model fields from the active, stable Claude proxy route."""
     folder = Path(folder) if folder is not None else Path.home() / ".cc-switch"
     try:
         state = json.loads((folder / "live-state.json").read_text(encoding="utf-8"))
@@ -54,14 +54,39 @@ def cc_switch_route_identity(folder=None):
         latest = json.loads((folder / "live-state.json").read_text(encoding="utf-8"))
         if latest.get("apps", {}).get("claude", {}) != app:
             return None
-        row = rows[0]
-        mapping = dict(zip(CC_SWITCH_MAPPING_KEYS, row[3:]))
-        canonical = json.dumps(mapping, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-        return {"app": "claude", "provider_id": row[0], "api_format": row[1],
-                "is_full_url": bool(row[2]),
-                "mapping_fingerprint": hashlib.sha256(canonical.encode("utf-8")).hexdigest()}
+        return rows[0]
     except (OSError, ValueError, sqlite3.Error, TypeError, AttributeError):
         return None
+
+
+def cc_switch_route_identity(folder=None):
+    """Fresh, credential-free identity; uncertain/failover routes cannot use answer cache."""
+    row = _cc_switch_route_config(folder)
+    if row is None:
+        return None
+    mapping = dict(zip(CC_SWITCH_MAPPING_KEYS, row[3:]))
+    canonical = json.dumps(mapping, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return {"app": "claude", "provider_id": row[0], "api_format": row[1],
+            "is_full_url": bool(row[2]),
+            "mapping_fingerprint": hashlib.sha256(canonical.encode("utf-8")).hexdigest()}
+
+
+def cc_switch_model_options(folder=None):
+    """Return request model -> configured model, keeping CC Switch's role mapping."""
+    row = _cc_switch_route_config(folder)
+    if row is None:
+        return {}
+    default, haiku, sonnet, opus, fable, subagent = row[3:]
+    options = {"sonnet": sonnet or default, "opus": opus or default,
+               "haiku": haiku or default, "fable": fable or opus or default,
+               "videolingo-default": default}
+    # CC Switch checks role substrings before its exact subagent-model match.
+    if isinstance(subagent, str) and subagent:
+        matched_role = next((role for role in ("fable", "haiku", "opus", "sonnet")
+                             if role in subagent.lower() and options[role]), None)
+        if matched_role is None or options[matched_role] == subagent:
+            options[subagent] = subagent
+    return {role: model for role, model in options.items() if isinstance(model, str) and model}
 
 
 def cc_switch_upstream_format():

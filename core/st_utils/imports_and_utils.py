@@ -4,6 +4,10 @@ from core.st_utils.download_video_section import download_video_section
 from core.subtitle_zip import build_subtitle_download
 from core._1_ytdlp import get_input_download_name
 from core.st_utils.sidebar_setting import page_setting
+from core.st_utils.ui import (
+    alert, anchor, brand_html, card_head, celebrate_marker, esc, flow_bar, info_line, inject_theme,
+    meta_list, progress_html, runner_chip, sidebar_head, steps_list, sub_title, theme_toggle_html,
+)
 from translations.translations import translate as t
 
 def download_subtitle_zip_button(text: str, selected_files):
@@ -18,102 +22,18 @@ def download_subtitle_zip_button(text: str, selected_files):
         data=data,
         file_name=filename,
         mime=mime,
-        use_container_width=True,
+        type="primary",
+        icon=":material/download:",
     )
 
 # st.markdown
 _GIVE_STAR_BUTTON_TEMPLATE = """
-<style>
-    .github-button {
-        display: block;
-        width: 100%;
-        padding: 0.5em 1em;
-        color: #144070;
-        background-color: #d0e0f2;
-        border-radius: 6px;
-        text-decoration: none;
-        font-weight: bold;
-        text-align: center;
-        transition: background-color 0.3s ease, color 0.3s ease;
-        box-sizing: border-box;
-    }
-    .github-button:hover {
-        background-color: #ffffff;
-        color: #144070;
-    }
-</style>
-<a href="https://github.com/Huanshere/VideoLingo" target="_blank" style="text-decoration: none;">
-    <div class="github-button">
-        __STAR_LABEL__
-    </div>
+<a class="vl-star" href="https://github.com/Huanshere/VideoLingo" target="_blank">
+    <span class="vl-i vl-i-star" aria-hidden="true"></span>
+    <span>__STAR_LABEL__</span>
 </a>
 """
 
 
 def give_star_button():
-    return _GIVE_STAR_BUTTON_TEMPLATE.replace("__STAR_LABEL__", t("Star on GitHub 🌟"))
-
-button_style = """
-<style>
-div.stButton > button:first-child {
-    display: block;
-    padding: 0.5em 1em;
-    color: #144070;
-    background-color: transparent;
-    text-decoration: none;
-    font-weight: bold;
-    text-align: center;
-    transition: all 0.3s ease;
-    box-sizing: border-box;
-    border: 2px solid #D0DFF2;
-    font-size: 1.2em;
-}
-div.stButton > button:hover {
-    background-color: transparent;
-    color: #144070;
-    border-color: #144070;
-}
-div.stButton > button:active, div.stButton > button:focus {
-    background-color: transparent !important;
-    color: #144070 !important;
-    border-color: #144070 !important;
-    box-shadow: none !important;
-}
-div.stButton > button:active:hover, div.stButton > button:focus:hover {
-    background-color: transparent !important;
-    color: #144070 !important;
-    border-color: #144070 !important;
-    box-shadow: none !important;
-}
-div.stDownloadButton > button:first-child {
-    display: block;
-    padding: 0.5em 1em;
-    color: #144070;
-    background-color: transparent;
-    text-decoration: none;
-    font-weight: bold;
-    text-align: center;
-    transition: all 0.3s ease;
-    box-sizing: border-box;
-    border: 2px solid #D0DFF2;
-    font-size: 1.2em;
-}
-div.stDownloadButton > button:hover {
-    background-color: transparent;
-    color: #144070;
-    border-color: #144070;
-}
-div.stDownloadButton > button:active, div.stDownloadButton > button:focus {
-    background-color: transparent !important;
-    color: #144070 !important;
-    border-color: #144070 !important;
-    box-shadow: none !important;
-}
-div.stDownloadButton > button:active:hover, div.stDownloadButton > button:focus:hover {
-    background-color: transparent !important;
-    color: #144070 !important;
-    border-color: #144070 !important;
-    box-shadow: none !important;
-}
-</style>
-"""
+    return _GIVE_STAR_BUTTON_TEMPLATE.replace("__STAR_LABEL__", t("Star on GitHub 🌟").replace("🌟", "").strip())

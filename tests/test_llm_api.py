@@ -38,6 +38,8 @@ def api(tmp_path):
                        (provider, json.dumps({"apiFormat": wire}), json.dumps(settings), int(provider == "claude-provider")))
     original = module.cc_switch_route_identity
     module.cc_switch_route_identity = lambda: original(folder)
+    model_options = module.cc_switch_model_options
+    module.cc_switch_model_options = lambda: model_options(folder)
     module.route_folder = folder
     return module
 
@@ -249,12 +251,21 @@ def test_old_config_without_protocol_keeps_openai_path(ask, endpoint):
     assert body["response_format"] == {"type": "json_object"}
 
 
-def test_sidebar_switches_protocol_without_overwriting_direct_credentials(ask, monkeypatch, tmp_path):
+def test_sidebar_switches_protocol_without_overwriting_direct_credentials(api, ask, endpoint, monkeypatch, tmp_path):
     from streamlit.testing.v1 import AppTest
 
     module, config = ask
+    with sqlite3.connect(api.route_folder / "cc-switch.db") as db:
+        db.execute("UPDATE providers SET settings_config=? WHERE id='claude-provider'", (json.dumps({"env": {
+            "ANTHROPIC_DEFAULT_SONNET_MODEL": "deepseek-v4-1-flash",
+            "ANTHROPIC_DEFAULT_OPUS_MODEL": "deepseek-v4-pro",
+            "ANTHROPIC_DEFAULT_HAIKU_MODEL": "deepseek-v4-1-flash"}}),))
+        db.execute("UPDATE providers SET settings_config=? WHERE id='gpt-provider'", (json.dumps({"env": {
+            "ANTHROPIC_MODEL": "gpt-fast", "ANTHROPIC_DEFAULT_SONNET_MODEL": "gpt-fast",
+            "ANTHROPIC_DEFAULT_OPUS_MODEL": "gpt-pro", "ANTHROPIC_DEFAULT_FABLE_MODEL": "gpt-top"}}),))
     Path(config.CONFIG_PATH).write_text(
         "api:\n  protocol: cc_switch\n  key: test-direct-key\n"
+        f"  cc_switch_url: {endpoint[0]}\n"
         "  base_url: https://direct.invalid\n  model: claude-sonnet-5-5\n"
         "  cc_switch_model: videolingo-default\n"
         "  llm_support_json: false\n"
@@ -285,14 +296,24 @@ def test_sidebar_switches_protocol_without_overwriting_direct_credentials(ask, m
     assert "API_KEY" not in [field.label for field in app.text_input]
     assert not app.number_input
     logical = next(field for field in app.selectbox if field.key == "cc_switch_model")
-    assert logical.options == ["opus", "sonnet", "haiku"]
+    assert logical.options == ["deepseek-v4-1-flash", "deepseek-v4-pro"]
     assert logical.value == "sonnet"
     assert config.load_key("api.cc_switch_model") == "sonnet"
-    for model in ("opus", "haiku", "sonnet"):
+    for model in ("opus", "sonnet"):
         logical = next(field for field in app.selectbox if field.key == "cc_switch_model")
         logical.select(model).run()
         assert not app.exception
         assert config.load_key("api.cc_switch_model") == model
+        app.button(key="api").click().run()
+        assert endpoint[1]["requests"][-1][2]["model"] == model
+    # Deduplicating identical targets must not change a saved role.
+    config.update_key("api.cc_switch_model", "haiku")
+    app.run()
+    logical = next(field for field in app.selectbox if field.key == "cc_switch_model")
+    assert logical.options == ["deepseek-v4-1-flash", "deepseek-v4-pro"]
+    assert logical.value == "haiku"
+    config.update_key("api.cc_switch_model", "sonnet")
+    app.run()
     reasoning = next(field for field in app.selectbox if field.key == "reasoning_cc_switch")
     assert reasoning.options == ["Auto / Default", "Low", "Medium", "High", "Very High", "Maximum"]
     reasoning.select("xhigh").run()
@@ -302,6 +323,27 @@ def test_sidebar_switches_protocol_without_overwriting_direct_credentials(ask, m
     assert config.load_key("api.cc_switch_model") == "sonnet"
     assert config.load_key("api.cc_switch_reasoning") == "maximum"
     assert config.load_key("api.model") == "claude-sonnet-5-5"
+    # The active proxy route wins over the database's stale is_current flag.
+    switch_route(api, "gpt-provider")
+    app.button(key="refresh_cc_switch_models").click().run()
+    assert not app.exception
+    models = next(field for field in app.selectbox if field.key == "cc_switch_model")
+    assert models.options == ["gpt-fast", "gpt-pro", "gpt-top"]
+    models.select("fable").run()
+    app.button(key="api").click().run()
+    assert endpoint[1]["requests"][-1][2]["model"] == "fable"
+    switch_route(api, "gemini-provider")
+    app.button(key="refresh_cc_switch_models").click().run()
+    assert not app.exception
+    models = next(field for field in app.selectbox if field.key == "cc_switch_model")
+    assert models.options == ["gemini-mapped"]
+    assert config.load_key("api.cc_switch_model") == "sonnet"
+    # Unreadable state gives an explicit fallback rather than stale model labels.
+    (api.route_folder / "live-state.json").unlink()
+    app.button(key="refresh_cc_switch_models").click().run()
+    assert not app.exception
+    assert app.warning
+    assert next(field for field in app.selectbox if field.key == "cc_switch_model").options == ["opus", "sonnet", "haiku"]
     app.selectbox[0].select("openai").run()
     assert not app.exception
     assert config.load_key("api.protocol") == "openai"
@@ -549,6 +591,7 @@ def test_unknown_or_failover_route_bypasses_answer_cache(api, ask, endpoint, unc
             db.execute("UPDATE proxy_config SET auto_failover_enabled=1" if uncertain == "failover"
                        else "UPDATE providers SET meta='invalid-json'")
     assert api.cc_switch_route_identity() is None
+    assert api.cc_switch_model_options() == {}
     module.ask_gpt("Test")
     module.ask_gpt("Test")
     assert len(endpoint[1]["requests"]) == 3

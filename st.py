@@ -42,79 +42,222 @@ SUBTITLE_DOWNLOAD_LABELS = {
     "trans_src.srt": "Translation + Original",
 }
 
+# ─── Pipeline status (shared by the flow bar and the stage cards) ───
 
-# ─── Task control UI (auto-refreshes every 1s while task is active) ───
+
+TTS_METHOD_LABELS = {
+    "azure_tts": "Azure TTS",
+    "openai_tts": "OpenAI TTS",
+    "fish_tts": "Fish TTS",
+    "sf_fish_tts": "SiliconFlow Fish TTS",
+    "edge_tts": "Edge TTS",
+    "gpt_sovits": "GPT-SoVITS",
+    "custom_tts": "Custom TTS",
+    "sf_cosyvoice2": "SiliconFlow CosyVoice2",
+    "f5tts": "F5-TTS",
+}
 
 
-@st.fragment(run_every=1)
-def _task_control_panel(runner_key: str):
-    """Renders progress bar + pause/stop buttons. Auto-refreshes every 1s."""
-    runner = TaskRunner.get(st.session_state, runner_key)
+def _media_status():
+    from core._1_ytdlp import find_media_file
+    try:
+        _, media_type = find_media_file()
+        return media_type
+    except ValueError as e:
+        return "none" if "No media file found" in str(e) else "error"
+    except Exception:
+        return "none"
 
-    if runner.state == "idle":
-        return
 
-    # Progress
-    step_text = (
+def _is_text_done(audio_only):
+    return os.path.exists(_TEXT_DONE_MARKER) or (
+        os.path.exists("output/trans.srt")
+        and os.path.exists("output/src.srt")
+        and (audio_only or os.path.exists(SUB_VIDEO))
+    )
+
+
+def _is_audio_done(audio_only):
+    return os.path.exists(_AUDIO_DONE_MARKER) or (
+        os.path.exists("output/dub.mp3")
+        and (audio_only or os.path.exists(DUB_VIDEO))
+    )
+
+
+def _text_step_labels(official_mode, audio_only):
+    if official_mode:
+        return [
+            t("Summarize official subtitles and extract terminology"),
+            t("Translate official subtitles and generate SRT files"),
+            t("Finalize subtitle outputs"),
+        ]
+    return [
+        t("WhisperX word-level transcription"),
+        t("Sentence segmentation using NLP and LLM"),
+        t("Summarization and multi-step translation"),
+        t("Cutting and aligning long subtitles"),
+        t("Generate subtitle files") if audio_only else t("Merging subtitles into the video"),
+        t("Finalize subtitle outputs"),
+    ]
+
+
+def _audio_step_labels():
+    return [
+        t("Generate audio tasks and chunks"),
+        t("Extract reference audio"),
+        t("Generate and merge audio files"),
+        t("Merge full audio"),
+        t("Merge final audio into video"),
+        t("Finalize dubbing outputs"),
+    ]
+
+
+def _flow_runner_item(target, num, title, runner, done):
+    if done or runner.state == "completed":
+        return (target, num, title, "done", t("Completed"), None)
+    total = runner.total_steps or 1
+    n = max(runner.current_step + 1, 0)
+    pct = int(round(n / total * 100))
+    progress = f"{n}/{total}"
+    if runner.state == "running":
+        return (target, num, title, "running", t("Processing {n}").replace("{n}", progress), pct)
+    if runner.state == "paused":
+        return (target, num, title, "warn", t("Paused") + " " + progress, None)
+    if runner.state == "stopped":
+        return (target, num, title, "warn", t("Stopped"), None)
+    if runner.state == "error":
+        return (target, num, title, "fail", t("Error, needs attention"), None)
+    return (target, num, title, "current", t("Not started"), None)
+
+
+def _flow_view():
+    from core._1_ytdlp import is_audio_only_input
+    text_runner = TaskRunner.get(st.session_state, "_text_runner")
+    audio_runner = TaskRunner.get(st.session_state, "_audio_runner")
+    media = _media_status()
+    has_media = media in ("video", "audio")
+    audio_only = has_media and is_audio_only_input()
+    official = has_media and has_official_source()
+
+    a_title, b_title, c_title = t("Media"), t("Subtitles"), t("Dubbing")
+    if media == "video":
+        a = ("vl-stage-a", 1, a_title, "done", t("Video loaded"), None)
+    elif media == "audio":
+        a = ("vl-stage-a", 1, a_title, "done", t("Audio loaded"), None)
+    elif media == "error":
+        a = ("vl-stage-a", 1, a_title, "fail", t("Detection failed"), None)
+    else:
+        a = ("vl-stage-a", 1, a_title, "current", t("Waiting for media"), None)
+
+    text_done = has_media and _is_text_done(audio_only) and not text_runner.is_active
+    if has_media:
+        b = _flow_runner_item("vl-stage-b", 2, b_title, text_runner, text_done)
+    else:
+        b = ("vl-stage-b", 2, b_title, "locked", t("Waiting for media"), None)
+
+    if has_media and audio_only:
+        c = ("vl-stage-c", 3, c_title, "locked", t("Not available for audio-only input"), None)
+    elif has_media and official:
+        c = ("vl-stage-c", 3, c_title, "locked", t("Not available in official SRT mode"), None)
+    elif not text_done:
+        c = ("vl-stage-c", 3, c_title, "locked", t("Waiting for subtitles"), None)
+    else:
+        audio_done = _is_audio_done(audio_only) and not audio_runner.is_active
+        c = _flow_runner_item("vl-stage-c", 3, c_title, audio_runner, audio_done)
+    st.html(flow_bar([a, b, c]))
+
+
+def _render_flow():
+    text_runner = TaskRunner.get(st.session_state, "_text_runner")
+    audio_runner = TaskRunner.get(st.session_state, "_audio_runner")
+    if text_runner.is_active or audio_runner.is_active:
+        st.fragment(run_every=1)(_flow_view)()
+    else:
+        _flow_view()
+
+
+# ─── Task control UI (rendered inside the stage fragment, refreshed every 1s) ───
+
+
+def _step_text(runner):
+    return (
         f"({runner.current_step + 1}/{runner.total_steps}) {runner.current_label}"
         if runner.current_step >= 0
         else ""
     )
 
+
+def _task_control_panel(runner_key: str, kind: str):
+    """Renders progress bar + pause/stop buttons, or the stopped / error notice."""
+    runner = TaskRunner.get(st.session_state, runner_key)
+
+    if runner.state == "idle":
+        return
+
+    step_text = _step_text(runner)
+
     if runner.is_active:
-        if runner.state == "paused":
-            st.warning(f"⏸️ {t('Paused')} {step_text}")
-        else:
-            st.info(f"⏳ {t('Running...')} {step_text}")
-        st.progress(runner.progress)
+        st.html(progress_html(kind, runner, step_text))
 
         # Control buttons
         col1, col2 = st.columns(2)
         with col1:
             if runner.state == "paused":
                 if st.button(
-                    f"▶️ {t('Resume')}",
+                    t("Resume"),
                     key=f"{runner_key}_resume",
                     use_container_width=True,
+                    icon=":material/play_arrow:",
                 ):
                     runner.resume()
                     st.rerun()
             else:
                 if st.button(
-                    f"⏸️ {t('Pause')}",
+                    t("Pause"),
                     key=f"{runner_key}_pause",
                     use_container_width=True,
+                    icon=":material/pause:",
                 ):
                     runner.pause()
                     st.rerun()
         with col2:
             if st.button(
-                f"⏹️ {t('Stop')}",
+                t("Stop"),
                 key=f"{runner_key}_stop",
                 use_container_width=True,
-                type="primary",
+                icon=":material/stop:",
             ):
                 runner.stop()
                 st.rerun()
 
-    elif runner.state == "completed":
-        st.success(t("Task completed!"))
-        st.progress(1.0)
-        runner.reset()
-        time.sleep(0.5)
-        st.rerun(scope="app")
-
     elif runner.state == "stopped":
-        st.warning(f"⏹️ {t('Task stopped')} {step_text}")
-        if st.button(t("OK"), key=f"{runner_key}_ack_stop", use_container_width=True):
+        st.html(alert("warning", t("Task stopped"), esc(step_text)))
+        if st.button(t("OK"), key=f"{runner_key}_ack_stop"):
             runner.reset()
             st.rerun(scope="app")
 
     elif runner.state == "error":
-        st.error(f"❌ {t('Task error')}: {runner.error_msg}")
-        if st.button(t("OK"), key=f"{runner_key}_ack_error", use_container_width=True):
+        st.html(alert(
+            "error",
+            f"{t('Task error')}: {step_text}",
+            f'<span class="vl-mono">{esc(runner.error_msg)}</span>',
+        ))
+        if st.button(t("OK"), key=f"{runner_key}_ack_error"):
             runner.reset()
             st.rerun(scope="app")
+
+
+def _finish_completed_runner(runner, kind):
+    """A finished runner shows its results immediately, with a one-time celebration."""
+    if runner.state == "completed":
+        runner.reset()
+        st.session_state[f"_vl_celebrate_{kind}"] = f"{kind}-{time.time():.0f}"
+        st.rerun(scope="app")
+
+
+def _success_banner(kind, title, body_html):
+    burst = st.session_state.pop(f"_vl_celebrate_{kind}", None)
+    st.html(alert("success", title, body_html) + (celebrate_marker(burst) if burst else ""))
 
 
 # ─── Text processing ───
@@ -205,33 +348,40 @@ def _render_subtitle_download_controls():
     except KeyError:
         saved_selection = filenames
         update_key("subtitle_download_selection", saved_selection, create=True)
-    download_col, select_col = st.columns([1, 2], vertical_alignment="bottom")
-    with select_col:
-        selected_files = st.multiselect(
-            t("Subtitle files to download"),
-            options=filenames,
-            default=[name for name in saved_selection if name in filenames],
-            format_func=lambda filename: t(SUBTITLE_DOWNLOAD_LABELS[filename]),
-            key="_subtitle_zip_selection",
-        )
-        if selected_files != saved_selection:
-            update_key("subtitle_download_selection", selected_files)
-        if not selected_files:
-            st.warning(t("Select at least one subtitle type."))
 
-    with download_col:
-        if selected_files:
-            download_subtitle_zip_button(
-                text=t("Download subtitle SRT" if len(selected_files) == 1 else "Download subtitle ZIP"),
-                selected_files=selected_files,
-            )
-        else:
-            st.button(
-                t("Download subtitle ZIP"),
-                key="_disabled_subtitle_zip_download",
-                disabled=True,
-                use_container_width=True,
-            )
+    st.html(sub_title(t("Subtitle files to download")))
+    selected_files = st.pills(
+        t("Subtitle files to download"),
+        options=filenames,
+        selection_mode="multi",
+        default=[name for name in saved_selection if name in filenames],
+        format_func=lambda filename: t(SUBTITLE_DOWNLOAD_LABELS[filename]),
+        key="_subtitle_zip_selection",
+        label_visibility="collapsed",
+    )
+    selected_files = list(selected_files or [])
+    if selected_files != saved_selection:
+        update_key("subtitle_download_selection", selected_files)
+    if not selected_files:
+        st.warning(t("Select at least one subtitle type."))
+        st.button(
+            t("Download subtitle ZIP"),
+            key="_disabled_subtitle_zip_download",
+            disabled=True,
+            type="primary",
+            icon=":material/download:",
+        )
+        return
+
+    download_subtitle_zip_button(
+        text=t("Download subtitle SRT" if len(selected_files) == 1 else "Download subtitle ZIP"),
+        selected_files=selected_files,
+    )
+    count_hint = (
+        t("Single SRT file") if len(selected_files) == 1
+        else t("ZIP with {n} SRT files").replace("{n}", str(len(selected_files)))
+    )
+    st.caption(count_hint + " · " + t("File names follow the original media name; your selection is remembered."))
 
 
 def _archive_current_task():
@@ -250,7 +400,7 @@ def _subtitle_length_controls():
     DEFAULT_MAX_LENGTH = 75
     MAX_LENGTH_KEY = "subtitle.max_length"
 
-    with st.expander(t("Subtitle length tuning"), expanded=False):
+    with st.expander(t("Subtitle length tuning"), expanded=False, icon=":material/tune:"):
         st.caption(
             t(
                 "These two values control how subtitles are cut. "
@@ -308,73 +458,72 @@ def _subtitle_length_controls():
 
 
 def text_processing_section():
-    st.header(t("b. Translate and Generate Subtitles"))
     runner = TaskRunner.get(st.session_state, "_text_runner")
+    st.html(anchor("vl-stage-b"))
+    if runner.is_active or runner.is_done:
+        # Live view: steps, progress and controls refresh every second.
+        st.fragment(run_every=1)(_text_stage)()
+        return False
+    return _text_stage()
+
+
+def _text_stage():
+    runner = TaskRunner.get(st.session_state, "_text_runner")
+    _finish_completed_runner(runner, "text")
     from core._1_ytdlp import is_audio_only_input
     audio_only = is_audio_only_input()
     official_mode = has_official_source()
+    text_done = _is_text_done(audio_only)
+    labels = _text_step_labels(official_mode, audio_only)
 
-    with st.container(border=True):
-        if official_mode:
-            st.markdown(
-                f"""
-        <p style='font-size: 20px;'>
-        {t("Official SRT mode: preserve source cues and skip Whisper / ASR.")}
-        <p style='font-size: 20px;'>
-            1. {t("Summarize official subtitles and extract terminology")}<br>
-            2. {t("Translate official subtitles and generate SRT files")}<br>
-            3. {t("Finalize subtitle outputs")}
-        """,
-                unsafe_allow_html=True,
-            )
-        else:
-            final_text_step = t("Generate subtitle files") if audio_only else t("Merging subtitles into the video")
-            st.markdown(
-                f"""
-        <p style='font-size: 20px;'>
-        {t("This stage includes the following steps:")}
-        <p style='font-size: 20px;'>
-            1. {t("WhisperX word-level transcription")}<br>
-            2. {t("Sentence segmentation using NLP and LLM")}<br>
-            3. {t("Summarization and multi-step translation")}<br>
-            4. {t("Cutting and aligning long subtitles")}<br>
-            5. {final_text_step}
-        """,
-                unsafe_allow_html=True,
-            )
-
-        text_done = os.path.exists(_TEXT_DONE_MARKER) or (
-            os.path.exists("output/trans.srt")
-            and os.path.exists("output/src.srt")
-            and (audio_only or os.path.exists(SUB_VIDEO))
+    with st.container(border=True, key="vl_stage_b"):
+        desc = (
+            t("Official SRT mode: preserve source cues and skip Whisper / ASR.")
+            if official_mode
+            else t("Transcribe, segment, translate and generate subtitle files")
         )
+        st.html(card_head(
+            "b", t("Translate and Generate Subtitles"), desc,
+            runner_chip(runner, text_done and runner.state == "idle"),
+        ))
 
         if not text_done:
-            video_style = st.text_area(
-                t("Video context / translation style (optional)"),
-                key="_video_style_input",
-                height=120,
-                disabled=runner.state != "idle",
-                help=t(
-                    "Describe the video background, terminology, tone, and preferred translation style."
-                ),
-            )
+            steps_col, input_col = st.columns(2, gap="medium")
+            with steps_col:
+                st.html(steps_list("text", labels, runner))
+            with input_col:
+                video_style = st.text_area(
+                    t("Video context / translation style (optional)"),
+                    key="_video_style_input",
+                    height=120,
+                    disabled=runner.state != "idle",
+                    help=t(
+                        "Describe the video background, terminology, tone, and preferred translation style."
+                    ),
+                )
+                if runner.state == "idle" and not official_mode:
+                    _subtitle_length_controls()
             source_srt_error = st.session_state.get("_source_srt_error")
             if source_srt_error:
                 st.error(t("Invalid SRT: {error}").replace("{error}", source_srt_error))
 
-            if runner.is_active:
-                _task_control_panel("_text_runner")
-            elif runner.is_done:
-                _task_control_panel("_text_runner")
+            if runner.is_active or runner.is_done:
+                _task_control_panel("_text_runner", "text")
             else:
-                if not official_mode:
-                    _subtitle_length_controls()
-                if st.button(
-                    t("Start Processing Subtitles"),
-                    key="text_processing_button",
-                    disabled=bool(source_srt_error),
-                ):
+                with st.container(horizontal=True, vertical_alignment="center", key="vl_foot_text"):
+                    start_clicked = st.button(
+                        t("Start Processing Subtitles"),
+                        key="text_processing_button",
+                        disabled=bool(source_srt_error),
+                        type="primary",
+                        icon=":material/play_arrow:",
+                    )
+                    steps_hint = (
+                        t("{n} steps · speech recognition skipped") if official_mode
+                        else t("{n} steps · duration depends on media length and model")
+                    )
+                    st.caption(steps_hint.replace("{n}", str(len(labels))))
+                if start_clicked:
                     style_snapshot = str(video_style or "").strip()
                     st.session_state["_video_style_snapshot"] = style_snapshot
                     _clear_path(_TEXT_DONE_MARKER)
@@ -405,15 +554,31 @@ def text_processing_section():
                     runner.start(steps)
                     st.rerun()
         else:
-            if not audio_only and load_key("burn_subtitles") and os.path.exists(SUB_VIDEO):
-                st.video(SUB_VIDEO)
-            _render_subtitle_download_controls()
+            show_video = not audio_only and load_key("burn_subtitles") and os.path.exists(SUB_VIDEO)
+            if audio_only:
+                note = t("Audio-only input produces subtitle files only; no video is generated.")
+            elif show_video:
+                note = t("Below is the video with burned-in subtitles.")
+            else:
+                note = t("Burn-in subtitles is off; only subtitle files were generated.")
+            _success_banner("text", t("Subtitles generated"), esc(note))
+            if show_video:
+                video_col, download_col = st.columns([1.35, 1], gap="medium")
+                with video_col:
+                    st.video(SUB_VIDEO)
+                with download_col:
+                    _render_subtitle_download_controls()
+            else:
+                _render_subtitle_download_controls()
 
-            st.button(
-                t("Archive to 'history'"),
-                key="cleanup_in_text_processing",
-                on_click=_archive_current_task,
-            )
+            with st.container(horizontal=True, vertical_alignment="center", key="vl_foot_text_done"):
+                st.button(
+                    t("Archive to 'history'"),
+                    key="cleanup_in_text_processing",
+                    on_click=_archive_current_task,
+                    icon=":material/archive:",
+                )
+                st.caption(t("Clears the current task and moves outputs to the history folder"))
             return True
 
 
@@ -443,98 +608,123 @@ def _get_audio_steps():
 
 
 def audio_processing_section():
+    runner = TaskRunner.get(st.session_state, "_audio_runner")
+    st.html(anchor("vl-stage-c"))
+    if runner.is_active or runner.is_done:
+        st.fragment(run_every=1)(_audio_stage)()
+    else:
+        _audio_stage()
+
+
+def _audio_stage():
     from core._1_ytdlp import is_audio_only_input
     audio_only = is_audio_only_input()
-    st.header(t("c. Dubbing"))
     runner = TaskRunner.get(st.session_state, "_audio_runner")
+    _finish_completed_runner(runner, "audio")
+    audio_done = _is_audio_done(audio_only)
+    labels = _audio_step_labels()
 
-    with st.container(border=True):
-        st.markdown(
-            f"""
-        <p style='font-size: 20px;'>
-        {t("This stage includes the following steps:")}
-        <p style='font-size: 20px;'>
-            1. {t("Generate audio tasks and chunks")}<br>
-            2. {t("Extract reference audio")}<br>
-            3. {t("Generate and merge audio files")}<br>
-            4. {t("Merge full audio")}<br>
-            5. {t("Merge final audio into video")}
-        """,
-            unsafe_allow_html=True,
-        )
-
-        audio_done = os.path.exists(_AUDIO_DONE_MARKER) or (
-            os.path.exists("output/dub.mp3")
-            and (audio_only or os.path.exists(DUB_VIDEO))
-        )
+    with st.container(border=True, key="vl_stage_c"):
+        st.html(card_head(
+            "c", t("Dubbing"), t("Generate dubbed audio and merge it into the video"),
+            runner_chip(runner, audio_done and runner.state == "idle"),
+        ))
         if not audio_done:
-            if runner.is_active:
-                _task_control_panel("_audio_runner")
-            elif runner.is_done:
-                _task_control_panel("_audio_runner")
+            steps_col, info_col = st.columns(2, gap="medium")
+            with steps_col:
+                st.html(steps_list("audio", labels, runner))
+            with info_col:
+                tts = load_key("tts_method")
+                st.html(
+                    sub_title(t("Current dubbing settings"))
+                    + meta_list([
+                        (t("TTS"), t(TTS_METHOD_LABELS.get(tts, tts)), ""),
+                        (t("Target"), load_key("target_language"), ""),
+                    ])
+                )
+                st.caption(t("Change dubbing options in the sidebar under Dubbing Settings."))
+            if runner.is_active or runner.is_done:
+                _task_control_panel("_audio_runner", "audio")
             else:
-                if st.button(
-                    t("Start Audio Processing"), key="audio_processing_button"
-                ):
+                with st.container(horizontal=True, vertical_alignment="center", key="vl_foot_audio"):
+                    start_clicked = st.button(
+                        t("Start Audio Processing"), key="audio_processing_button",
+                        type="primary", icon=":material/play_arrow:",
+                    )
+                    st.caption(t("{n} steps").replace("{n}", str(len(labels))))
+                if start_clicked:
                     _clear_path(_AUDIO_DONE_MARKER)
                     steps = _get_audio_steps()
                     runner.start(steps)
                     st.rerun()
         else:
-            st.success(
-                t(
-                    "Audio processing is complete! You can check the audio files in the `output` folder."
-                )
+            _success_banner(
+                "audio",
+                t("Audio processing complete"),
+                esc(t("You can check the audio files in the output folder.")),
             )
             if not audio_only and load_key("burn_subtitles") and os.path.exists(DUB_VIDEO):
-                st.video(DUB_VIDEO)
-            if st.button(t("Delete dubbing files"), key="delete_dubbing_files"):
-                _clear_path(_AUDIO_DONE_MARKER)
-                delete_dubbing_files()
-                st.rerun()
-            st.button(
-                t("Archive to 'history'"),
-                key="cleanup_in_audio_processing",
-                on_click=_archive_current_task,
-            )
+                video_col, info_col = st.columns([1.35, 1], gap="medium")
+                with video_col:
+                    st.video(DUB_VIDEO)
+                with info_col:
+                    st.html(meta_list([
+                        (t("Video"), os.path.basename(DUB_VIDEO), "film"),
+                        (t("Audio"), "dub.mp3", "music"),
+                    ]))
+            with st.container(horizontal=True, vertical_alignment="center", key="vl_foot_audio_done"):
+                if st.button(t("Delete dubbing files"), key="delete_dubbing_files", icon=":material/delete:"):
+                    _clear_path(_AUDIO_DONE_MARKER)
+                    delete_dubbing_files()
+                    st.rerun()
+                st.button(
+                    t("Archive to 'history'"),
+                    key="cleanup_in_audio_processing",
+                    on_click=_archive_current_task,
+                    icon=":material/archive:",
+                )
 
 
 # ─── Main ───
 
 
-def main():
-    init_display_language()
-    st.set_option("client.toolbarMode", "viewer")
-
-    logo_col, lang_col = st.columns([3, 1])
-    with logo_col:
-        st.image("docs/logo.png", width="stretch")
-    with lang_col:
+def _render_topbar():
+    with st.container(horizontal=True, vertical_alignment="center", key="vl_topbar"):
+        st.html(brand_html(), width="stretch")
         language_values = list(DISPLAY_LANGUAGES.values())
         current_language = init_display_language()
         selected_language = st.selectbox(
             t("Display Language 🌐"),
             options=list(DISPLAY_LANGUAGES.keys()),
             index=language_values.index(current_language) if current_language in language_values else 0,
+            format_func=lambda name: name.split(" ", 1)[-1],
             key="display_language_selector",
+            label_visibility="collapsed",
+            width=150,
         )
-        new_language = DISPLAY_LANGUAGES[selected_language]
-        if new_language != current_language:
-            set_display_language(new_language)
-            st.rerun()
+        st.html(theme_toggle_html(), width="content", unsafe_allow_javascript=True)
+    new_language = DISPLAY_LANGUAGES[selected_language]
+    if new_language != current_language:
+        set_display_language(new_language)
+        st.rerun()
 
-    st.markdown(button_style, unsafe_allow_html=True)
+
+def main():
+    init_display_language()
+    st.set_option("client.toolbarMode", "viewer")
+    inject_theme()
+    _render_topbar()
+
     welcome_text = t(
         'Hello, welcome to VideoLingo. If you encounter any issues, feel free to get instant answers with our Free QA Agent <a href="https://share.fastgpt.in/chat/share?shareId=066w11n3r9aq6879r4z0v9rh" target="_blank">here</a>! You can also try out our SaaS website at <a href="https://videolingo.io" target="_blank">videolingo.io</a> for free!'
     )
-    st.markdown(
-        f"<p style='font-size: 20px; color: #808080;'>{welcome_text}</p>",
-        unsafe_allow_html=True,
-    )
+    st.html(info_line(welcome_text))
     # add settings
     with st.sidebar:
+        st.html(sidebar_head())
         page_setting()
-        st.markdown(give_star_button(), unsafe_allow_html=True)
+        st.html(give_star_button())
+    _render_flow()
     if download_video_section():
         text_done = text_processing_section()
         from core._1_ytdlp import is_audio_only_input

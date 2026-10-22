@@ -4,3 +4,11 @@ fileWatcherType = "none"
 
 [client]
 toolbarMode = "viewer"
+
+[theme]
+base = "dark"
+primaryColor = "#ff7a59"
+backgroundColor = "#170f1f"
+secondaryBackgroundColor = "#2a1f39"
+textColor = "#f8eff9"
+borderColor = "#342640"

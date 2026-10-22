@@ -1,0 +1,208 @@
+/* ------------
+   Three candidate palettes, each with dark + light.
+   Selected via <html data-palette="..."> (preview only).
+   Shared derived tokens are computed from --primary / status colors.
+   ------------ */
+[data-palette]:not([data-palette="classic"]) {
+  --primary-soft: color-mix(in srgb, var(--primary) 17%, transparent);
+  --primary-line: color-mix(in srgb, var(--primary) 50%, transparent);
+  --success-soft: color-mix(in srgb, var(--success) 14%, transparent);
+  --success-line: color-mix(in srgb, var(--success) 40%, transparent);
+  --warning-soft: color-mix(in srgb, var(--warning) 14%, transparent);
+  --warning-line: color-mix(in srgb, var(--warning) 40%, transparent);
+  --danger-soft: color-mix(in srgb, var(--danger) 14%, transparent);
+  --danger-line: color-mix(in srgb, var(--danger) 42%, transparent);
+  --info-soft: color-mix(in srgb, var(--primary) 11%, transparent);
+  --glow: color-mix(in srgb, var(--primary) 45%, transparent);
+  --focus: 0 0 0 3px color-mix(in srgb, var(--primary) 38%, transparent);
+  --logo-tri: var(--text);
+  --logo-bub: var(--primary);
+  --logo-dot: var(--sidebar);
+  --menu-bg: var(--surface-2);
+  --aurora: 1;
+}
+[data-palette]:not([data-palette="classic"])[data-theme="dark"] {
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--border-strong);
+}
+[data-palette]:not([data-palette="classic"])[data-theme="light"] {
+  --primary-soft: color-mix(in srgb, var(--primary) 10%, transparent);
+  --primary-line: color-mix(in srgb, var(--primary) 42%, transparent);
+  --success-soft: color-mix(in srgb, var(--success) 9%, transparent);
+  --warning-soft: color-mix(in srgb, var(--warning) 10%, transparent);
+  --danger-soft: color-mix(in srgb, var(--danger) 8%, transparent);
+  --info-soft: color-mix(in srgb, var(--primary) 7%, transparent);
+  --glow: color-mix(in srgb, var(--primary) 30%, transparent);
+  --focus: 0 0 0 3px color-mix(in srgb, var(--primary) 24%, transparent);
+  --menu-bg: #ffffff;
+  --shadow: 0 1px 2px rgba(20, 24, 50, 0.04), 0 6px 20px -10px color-mix(in srgb, var(--primary) 22%, transparent);
+  --shadow-pop: 0 14px 36px rgba(20, 24, 50, 0.14), 0 0 0 1px var(--border);
+  --aurora: .7;
+}
+
+/* ------------
+   A · 靛夜 Indigo Night — blue-violet tinted night, cyan + violet accents
+   ------------ */
+[data-palette="indigo"][data-theme="dark"] {
+  --bg: #0f1329;
+  --sidebar: #131835;
+  --surface: #181e3e;
+  --surface-2: #1f2649;
+  --surface-3: #2a3159;
+  --border: #283057;
+  --border-strong: #39416e;
+  --text: #eef0ff;
+  --text-2: #b3b9e0;
+  --text-3: #7f86b2;
+  --primary: #5a67f2;
+  --primary-hover: #6b78ff;
+  --primary-text: #ffffff;
+  --link: #a7b1ff;
+  --accent: #22d3ee;
+  --accent-2: #c084fc;
+  --c1: #8b96ff;
+  --c2: #22d3ee;
+  --c3: #c084fc;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #fb7185;
+  --player-bg: #070918;
+}
+[data-palette="indigo"][data-theme="light"] {
+  --bg: #f3f5ff;
+  --sidebar: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f5f6ff;
+  --surface-3: #e8ebfb;
+  --border: #e0e4f7;
+  --border-strong: #c8cdeb;
+  --text: #141833;
+  --text-2: #464c72;
+  --text-3: #787ea2;
+  --primary: #4f5bea;
+  --primary-hover: #4350d8;
+  --primary-text: #ffffff;
+  --link: #4350d8;
+  --accent: #0891b2;
+  --accent-2: #9333ea;
+  --c1: #4f5bea;
+  --c2: #0891b2;
+  --c3: #9333ea;
+  --success: #059669;
+  --warning: #b45309;
+  --danger: #e11d48;
+}
+
+/* ------------
+   B · 青屿 Teal Lagoon — deep ocean teal, mint primary, sky + amber accents
+   ------------ */
+[data-palette="teal"][data-theme="dark"] {
+  --bg: #0a1a1d;
+  --sidebar: #0d2125;
+  --surface: #11292d;
+  --surface-2: #163237;
+  --surface-3: #1f3e44;
+  --border: #1f3b40;
+  --border-strong: #2d4d53;
+  --text: #e8f6f4;
+  --text-2: #a7c6c2;
+  --text-3: #6f928d;
+  --primary: #2dd4bf;
+  --primary-hover: #5eead4;
+  --primary-text: #042f2a;
+  --link: #5eead4;
+  --accent: #60a5fa;
+  --accent-2: #fbbf24;
+  --c1: #2dd4bf;
+  --c2: #60a5fa;
+  --c3: #fbbf24;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --player-bg: #04100f;
+}
+[data-palette="teal"][data-theme="light"] {
+  --bg: #f1f9f8;
+  --sidebar: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f3faf9;
+  --surface-3: #e2f1ee;
+  --border: #d9eae7;
+  --border-strong: #bdd7d3;
+  --text: #0f2422;
+  --text-2: #3d5956;
+  --text-3: #6d8985;
+  --primary: #0f857a;
+  --primary-hover: #0b7067;
+  --primary-text: #ffffff;
+  --link: #0b7067;
+  --accent: #2563eb;
+  --accent-2: #d97706;
+  --c1: #0f857a;
+  --c2: #2563eb;
+  --c3: #d97706;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+}
+
+/* ------------
+   C · 暮霞 Dusk Coral — warm plum dusk, coral primary, pink + violet accents
+   ------------ */
+[data-palette="dusk"][data-theme="dark"] {
+  --bg: #170f1f;
+  --sidebar: #1c1327;
+  --surface: #22182f;
+  --surface-2: #2a1f39;
+  --surface-3: #372946;
+  --border: #342640;
+  --border-strong: #473652;
+  --text: #f8eff9;
+  --text-2: #cbb9d1;
+  --text-3: #96829d;
+  --primary: #ff7a59;
+  --primary-hover: #ff9273;
+  --primary-text: #2b0f07;
+  --link: #ffa488;
+  --accent: #f472b6;
+  --accent-2: #a78bfa;
+  --c1: #ff8a6b;
+  --c2: #f472b6;
+  --c3: #a78bfa;
+  --success: #4ade80;
+  --warning: #fcd34d;
+  --danger: #ff5c7a;
+  --player-bg: #0c0710;
+}
+[data-palette="dusk"][data-theme="light"] {
+  --bg: #fdf7f5;
+  --sidebar: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #fcf6f4;
+  --surface-3: #f5e9e6;
+  --border: #f0e1dd;
+  --border-strong: #e1cac4;
+  --text: #2a1720;
+  --text-2: #5f4652;
+  --text-3: #8f7680;
+  --primary: #cc4420;
+  --primary-hover: #b53a19;
+  --primary-text: #ffffff;
+  --link: #b53a19;
+  --accent: #db2777;
+  --accent-2: #7c3aed;
+  --c1: #cc4420;
+  --c2: #db2777;
+  --c3: #7c3aed;
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+}
+
+/* ------------
+   Stage identity colors (sidebar group icons + stage badges)
+   ------------ */
+.panel-ico.c1, .stage-badge.c1 { background: color-mix(in srgb, var(--c1) 18%, transparent); color: var(--c1); }
+.panel-ico.c2, .stage-badge.c2 { background: color-mix(in srgb, var(--c2) 18%, transparent); color: var(--c2); }
+.panel-ico.c3, .stage-badge.c3 { background: color-mix(in srgb, var(--c3) 18%, transparent); color: var(--c3); }
+.switch input:checked + i::after { background: var(--primary-text); }

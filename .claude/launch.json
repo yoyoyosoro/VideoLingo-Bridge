@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "design-preview",
+      "runtimeExecutable": ".venv/Scripts/python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8511",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "design-preview"
+      ],
+      "port": 8511
+    }
+  ]
+}

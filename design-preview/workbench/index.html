@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VideoLingo · 界面预览</title>
+<script>
+  // ------------
+  // Apply saved theme before first paint (default: dark)
+  // ------------
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("videolingo-theme"); } catch (e) {}
+    document.documentElement.setAttribute("data-theme", saved === "light" ? "light" : "dark");
+    var pal = null;
+    try { pal = localStorage.getItem("videolingo-preview-palette"); } catch (e) {}
+    document.documentElement.setAttribute("data-palette", ["indigo", "teal", "dusk", "classic"].indexOf(pal) > -1 ? pal : "indigo");
+  })();
+</script>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="palettes.css">
+<link rel="stylesheet" href="motion.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ Sidebar: settings ============ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">
+      <div class="side-title">处理设置</div>
+      <div class="side-sub">修改后自动保存到本机配置</div>
+    </div>
+
+    <!-- LLM -->
+    <details class="panel" open>
+      <summary><span class="panel-ico c1" data-icon="cpu"></span><span>LLM 配置</span><span class="chev" data-icon="chevron-down"></span></summary>
+      <div class="panel-body">
+        <div class="field">
+          <label>API 接入方式</label>
+          <select id="protocol" class="vl-select">
+            <option value="openai">OpenAI Compatible</option>
+            <option value="anthropic">Claude Messages API</option>
+            <option value="cc_switch">CC Switch · Claude Code</option>
+          </select>
+        </div>
+
+        <div id="direct-fields">
+          <div class="field">
+            <label>API 密钥</label>
+            <div class="input-wrap">
+              <input id="api-key" type="password" class="input" placeholder="请输入您的 API 密钥" value="sk-demo-4f8a2c91e7b3">
+              <button class="input-addon" type="button" id="toggle-key" title="显示 / 隐藏"><span data-icon="eye"></span></button>
+            </div>
+          </div>
+          <div class="field">
+            <label>BASE_URL <span class="help" data-tip="OpenAI 格式，将自动添加 /v1/chat/completions" id="base-help"></span></label>
+            <input class="input" value="https://api.openai.com">
+          </div>
+          <button class="btn btn-secondary btn-block" id="fetch-models" type="button"><span data-icon="refresh"></span>获取模型列表</button>
+          <div class="field">
+            <label>模型</label>
+            <div class="combo" id="model-combo">
+              <input class="input" id="model-input" placeholder="搜索或输入模型名称" value="gpt-4.1" autocomplete="off">
+              <div class="menu" id="model-menu" hidden></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="cc-fields" hidden>
+          <div class="field">
+            <label>CC Switch 本地地址</label>
+            <input class="input" value="http://127.0.0.1:15721">
+            <p class="caption">在 CC Switch 的 Claude Code 页面管理供应商和 API Key，并开启本地路由。Claude Desktop 使用独立的供应商配置。</p>
+          </div>
+          <button class="btn btn-secondary btn-block" type="button" data-toast="已刷新 CC Switch 模型映射|ok"><span data-icon="refresh"></span>刷新模型</button>
+          <div class="field">
+            <label>模型 <span class="help" data-tip="当前 CC Switch 供应商中配置的模型。切换供应商或修改模型后，点击刷新模型。"></span></label>
+            <select class="vl-select">
+              <option>claude-sonnet-4-5</option>
+              <option>claude-opus-4-1</option>
+              <option>claude-haiku-4-5</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-secondary btn-block" type="button" id="check-api"><span data-icon="activity"></span>验证 API</button>
+
+        <div class="field">
+          <label>推理强度 / 思考模式 <span class="help" data-tip="按当前模型的实际能力显示选项，各模型系列分别保存设置。"></span></label>
+          <select class="vl-select">
+            <option>模型默认</option><option>最少</option><option>低</option><option selected>中</option><option>高</option>
+          </select>
+        </div>
+
+        <div class="toggle-row" id="cache-row" hidden>
+          <span>Claude 提示词缓存 <span class="help" data-tip="固定指令达到模型的最小缓存长度时可复用；输出 token 仍然计费。"></span></span>
+          <label class="switch"><input type="checkbox" checked><i></i></label>
+        </div>
+        <div class="toggle-row" id="json-row">
+          <span>LLM JSON 格式支持 <span class="help" data-tip="如果选用的 LLM 支持 JSON 模式输出，请启用"></span></span>
+          <label class="switch"><input type="checkbox" id="json-toggle" checked><i></i></label>
+        </div>
+      </div>
+    </details>
+
+    <!-- Subtitles -->
+    <details class="panel" open>
+      <summary><span class="panel-ico c2" data-icon="captions"></span><span>字幕设置</span><span class="chev" data-icon="chevron-down"></span></summary>
+      <div class="panel-body">
+        <div class="grid-2">
+          <div class="field">
+            <label>识别语言</label>
+            <select class="vl-select" id="recog-lang">
+              <option value="auto">Auto</option>
+              <option value="en" selected>English</option>
+              <option value="zh">简体中文</option>
+              <option value="es">Español</option>
+              <option value="ru">Русский</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+              <option value="it">Italiano</option>
+              <option value="ja">日本語</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>目标语言 <span class="help" data-tip="用自然语言输入任何语言，只要 LLM 能理解即可"></span></label>
+            <input class="input" value="简体中文">
+          </div>
+        </div>
+        <div class="field">
+          <label>WhisperX 运行环境 <span class="help" data-tip="本地运行需要 8GB 以上显存；ElevenLabs 需要 ElevenLabs API 密钥。"></span></label>
+          <select class="vl-select" id="runtime">
+            <option value="local">本地</option>
+            <option value="elevenlabs">ElevenLabs</option>
+          </select>
+        </div>
+        <div class="field" id="eleven-field" hidden>
+          <label>ElevenLabs API 密钥</label>
+          <input class="input" type="password" value="el-demo-key">
+        </div>
+        <div class="toggle-row">
+          <span>人声分离增强 <span class="help" data-tip="推荐用于背景噪音较大的视频，但会增加处理时间"></span></span>
+          <label class="switch"><input type="checkbox"><i></i></label>
+        </div>
+        <div class="toggle-row">
+          <span>烧录字幕 <span class="help" id="burn-help" data-tip="是否将字幕烧录到视频中，会增加处理时间"></span></span>
+          <label class="switch"><input type="checkbox" id="burn-toggle" checked><i></i></label>
+        </div>
+      </div>
+    </details>
+
+    <!-- Dubbing -->
+    <details class="panel" open>
+      <summary><span class="panel-ico c3" data-icon="mic"></span><span>配音设置</span><span class="chev" data-icon="chevron-down"></span></summary>
+      <div class="panel-body">
+        <div class="field">
+          <label>TTS 方法</label>
+          <select class="vl-select" id="tts">
+            <option value="azure_tts">Azure TTS</option>
+            <option value="openai_tts">OpenAI TTS</option>
+            <option value="fish_tts">Fish TTS</option>
+            <option value="sf_fish_tts">硅基流动 Fish TTS</option>
+            <option value="edge_tts" selected>Edge TTS</option>
+            <option value="gpt_sovits">GPT-SoVITS</option>
+            <option value="custom_tts">自定义 TTS</option>
+            <option value="sf_cosyvoice2">硅基流动 CosyVoice2</option>
+            <option value="f5tts">F5-TTS</option>
+          </select>
+        </div>
+        <div id="tts-fields"></div>
+      </div>
+    </details>
+
+    <a class="star-link" href="https://github.com/Huanshere/VideoLingo" target="_blank" rel="noopener"><span data-icon="star"></span>在 GitHub 点星</a>
+  </aside>
+
+  <!-- ============ Main ============ -->
+  <main class="main" id="main">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path class="tri" d="M8.6 4.3c-1.4-.8-3.1.2-3.1 1.8v19.8c0 1.6 1.7 2.6 3.1 1.8l17.2-9.9c1.4-.8 1.4-2.8 0-3.6z"/>
+          <path class="bub" d="M12.2 10.2h6.3a3.3 3.3 0 0 1 3.3 3.3v1.6a3.3 3.3 0 0 1-3.3 3.3h-3.6l-3.2 2.6v-2.8a3.3 3.3 0 0 1-2.8-3.1v-1.6a3.3 3.3 0 0 1 3.3-3.3z"/>
+          <circle class="dot" cx="12.9" cy="14.3" r="1"/><circle class="dot" cx="15.7" cy="14.3" r="1"/><circle class="dot" cx="18.5" cy="14.3" r="1"/>
+        </svg>
+        <div>
+          <div class="brand-name">VideoLingo</div>
+          <div class="brand-sub">视频翻译 · 字幕生成 · AI 配音</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="lang">
+          <span data-icon="globe"></span>
+          <select class="vl-select compact" aria-label="显示语言">
+            <option>简体中文</option><option>繁體中文</option><option>English</option><option>日本語</option><option>Español</option><option>Русский</option><option>Français</option>
+          </select>
+        </div>
+        <button class="theme-toggle" id="theme-toggle" type="button" role="switch">
+          <span class="tt-track">
+            <span class="tt-ico tt-moon" data-icon="moon"></span>
+            <span class="tt-ico tt-sun" data-icon="sun"></span>
+            <span class="tt-knob"></span>
+          </span>
+          <span class="tt-label" id="theme-label">深色</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+      <p class="welcome">
+        <span data-icon="info"></span>
+        <span>欢迎来到 VideoLingo。遇到问题可以通过免费问答助手 <a href="#" onclick="return false">这里</a> 获取即时解答，也可以免费试用 SaaS 网站 <a href="#" onclick="return false">videolingo.io</a>。</span>
+      </p>
+
+      <nav class="flow" id="flow"></nav>
+
+      <section class="stage" id="stage-a"></section>
+      <section class="stage" id="stage-b"></section>
+      <section class="stage" id="stage-c"></section>
+    </div>
+  </main>
+</div>
+
+<!-- ============ Preview-only state dock (not part of the product) ============ -->
+<div class="dock collapsed" id="dock">
+  <button class="dock-head" id="dock-toggle" type="button">
+    <span data-icon="sliders"></span><b>预览状态</b><em>仅预览用，不属于软件界面</em><span class="chev" data-icon="chevron-down"></span>
+  </button>
+  <div class="dock-body" id="dock-body"></div>
+</div>
+
+<!-- ============ Preview-only palette switcher ============ -->
+<div class="palette-bar" id="palette-bar">
+  <span class="pb-label">配色方案<em>预览用</em></span>
+  <button class="pb-btn" data-palette="indigo"><span class="sw"><i style="background:#5a67f2"></i><i style="background:#22d3ee"></i><i style="background:#c084fc"></i></span>A 靛夜<kbd>1</kbd></button>
+  <button class="pb-btn" data-palette="teal"><span class="sw"><i style="background:#2dd4bf"></i><i style="background:#60a5fa"></i><i style="background:#fbbf24"></i></span>B 青屿<kbd>2</kbd></button>
+  <button class="pb-btn" data-palette="dusk"><span class="sw"><i style="background:#ff7a59"></i><i style="background:#f472b6"></i><i style="background:#a78bfa"></i></span>C 暮霞<kbd>3</kbd></button>
+  <button class="pb-btn" data-palette="classic"><span class="sw"><i style="background:#3d6ef2"></i><i style="background:#252a33"></i></span>原版<kbd>4</kbd></button>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

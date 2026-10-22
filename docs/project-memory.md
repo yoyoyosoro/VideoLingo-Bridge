@@ -24,7 +24,8 @@
 
 ## LLM 与路由约定
 - API 接入为 `openai`、`anthropic`、`cc_switch`；缺少协议字段时保持 OpenAI Compatible。Direct 模型能力逻辑与 CC Switch 逻辑档位分开。
-- CC Switch 使用 Claude Code namespace 的 localhost `/v1/messages`，不调用 CLI；真实 Key 和实际模型映射由 CC Switch 管理。逻辑模型下拉为 `opus` / `sonnet` / `haiku`。
+- CC Switch 使用 Claude Code namespace 的 localhost `/v1/messages`，不调用 CLI；真实 Key 和实际模型映射由 CC Switch 管理。模型菜单读取当前实际代理路由，显示已配置的真实模型名并去重，内部继续保存和发送对应逻辑角色；切换 Provider 或修改映射后点击“刷新模型”。读取失败时提示并回退到逻辑角色菜单。
+- 2026-10-19 用户确认模型菜单修改成功、正常显示；此行为作为当前已接受基准。
 - CC Switch 独立保存模型与六档推理意图；自动档省略显式意图，最大档发送 API `max`。转换后的实际档位取决于 Provider 与 CC Switch。
 - 本地答案缓存包含模型、协议、档位及无凭据的路由身份；Provider / 映射变化失效，路由不明、failover 或请求期间切换时停用不确定缓存。
 - 个人路由审计与验收报告仅留本机；对外说明不得把短字幕、mock 或离线验证扩展为完整视频验收。
