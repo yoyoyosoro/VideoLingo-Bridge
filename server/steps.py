@@ -35,8 +35,12 @@ def _sequence(*fns: Callable[[], None]) -> Callable[[], None]:
     return run
 
 
-def text_steps(style: str) -> tuple[list[Step], bool]:
-    """Return (steps, official_mode)."""
+def text_steps(style: str, audio_only: bool = False) -> tuple[list[Step], bool]:
+    """Return (steps, official_mode).
+
+    Mirrors st.py._get_text_steps: audio-only input has no video to merge into, so
+    that step is not part of the pipeline (five steps instead of six).
+    """
     from core.subtitle_input import (
         combined_source_text,
         has_official_source,
@@ -90,9 +94,12 @@ def text_steps(style: str) -> tuple[list[Step], bool]:
                 _call("_6_gen_sub", "align_timestamp_main"),
             ),
         ),
-        (t("Merging subtitles into the video"), _call("_7_sub_into_vid", "merge_subtitles_to_video")),
-        (t("Finalize subtitle outputs"), lambda: _touch(_TEXT_DONE_MARKER)),
     ]
+    if not audio_only:
+        steps.append(
+            (t("Merging subtitles into the video"), _call("_7_sub_into_vid", "merge_subtitles_to_video"))
+        )
+    steps.append((t("Finalize subtitle outputs"), lambda: _touch(_TEXT_DONE_MARKER)))
     return steps, False
 
 

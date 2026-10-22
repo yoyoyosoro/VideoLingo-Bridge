@@ -85,20 +85,28 @@ def _is_audio_done(audio_only):
 
 
 def _text_step_labels(official_mode, audio_only):
+    """Labels must match the steps built by _get_text_steps exactly.
+
+    Audio-only input has no video to merge into, so that step is not part of the
+    pipeline at all: the listing is five steps, and the SRT files are produced by
+    the cutting/aligning step.
+    """
     if official_mode:
         return [
             t("Summarize official subtitles and extract terminology"),
             t("Translate official subtitles and generate SRT files"),
             t("Finalize subtitle outputs"),
         ]
-    return [
+    labels = [
         t("WhisperX word-level transcription"),
         t("Sentence segmentation using NLP and LLM"),
         t("Summarization and multi-step translation"),
         t("Cutting and aligning long subtitles"),
-        t("Generate subtitle files") if audio_only else t("Merging subtitles into the video"),
-        t("Finalize subtitle outputs"),
     ]
+    if not audio_only:
+        labels.append(t("Merging subtitles into the video"))
+    labels.append(t("Finalize subtitle outputs"))
+    return labels
 
 
 def _audio_step_labels():
@@ -277,8 +285,13 @@ def _clear_path(path):
             pass
 
 
-def _get_text_steps(official_cues=None, video_style=""):
-    """Return the subtitle processing steps as (label, callable) list."""
+def _get_text_steps(official_cues=None, video_style="", audio_only=False):
+    """Return the subtitle processing steps as (label, callable) list.
+
+    Labels come from _text_step_labels so the listing and the executed steps can
+    never drift apart. Audio-only input skips the video merge entirely instead of
+    running a step that returns immediately.
+    """
     if official_cues is not None:
         frozen_cues = tuple(official_cues)
         source_content = combined_source_text(frozen_cues)
@@ -306,39 +319,26 @@ def _get_text_steps(official_cues=None, video_style=""):
             ),
         ]
 
-    steps = [
-        (t("WhisperX word-level transcription"), _2_asr.transcribe),
-        (
-            t("Sentence segmentation using NLP and LLM"),
-            lambda: (
-                _3_1_split_nlp.split_by_spacy(),
-                _3_2_split_meaning.split_sentences_by_meaning(),
-            ),
+    funcs = [
+        _2_asr.transcribe,
+        lambda: (
+            _3_1_split_nlp.split_by_spacy(),
+            _3_2_split_meaning.split_sentences_by_meaning(),
         ),
-        (
-            t("Summarization and multi-step translation"),
-            lambda: (
-                _4_1_summarize.get_summary(video_style=video_style),
-                _4_2_translate.translate_all(video_style=video_style),
-            ),
+        lambda: (
+            _4_1_summarize.get_summary(video_style=video_style),
+            _4_2_translate.translate_all(video_style=video_style),
         ),
-        (
-            t("Cutting and aligning long subtitles"),
-            lambda: (
-                _5_split_sub.split_for_sub_main(),
-                _6_gen_sub.align_timestamp_main(),
-            ),
-        ),
-        (
-            t("Merging subtitles into the video"),
-            _7_sub_into_vid.merge_subtitles_to_video,
-        ),
-        (
-            t("Finalize subtitle outputs"),
-            lambda: _touch(_TEXT_DONE_MARKER),
+        lambda: (
+            _5_split_sub.split_for_sub_main(),
+            _6_gen_sub.align_timestamp_main(),
         ),
     ]
-    return steps
+    if not audio_only:
+        funcs.append(_7_sub_into_vid.merge_subtitles_to_video)
+    funcs.append(lambda: _touch(_TEXT_DONE_MARKER))
+
+    return list(zip(_text_step_labels(False, audio_only), funcs))
 
 
 def _render_subtitle_download_controls():
@@ -557,9 +557,10 @@ def _text_stage():
                         steps = _get_text_steps(
                             official_cues=official_cues,
                             video_style=style_snapshot,
+                            audio_only=audio_only,
                         )
                     else:
-                        steps = _get_text_steps(video_style=style_snapshot)
+                        steps = _get_text_steps(video_style=style_snapshot, audio_only=audio_only)
                     runner.start(steps)
                     st.rerun()
         else:

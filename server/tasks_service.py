@@ -61,24 +61,17 @@ def ensure_labels(kind: str) -> list[str]:
 
     from . import steps
 
+    # Audio-only input drops the video-merge step and disables dubbing, so the
+    # label list must be built with the same flag the run will use.
+    audio_only = bool(media_info().get("audio_only"))
+
     if kind == "text":
-        built, official = steps.text_steps("")
+        built, official = steps.text_steps("", audio_only=audio_only)
         labels = [label for label, _ in built]
-        audio_only = False
     else:
         built = steps.audio_steps()
         labels = [label for label, _ in built]
         official = False
-        audio_only = False
-
-    # Audio-only input changes the text pipeline copy ("no video" wording) and
-    # disables dubbing, so mirror what the Streamlit UI reads.
-    try:
-        from core._1_ytdlp import is_audio_only_input
-
-        audio_only = bool(is_audio_only_input())
-    except Exception:
-        audio_only = False
 
     state.set_mode(kind, labels=labels, official=official, audio_only=audio_only)
     return labels
@@ -156,8 +149,10 @@ def start(kind: str, style: str) -> dict[str, Any]:
     if not info["loaded"]:
         raise RuntimeError("还没有载入媒体文件")
 
+    audio_only = bool(info.get("audio_only"))
+
     if kind == "text":
-        built, official = steps.text_steps(style)
+        built, official = steps.text_steps(style, audio_only=audio_only)
     else:
         built, official = steps.audio_steps(), False
 
@@ -166,7 +161,7 @@ def start(kind: str, style: str) -> dict[str, Any]:
         kind,
         labels=labels,
         official=official,
-        audio_only=bool(info.get("audio_only")),
+        audio_only=audio_only,
     )
     runner.start(built)
     return status(kind)
