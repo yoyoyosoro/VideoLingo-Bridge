@@ -71,6 +71,13 @@ const TTS_METHODS: FieldOption[] = [
   { value: "f5tts", label: "F5-TTS" },
 ];
 
+/** Human label for a TTS method (the dubbing card shows this). */
+export function ttsMethodLabel(value: string, translate: (key: string) => string): string {
+  const option = TTS_METHODS.find((item) => item.value === value);
+  if (!option) return value || "—";
+  return option.labelKey ? translate(option.labelKey) : (option.label ?? option.value);
+}
+
 /** Keep the configured value selectable even when it is not in our static list. */
 function withCurrent(options: FieldOption[], current: string): FieldOption[] {
   if (!current || options.some((option) => option.value === current)) return options;

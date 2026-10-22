@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { api, formatBytes, subscribeTasks, type DownloadItem, type MediaInfo, type TaskStatus } from "./api";
+import { api, formatBytes, subscribeTasks, type ConfigResponse, type DownloadItem, type MediaInfo, type TaskStatus } from "./api";
 import { FlowBar, type FlowItem } from "./components/FlowBar";
 import { Icon } from "./icons";
 import { TopBar } from "./components/TopBar";
 import { SettingsPanel } from "./components/SettingsPanel";
+import { asString, ttsMethodLabel } from "./settings";
 import { Alert, Button, CardHead, Chip, MediaPlayer, MetaList, StepList, SubTitle, TaskProgress } from "./components/ui";
 import { useI18n } from "./i18n";
 import type { ChipTone } from "./types";
@@ -32,6 +33,7 @@ export function App() {
   const [uploadPct, setUploadPct] = useState<number | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [srtPick, setSrtPick] = useState<string[] | null>(null);
+  const [config, setConfig] = useState<ConfigResponse | null>(null);
 
   const mediaInput = useRef<HTMLInputElement>(null);
   const srtInput = useRef<HTMLInputElement>(null);
@@ -73,16 +75,22 @@ export function App() {
     };
   }, [refresh]);
 
-  // Restore the saved subtitle selection (shared with the Streamlit sidebar).
-  useEffect(() => {
-    api
-      .config()
-      .then((config) => {
-        const saved = config.values["subtitle_download_selection"];
-        if (Array.isArray(saved)) setSrtPick(saved.filter((name): name is string => typeof name === "string"));
-      })
-      .catch(() => undefined);
+  // Config snapshot: the saved subtitle selection plus what stage C displays
+  // (TTS method and target language used to be hard-coded mock text).
+  const loadConfig = useCallback(async () => {
+    try {
+      const config = await api.config();
+      setConfig(config);
+      const saved = config.values["subtitle_download_selection"];
+      if (Array.isArray(saved)) setSrtPick(saved.filter((name): name is string => typeof name === "string"));
+    } catch {
+      /* the drawer surfaces config errors; this snapshot is only for display */
+    }
   }, []);
+
+  useEffect(() => {
+    void loadConfig();
+  }, [loadConfig]);
 
   // Live task state over SSE. `?live=0` switches to polling, which is also the
   // fallback path when EventSource is unavailable (and what screenshots use).
@@ -610,8 +618,8 @@ export function App() {
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <MetaList
                   rows={[
-                    { label: t("tts"), value: "Azure TTS" },
-                    { label: t("target"), value: "简体中文" },
+                    { label: t("tts"), value: ttsMethodLabel(asString(config?.values["tts_method"], "azure_tts"), t) },
+                    { label: t("target"), value: asString(config?.values["target_language"]) || "—" },
                   ]}
                 />
                 {audioDone ? (
@@ -687,7 +695,10 @@ export function App() {
 
       <SettingsPanel
         open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
+        onClose={() => {
+          setSettingsOpen(false);
+          void loadConfig();
+        }}
         audioOnly={Boolean(media?.audio_only)}
       />
     </>
