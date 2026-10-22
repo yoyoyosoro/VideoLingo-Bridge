@@ -475,6 +475,15 @@ def _text_stage():
     official_mode = has_official_source()
     text_done = _is_text_done(audio_only)
     labels = _text_step_labels(official_mode, audio_only)
+    # Burning subtitles into the video is step 5 (index 4). With burn-in off the
+    # step still runs but does nothing, so show it as skipped instead of waiting.
+    try:
+        burn_subtitles = bool(load_key("burn_subtitles"))
+    except (KeyError, TypeError):
+        burn_subtitles = False
+    skipped_steps = (
+        {4} if (not official_mode and not audio_only and not burn_subtitles) else set()
+    )
 
     with st.container(border=True, key="vl_stage_b"):
         desc = (
@@ -490,7 +499,7 @@ def _text_stage():
         if not text_done:
             steps_col, input_col = st.columns(2, gap="medium")
             with steps_col:
-                st.html(steps_list("text", labels, runner))
+                st.html(steps_list("text", labels, runner, skipped_steps))
             with input_col:
                 video_style = st.text_area(
                     t("Video context / translation style (optional)"),

@@ -67,6 +67,7 @@ const DOT: Record<StepView["state"], { cls: string; node: ReactNode }> = {
   paused: { cls: "paused", node: <Icon name="pause" size={11} /> },
   failed: { cls: "failed", node: <Icon name="x" size={12} /> },
   wait: { cls: "", node: null },
+  skipped: { cls: "skip", node: null },
 };
 
 export function StepList({ title, steps, stateText }: { title: string; steps: StepView[]; stateText: Record<StepView["state"], string> }) {

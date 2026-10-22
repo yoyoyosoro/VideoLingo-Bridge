@@ -4,7 +4,7 @@ export type TaskState = "idle" | "running" | "paused" | "stopped" | "error" | "c
 
 export type StepView = {
   label: string;
-  state: "wait" | "now" | "done" | "paused" | "failed";
+  state: "wait" | "now" | "done" | "paused" | "failed" | "skipped";
 };
 
 export type TaskStatus = {

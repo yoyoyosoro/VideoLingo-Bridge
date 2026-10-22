@@ -214,12 +214,13 @@ export function App() {
   };
 
   const stepStates = (status: TaskStatus | undefined) => {
-    const states: Record<"wait" | "now" | "done" | "paused" | "failed", string> = {
+    const states: Record<"wait" | "now" | "done" | "paused" | "failed" | "skipped", string> = {
       wait: t("waiting"),
       now: t("now"),
       done: t("done"),
       paused: t("paused"),
       failed: t("failed"),
+      skipped: "/",
     };
     void status;
     return states;

@@ -357,3 +357,8 @@ select.vl-input.short { cursor: pointer; }
   color: var(--vl-text-3);
 }
 .vl-locked svg { color: var(--vl-text-3); flex: none; }
+
+/* ---------- skipped steps (pipeline runs them, settings make them no-ops) ---------- */
+.vl-steps li.skip { color: var(--vl-text-3); }
+.vl-steps li.skip .vl-step-dot { border-style: dashed; color: var(--vl-text-3); }
+.vl-steps li.skip .vl-step-state { color: var(--vl-text-3); }

@@ -497,7 +497,13 @@ html[data-vl-theme="light"] .vl-tt-sun .vl-i { transform: rotate(180deg); }
 [class*="st-key-vl_stage_"] > [data-testid="stLayoutWrapper"],
 [class*="st-key-vl_stage_"] > div:not(:first-child) { padding: 0 20px; }
 [class*="st-key-vl_stage_"] > * + * { margin-top: 16px; }
-[class*="st-key-vl_stage_"] > :last-child { padding-bottom: 20px; }
+/* Keep the last row (task controls) clear of the card's rounded bottom edge,
+   otherwise its buttons are clipped by the card border. */
+[class*="st-key-vl_stage_"] > :last-child { padding-bottom: 20px !important; }
+
+/* Buttons inside a stage card share the card's corner radius so the nested
+   corners line up instead of fighting each other. */
+[class*="st-key-vl_stage_"] button[data-testid^="stBaseButton"] { border-radius: 12px !important; }
 [class*="st-key-vl_stage_"]:has(.vl-chip[data-state="running"]) {
   border-color: color-mix(in srgb, var(--vl-primary) 45%, var(--vl-border)) !important;
   box-shadow: var(--vl-shadow), 0 0 0 1px color-mix(in srgb, var(--vl-primary) 18%, transparent), 0 18px 50px -24px var(--vl-glow);
@@ -606,6 +612,11 @@ html[data-vl-theme="light"] .vl-tt-sun .vl-i { transform: rotate(180deg); }
 .vl-steps li.failed { background: var(--vl-danger-soft); color: var(--vl-text); font-weight: 500; }
 .vl-steps li.failed .vl-step-dot { border-color: var(--vl-danger); background: var(--vl-danger-soft); color: var(--vl-danger); animation: vl-shake .5s ease; }
 .vl-steps li.failed .vl-step-state { color: var(--vl-danger); }
+/* Steps that are part of the pipeline but do nothing with the current settings
+   (e.g. burning subtitles when burn-in is off). */
+.vl-steps li.skip { color: var(--vl-text-3); }
+.vl-steps li.skip .vl-step-dot { border-style: dashed; color: var(--vl-text-3); }
+.vl-steps li.skip .vl-step-state { color: var(--vl-text-3); font-variant-numeric: tabular-nums; }
 @keyframes vl-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
 /* progress */

@@ -201,7 +201,13 @@ def _track_progress(kind, runner):
     return st.session_state.get(key, prev)
 
 
-def steps_list(kind, labels, runner):
+def steps_list(kind, labels, runner, skipped=()):
+    """Render the step list.
+
+    ``skipped`` holds 0-based indexes of steps that are part of the pipeline but
+    do nothing for the current settings (e.g. burning subtitles is off). They
+    keep their row and show "/" instead of a waiting/progress state.
+    """
     track = _track_progress(kind, runner) if runner.current_step >= 0 else {}
     just_from = track.get("from_step", -1)
     states = {
@@ -210,6 +216,12 @@ def steps_list(kind, labels, runner):
     }
     items = []
     for i, label in enumerate(labels):
+        if i in skipped:
+            items.append(
+                f'<li class="skip"><span class="vl-step-dot">{i + 1}</span>'
+                f'<span class="vl-step-label">{esc(label)}</span><span class="vl-step-state">/</span></li>'
+            )
+            continue
         cls, state, dot = "", "", str(i + 1)
         step = runner.current_step
         if step > i:

@@ -84,15 +84,39 @@ def ensure_labels(kind: str) -> list[str]:
     return labels
 
 
+def skipped_steps(kind: str) -> set[int]:
+    """Steps that run but do nothing for the current settings.
+
+    Burning subtitles into the video is step 5 (index 4); with burn-in off the
+    Streamlit UI shows it as skipped instead of waiting, and the API mirrors it.
+    """
+    if kind != "text":
+        return set()
+    mode = state.mode(kind)
+    if mode.get("official") or mode.get("audio_only"):
+        return set()
+    try:
+        from core.utils.config_utils import load_key
+
+        if load_key("burn_subtitles"):
+            return set()
+    except Exception:
+        return set()
+    return {4}
+
+
 def status(kind: str) -> dict[str, Any]:
     runner = state.runner(kind)
     labels = ensure_labels(kind)
     mode = state.mode(kind)
     total = runner.total_steps or len(labels)
+    skipped = skipped_steps(kind)
 
     step_views = []
     for index, label in enumerate(labels):
-        if runner.state == "completed" and index <= runner.current_step:
+        if index in skipped:
+            step_state = "skipped"
+        elif runner.state == "completed" and index <= runner.current_step:
             step_state = "done"
         elif index < runner.current_step:
             step_state = "done"
