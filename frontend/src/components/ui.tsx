@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Icon } from "../icons";
-import type { AlertKind, ChipTone, StepView } from "../types";
+import type { StepView } from "../api";
+import type { AlertKind, ChipTone } from "../types";
 
 export function Chip({
   tone = "",

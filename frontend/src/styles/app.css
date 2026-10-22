@@ -314,3 +314,46 @@ html[data-vl-theme="light"] .vl-tt-sun { color: var(--vl-primary-text); }
   .vl-flow-item + .vl-flow-item { border-left: 0; border-top: 1px solid var(--vl-border); }
   .vl-main { padding: .5rem 1rem 4rem; }
 }
+
+/* ---------- media dropzone ---------- */
+.vl-drop {
+  border: 1.5px dashed var(--vl-border-strong);
+  border-radius: 10px;
+  background: var(--vl-surface-2);
+  padding: 26px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.vl-drop b { font-size: 14px; font-weight: 600; color: var(--vl-text); }
+.vl-drop span { font-size: 12.5px; color: var(--vl-text-3); }
+.vl-drop:hover { border-color: var(--vl-primary-line); background: var(--vl-primary-soft); }
+.vl-drop.drag { border-color: var(--vl-primary); background: var(--vl-primary-soft); transform: scale(1.01); }
+.vl-drop:focus-visible { outline: none; box-shadow: var(--vl-focus); }
+
+.vl-or { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--vl-text-3); }
+.vl-or::before, .vl-or::after { content: ""; height: 1px; flex: 1; background: var(--vl-border); }
+
+.vl-url-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.vl-url-row .vl-btn { height: 34px; }
+
+.vl-input.short { min-height: 34px; height: 34px; padding: 6px 12px; }
+select.vl-input.short { cursor: pointer; }
+
+/* ---------- locked panel ---------- */
+.vl-locked {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 11px 13px;
+  border: 1px dashed var(--vl-border-strong);
+  border-radius: 10px;
+  background: var(--vl-surface-2);
+  font-size: 13px;
+  color: var(--vl-text-3);
+}
+.vl-locked svg { color: var(--vl-text-3); flex: none; }

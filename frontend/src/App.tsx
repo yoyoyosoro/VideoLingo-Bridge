@@ -1,135 +1,234 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { api, formatBytes, subscribeTasks, type DownloadItem, type MediaInfo, type TaskStatus } from "./api";
 import { FlowBar, type FlowItem } from "./components/FlowBar";
+import { Icon } from "./icons";
 import { TopBar } from "./components/TopBar";
 import { Alert, Button, CardHead, Chip, MetaList, StepList, TaskProgress } from "./components/ui";
 import { useI18n } from "./i18n";
-import type { StepView, TaskState } from "./types";
+import type { ChipTone } from "./types";
 
-const STEP_LABELS: Record<"zh" | "en", string[]> = {
-  zh: [
-    "WhisperX 词级转写",
-    "NLP 与 LLM 句子切分",
-    "摘要与多步翻译",
-    "长句切分与时间轴对齐",
-    "将字幕压制进视频",
-    "生成字幕文件",
-  ],
-  en: [
-    "WhisperX word-level transcription",
-    "Sentence segmentation using NLP and LLM",
-    "Summarization and multi-step translation",
-    "Cutting and aligning long subtitles",
-    "Merging subtitles into the video",
-    "Generate subtitle files",
-  ],
-};
+const RESOLUTIONS = ["360p", "1080p", "best"];
 
-const DEMO_STATES: TaskState[] = ["idle", "running", "paused", "completed", "error"];
 
-const DOWNLOADS = [
-  { key: "original", icon: "download" as const },
-  { key: "translation", icon: "download" as const },
-  { key: "both", icon: "download" as const },
-  { key: "bothRev", icon: "download" as const },
-  { key: "zip", icon: "download" as const },
-  { key: "burned", icon: "film" as const },
-  { key: "dubbed", icon: "film" as const },
-  { key: "dubAudio", icon: "music" as const },
-];
-
-function initialDemo(): TaskState {
-  if (typeof window === "undefined") return "idle";
-  const value = new URLSearchParams(window.location.search).get("demo");
-  const allowed: TaskState[] = ["idle", "running", "paused", "completed", "error"];
-  return allowed.includes(value as TaskState) ? (value as TaskState) : "idle";
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
 }
 
 export function App() {
-  const { lang, t } = useI18n();
-  const [demo, setDemo] = useState<TaskState>(initialDemo);
-  const [step, setStep] = useState(2);
+  const { t } = useI18n();
 
-  // Simulated progress: one step every 1.1s while "running".
+  const [warm, setWarm] = useState<boolean | null>(null);
+  const [apiDown, setApiDown] = useState(false);
+  const [media, setMedia] = useState<MediaInfo | null>(null);
+  const [tasks, setTasks] = useState<{ text: TaskStatus; audio: TaskStatus } | null>(null);
+  const [downloads, setDownloads] = useState<DownloadItem[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [style, setStyle] = useState("");
+  const [url, setUrl] = useState("");
+  const [resolution, setResolution] = useState("1080p");
+  const [dragging, setDragging] = useState(false);
+
+  const mediaInput = useRef<HTMLInputElement>(null);
+  const srtInput = useRef<HTMLInputElement>(null);
+
+  const refresh = useCallback(async () => {
+    const [mediaInfo, taskSnapshot, downloadList] = await Promise.all([api.media(), api.tasks(), api.downloads()]);
+    setMedia(mediaInfo);
+    setTasks(taskSnapshot);
+    setDownloads(downloadList.items);
+  }, []);
+
+  // Wait for the pipeline import, then load the current state.
   useEffect(() => {
-    if (demo !== "running") return;
-    const id = window.setInterval(() => {
-      setStep((current) => {
-        if (current >= STEP_LABELS.zh.length - 1) {
-          window.clearInterval(id);
-          setDemo("completed");
-          return current;
-        }
-        return current + 1;
-      });
-    }, 1100);
-    return () => window.clearInterval(id);
-  }, [demo]);
+    let alive = true;
+    let timer: number | undefined;
 
-  const chooseDemo = (next: TaskState) => {
-    setStep(0);
-    setDemo(next);
-  };
-
-  const labels = STEP_LABELS[lang];
-  const steps: StepView[] = useMemo(
-    () =>
-      labels.map((label, index) => {
-        if (demo === "idle") return { label, state: "wait" as const };
-        if (demo === "completed") return { label, state: "done" as const };
-        if (demo === "error") {
-          if (index < step) return { label, state: "done" as const };
-          if (index === step) return { label, state: "failed" as const };
-          return { label, state: "wait" as const };
+    const boot = async () => {
+      try {
+        const health = await api.health();
+        if (!alive) return;
+        setApiDown(false);
+        setWarm(health.warm);
+        if (!health.warm) {
+          timer = window.setTimeout(boot, 1500);
+          return;
         }
-        if (index < step) return { label, state: "done" as const };
-        if (index === step) return { label, state: (demo === "paused" ? "paused" : "now") as StepView["state"] };
-        return { label, state: "wait" as const };
-      }),
-    [demo, labels, step],
+        await refresh();
+      } catch {
+        if (!alive) return;
+        setApiDown(true);
+        timer = window.setTimeout(boot, 3000);
+      }
+    };
+
+    void boot();
+    return () => {
+      alive = false;
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [refresh]);
+
+  // Live task state over SSE. `?live=0` switches to polling, which is also the
+  // fallback path when EventSource is unavailable (and what screenshots use).
+  const live = typeof window === "undefined" ? true : new URLSearchParams(window.location.search).get("live") !== "0";
+  useEffect(() => {
+    if (!warm) return undefined;
+    if (!live) {
+      const timer = window.setInterval(() => {
+        api
+          .tasks()
+          .then(setTasks)
+          .catch(() => undefined);
+      }, 1500);
+      return () => window.clearInterval(timer);
+    }
+    return subscribeTasks((payload) => setTasks(payload));
+  }, [warm, live]);
+
+  const textState = tasks?.text.state;
+  const audioState = tasks?.audio.state;
+
+  useEffect(() => {
+    if (textState !== "completed" && audioState !== "completed") return;
+    void api
+      .downloads()
+      .then((list) => setDownloads(list.items))
+      .catch(() => undefined);
+  }, [textState, audioState]);
+
+  const run = useCallback(
+    async (label: string, action: () => Promise<unknown>) => {
+      setBusy(label);
+      setError(null);
+      try {
+        await action();
+        await refresh();
+      } catch (err) {
+        setError(message(err));
+      } finally {
+        setBusy(null);
+      }
+    },
+    [refresh],
   );
 
-  const bDone = demo === "completed";
-  const bRunning = demo === "running" || demo === "paused";
-  const pct = bDone ? 100 : Math.round(((step + 1) / labels.length) * 100);
-  const stepText = demo === "idle" ? "" : `(${Math.min(step + 1, labels.length)}/${labels.length}) ${labels[step]}`;
-
-  const stateText: Record<StepView["state"], string> = {
-    wait: t("waiting"),
-    now: t("now"),
-    done: t("done"),
-    paused: t("paused"),
-    failed: t("failed"),
+  const downloadZip = async (names: string[]) => {
+    const response = await api.zipSubtitles(names);
+    if (!response.ok) throw new Error(`ZIP ${response.status}`);
+    const blob = await response.blob();
+    const href = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.download = "subtitles.zip";
+    anchor.click();
+    URL.revokeObjectURL(href);
   };
 
+  const text = tasks?.text;
+  const audio = tasks?.audio;
+
+  const textDone = text?.state === "completed" || downloads.some((item) => item.name === "trans.srt");
+  const audioDone = audio?.state === "completed" || downloads.some((item) => item.name === "dub.mp3");
+  const official = Boolean(media?.official_srt);
+  const audioOnly = Boolean(media?.audio_only);
+  const loaded = Boolean(media?.loaded);
+  const canDub = loaded && textDone && !audioOnly && !official;
+  const subtitles = downloads.filter((item) => item.group === "subtitle");
+
   const flowItems: FlowItem[] = [
-    { target: "stage-a", num: 1, titleKey: "media", state: "done", sub: t("videoLoaded") },
+    {
+      target: "stage-a",
+      num: 1,
+      titleKey: "media",
+      state: loaded ? "done" : "current",
+      sub: loaded ? (media?.name ?? "") : t("waitingMedia"),
+    },
     {
       target: "stage-b",
       num: 2,
       titleKey: "subtitles",
-      state: bDone ? "done" : demo === "error" ? "fail" : demo === "paused" ? "warn" : bRunning ? "running" : "current",
-      sub: bDone
-        ? t("completed")
-        : demo === "error"
-          ? t("failed")
-          : demo === "paused"
-            ? `${t("paused")} (${step + 1}/${labels.length})`
-            : bRunning
-              ? t("running")
-              : t("notStarted"),
+      state: !loaded
+        ? "locked"
+        : textDone
+          ? "done"
+          : text?.state === "error"
+            ? "fail"
+            : text?.state === "paused"
+              ? "warn"
+              : text?.active
+                ? "running"
+                : "current",
+      sub: !loaded
+        ? t("waitingMedia")
+        : textDone
+          ? t("completed")
+          : text?.state === "error"
+            ? t("failed")
+            : text?.state === "paused"
+              ? t("paused")
+              : text?.active
+                ? t("running")
+                : t("notStarted"),
     },
     {
       target: "stage-c",
       num: 3,
       titleKey: "dubbing",
-      state: bDone ? "current" : "locked",
-      sub: bDone ? t("notStarted") : t("waiting"),
+      state: !canDub ? "locked" : audioDone ? "done" : audio?.active ? "running" : "current",
+      sub: !canDub
+        ? audioDone
+          ? t("completed")
+          : audioOnly
+            ? t("notForAudio")
+            : official
+              ? t("notInOfficial")
+              : t("waiting")
+        : audioDone
+          ? t("completed")
+          : audio?.active
+            ? t("running")
+            : t("notStarted"),
     },
   ];
 
   const jump = (target: string) => {
     document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  const tone = (status: TaskStatus | undefined, done: boolean): ChipTone => {
+    if (done) return "green";
+    if (status?.state === "error") return "red";
+    if (status?.state === "paused" || status?.state === "stopped") return "amber";
+    if (status?.active) return "blue";
+    return "";
+  };
+
+  const label = (status: TaskStatus | undefined, done: boolean) => {
+    if (done) return t("completed");
+    if (status?.state === "error") return t("errorLabel");
+    if (status?.state === "paused") return t("paused");
+    if (status?.state === "stopped") return t("stopped");
+    if (status?.active) return t("running");
+    return t("notStarted");
+  };
+
+  const stepStates = (status: TaskStatus | undefined) => {
+    const states: Record<"wait" | "now" | "done" | "paused" | "failed", string> = {
+      wait: t("waiting"),
+      now: t("now"),
+      done: t("done"),
+      paused: t("paused"),
+      failed: t("failed"),
+    };
+    void status;
+    return states;
+  };
+
+  const stepText = (status: TaskStatus | undefined) =>
+    status && status.current_step >= 0
+      ? `(${status.current_step + 1}/${status.total_steps}) ${status.current_label}`
+      : "";
 
   return (
     <>
@@ -138,58 +237,138 @@ export function App() {
         <div className="vl-main">
           <TopBar />
 
-          <Alert kind="info" title={t("welcome")} />
-
-          <div className="vl-demo">
-            <span>{t("demo")}</span>
-            {DEMO_STATES.map((state) => (
-              <button
-                key={state}
-                type="button"
-                className="vl-chip"
-                aria-pressed={demo === state}
-                onClick={() => chooseDemo(state)}
-              >
-                {t(state === "error" ? "errorLabel" : state)}
-              </button>
-            ))}
-            <span style={{ marginLeft: "auto" }}>{t("mockNote")}</span>
-          </div>
+          {apiDown ? <Alert kind="error" title={t("apiDownTitle")} body={t("apiDownBody")} /> : null}
+          {!apiDown && warm === false ? <Alert kind="info" title={t("warmTitle")} body={t("warmBody")} /> : null}
+          {error ? <Alert kind="error" title={t("errorLabel")} body={<span className="mono">{error}</span>} /> : null}
+          {busy ? (
+            <Alert kind="info" title={t(busy === "upload" ? "uploading" : busy === "url" ? "downloading" : "starting")} />
+          ) : null}
 
           <FlowBar items={flowItems} onJump={jump} />
 
           {/* Stage A — media */}
-          <section className="vl-card is-done" id="stage-a">
+          <section className={`vl-card${loaded ? " is-done" : " is-active"}`} id="stage-a">
             <CardHead
               badge="a"
               title={t("stageA")}
-              desc={t("stageADesc")}
-              right={<Chip tone="green">{t("loaded")}</Chip>}
+              desc={loaded ? (media?.type === "video" ? t("videoLoaded") : t("audioOnlyNote")) : t("stageADesc")}
+              right={<Chip tone={loaded ? "green" : ""}>{loaded ? t("loaded") : t("pending")}</Chip>}
             />
-            <div className="vl-cols" style={{ marginTop: 14 }}>
-              <div className="vl-media">
-                <span>16:9</span>
-                <span className="mono">demo.mp4</span>
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <MetaList
-                  rows={[
-                    { label: t("media"), value: "demo.mp4", icon: "film" },
-                    { label: t("target"), value: "简体中文" },
-                    { label: t("tts"), value: "Azure TTS" },
-                  ]}
-                />
-                <div className="vl-row">
-                  <Button icon="trash">{t("reselect")}</Button>
+
+            {!loaded ? (
+              <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 12 }}>
+                <div
+                  className={`vl-drop${dragging ? " drag" : ""}`}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => mediaInput.current?.click()}
+                  onKeyDown={(event) => event.key === "Enter" && mediaInput.current?.click()}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    setDragging(true);
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    setDragging(false);
+                    const file = event.dataTransfer.files?.[0];
+                    if (file) void run("upload", () => api.uploadMedia(file));
+                  }}
+                >
+                  <b>{t("uploadTitle")}</b>
+                  <span>{t("uploadHint")}</span>
+                </div>
+
+                <div className="vl-or">{t("or")}</div>
+
+                <div className="vl-url-row">
+                  <div className="vl-field" style={{ flex: 1 }}>
+                    <label className="vl-label" htmlFor="media-url">
+                      {t("urlLabel")}
+                    </label>
+                    <input
+                      id="media-url"
+                      className="vl-input short"
+                      placeholder={t("urlPlaceholder")}
+                      value={url}
+                      onChange={(event) => setUrl(event.target.value)}
+                    />
+                  </div>
+                  <div className="vl-field" style={{ width: 118 }}>
+                    <label className="vl-label" htmlFor="media-res">
+                      {t("resolution")}
+                    </label>
+                    <select
+                      id="media-res"
+                      className="vl-input short"
+                      value={resolution}
+                      onChange={(event) => setResolution(event.target.value)}
+                    >
+                      {RESOLUTIONS.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <Button
+                    variant="primary"
+                    icon="download"
+                    disabled={!url.trim() || busy !== null}
+                    onClick={() => run("url", () => api.downloadUrl(url, resolution.replace("p", "")))}
+                  >
+                    {t("downloadVideo")}
+                  </Button>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="vl-cols" style={{ marginTop: 14 }}>
+                <div className="vl-media">
+                  <span>{media?.type === "video" ? "16:9" : "AUDIO"}</span>
+                  <span className="mono">{media?.name}</span>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <MetaList
+                    rows={[
+                      { label: t("media"), value: media?.name ?? "", icon: media?.type === "video" ? "film" : "music" },
+                      { label: t("fileSize"), value: media?.size ? formatBytes(media.size) : "—" },
+                      {
+                        label: t("subtitles"),
+                        value: official ? (media?.source_srt_name ?? t("officialLoaded")) : t("notStarted"),
+                      },
+                    ]}
+                  />
+                  <div className="vl-row">
+                    {official ? (
+                      <Button icon="x" onClick={() => run("srt", () => api.clearSourceSrt())}>
+                        {t("removeSrt")}
+                      </Button>
+                    ) : (
+                      <Button icon="download" onClick={() => srtInput.current?.click()}>
+                        {t("officialSrt")}
+                      </Button>
+                    )}
+                    <Button icon="trash" onClick={() => run("clear", () => api.clearMedia())}>
+                      {t("deleteMedia")}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
           </section>
 
           {/* Stage B — subtitles */}
           <section
             className={`vl-card${
-              bDone ? " is-done" : demo === "error" ? " is-error" : demo === "paused" ? " is-paused" : bRunning ? " is-active" : ""
+              textDone
+                ? " is-done"
+                : text?.state === "error"
+                  ? " is-error"
+                  : text?.state === "paused"
+                    ? " is-paused"
+                    : text?.active
+                      ? " is-active"
+                      : ""
             }`}
             id="stage-b"
           >
@@ -198,54 +377,70 @@ export function App() {
               title={t("stageB")}
               desc={t("stageBDesc")}
               right={
-                <Chip
-                  tone={bDone ? "green" : demo === "error" ? "red" : demo === "paused" ? "amber" : bRunning ? "blue" : ""}
-                  pulse={bRunning && demo !== "paused"}
-                >
-                  {bDone
-                    ? t("completed")
-                    : demo === "error"
-                      ? t("errorLabel")
-                      : demo === "paused"
-                        ? t("paused")
-                        : bRunning
-                          ? t("running")
-                          : t("notStarted")}
+                <Chip tone={tone(text, textDone)} pulse={Boolean(text?.active)}>
+                  {label(text, textDone)}
                 </Chip>
               }
             />
             <div className="vl-cols" style={{ marginTop: 14 }}>
-              <StepList title={t("steps")} steps={steps} stateText={stateText} />
+              <StepList title={t("steps")} steps={text?.steps ?? []} stateText={stepStates(text)} />
+
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {bRunning ? (
+                {textDone ? (
                   <>
-                    <TaskProgress
-                      pct={pct}
-                      stepText={stepText}
-                      paused={demo === "paused"}
-                      headText={demo === "paused" ? t("paused") : t("runningHead")}
-                    />
-                    <div className="vl-row">
-                      <Button variant="primary" icon={demo === "paused" ? "play" : "pause"}>
-                        {demo === "paused" ? t("resume") : t("pause")}
+                    <Alert kind="success" title={t("completed")} body={t("downloadsTitle")} />
+                    <div className="vl-downloads">
+                      {downloads.map((item) => (
+                        <a key={item.name} className="vl-btn" href={item.url} download={item.name}>
+                          {item.label}
+                        </a>
+                      ))}
+                      {subtitles.length > 1 ? (
+                        <Button icon="download" onClick={() => run("zip", () => downloadZip(subtitles.map((item) => item.name)))}>
+                          {t("zipAll")}
+                        </Button>
+                      ) : null}
+                    </div>
+                    <div className="vl-foot" style={{ marginTop: 0 }}>
+                      <Button icon="archive" onClick={() => run("archive", () => api.archive())}>
+                        {t("archive")}
                       </Button>
-                      <Button icon="stop">{t("stop")}</Button>
                     </div>
                   </>
-                ) : demo === "error" ? (
-                  <Alert kind="error" title={t("errorLabel")} body={<span className="mono">429 rate limited · retry later</span>} />
-                ) : bDone ? (
+                ) : text?.active ? (
                   <>
-                    <Alert kind="success" title={t("completed")} body={t("subtitleFiles")} />
-                    <div className="vl-downloads">
-                      {DOWNLOADS.map((item) => (
-                        <Button key={item.key} icon={item.icon}>
-                          {t(item.key)}
-                        </Button>
-                      ))}
+                    <TaskProgress
+                      pct={text.progress}
+                      stepText={stepText(text)}
+                      paused={text.state === "paused"}
+                      headText={text.state === "paused" ? t("paused") : t("runningHead")}
+                    />
+                    <div className="vl-row">
+                      <Button
+                        variant="primary"
+                        icon={text.state === "paused" ? "play" : "pause"}
+                        onClick={() =>
+                          run("task", () => api.taskAction("text", text.state === "paused" ? "resume" : "pause"))
+                        }
+                      >
+                        {text.state === "paused" ? t("resume") : t("pause")}
+                      </Button>
+                      <Button icon="stop" onClick={() => run("task", () => api.taskAction("text", "stop"))}>
+                        {t("stop")}
+                      </Button>
                     </div>
-                    <div className="vl-foot">
-                      <Button icon="archive">{t("archive")}</Button>
+                  </>
+                ) : text?.state === "error" || text?.state === "stopped" ? (
+                  <>
+                    <Alert
+                      kind="error"
+                      title={t("errorLabel")}
+                      body={<span className="mono">{text.error_msg || text.current_label}</span>}
+                    />
+                    <div className="vl-row">
+                      <Button icon="play" onClick={() => run("task", () => api.taskAction("text", "reset"))}>
+                        {t("okLabel")}
+                      </Button>
                     </div>
                   </>
                 ) : (
@@ -259,15 +454,21 @@ export function App() {
                         className="vl-input"
                         rows={5}
                         placeholder={t("styleHint")}
-                        defaultValue=""
+                        value={style}
+                        onChange={(event) => setStyle(event.target.value)}
                       />
                     </div>
                     <div className="vl-foot" style={{ marginTop: 0 }}>
-                      <Button variant="primary" icon="play" onClick={() => chooseDemo("running")}>
+                      <Button
+                        variant="primary"
+                        icon="play"
+                        disabled={!loaded || busy !== null}
+                        onClick={() => run("start", () => api.startTask("text", style))}
+                      >
                         {t("startSubs")}
                       </Button>
                       <span className="muted" style={{ fontSize: 12 }}>
-                        6 {t("steps")}
+                        {loaded ? `${text?.total_steps ?? 0} ${t("steps")}` : t("readyHint")}
                       </span>
                     </div>
                   </>
@@ -277,18 +478,23 @@ export function App() {
           </section>
 
           {/* Stage C — dubbing */}
-          <section className="vl-card" id="stage-c" style={{ opacity: bDone ? 1 : 0.62 }}>
+          <section
+            className={`vl-card${audioDone ? " is-done" : ""}`}
+            id="stage-c"
+            style={{ opacity: canDub || audioDone ? 1 : 0.62 }}
+          >
             <CardHead
               badge="c"
               title={t("stageC")}
               desc={t("stageCDesc")}
-              right={<Chip>{bDone ? t("notStarted") : t("locked")}</Chip>}
+              right={
+                <Chip tone={tone(audio, audioDone)}>
+                  {audioDone ? t("completed") : canDub ? label(audio, false) : t("locked")}
+                </Chip>
+              }
             />
             <div className="vl-cols" style={{ marginTop: 14 }}>
-              <div className="vl-media" style={{ aspectRatio: "auto", padding: 22 }}>
-                <span>{t("currentDubbing")}</span>
-                <span className="mono">azure_tts · zh-CN-YunfengNeural</span>
-              </div>
+              <StepList title={t("steps")} steps={audio?.steps ?? []} stateText={stepStates(audio)} />
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <MetaList
                   rows={[
@@ -296,14 +502,69 @@ export function App() {
                     { label: t("target"), value: "简体中文" },
                   ]}
                 />
-                <div className="vl-foot" style={{ marginTop: 0 }}>
-                  <Button variant="primary" icon="play" disabled={!bDone}>
-                    {t("startAudio")}
-                  </Button>
-                </div>
+                {audioDone ? (
+                  <Alert kind="success" title={t("completed")} body={t("downloadsTitle")} />
+                ) : !canDub ? (
+                  <div className="vl-locked">
+                    <Icon name="lock" />
+                    <span>{audioOnly ? t("notForAudio") : official ? t("notInOfficial") : t("waitingMedia")}</span>
+                  </div>
+                ) : audio?.active ? (
+                  <>
+                    <TaskProgress
+                      pct={audio.progress}
+                      stepText={stepText(audio)}
+                      paused={audio.state === "paused"}
+                      headText={audio.state === "paused" ? t("paused") : t("runningHead")}
+                    />
+                    <div className="vl-row">
+                      <Button
+                        variant="primary"
+                        icon={audio.state === "paused" ? "play" : "pause"}
+                        onClick={() =>
+                          run("task", () => api.taskAction("audio", audio.state === "paused" ? "resume" : "pause"))
+                        }
+                      >
+                        {audio.state === "paused" ? t("resume") : t("pause")}
+                      </Button>
+                      <Button icon="stop" onClick={() => run("task", () => api.taskAction("audio", "stop"))}>
+                        {t("stop")}
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="vl-foot" style={{ marginTop: 0 }}>
+                    <Button variant="primary" icon="play" onClick={() => run("start", () => api.startTask("audio"))}>
+                      {t("startAudio")}
+                    </Button>
+                  </div>
+                )}
               </div>
             </div>
           </section>
+
+          <input
+            ref={mediaInput}
+            type="file"
+            accept="video/*,audio/*"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void run("upload", () => api.uploadMedia(file));
+              event.target.value = "";
+            }}
+          />
+          <input
+            ref={srtInput}
+            type="file"
+            accept=".srt"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void run("srt", () => api.uploadSourceSrt(file));
+              event.target.value = "";
+            }}
+          />
         </div>
       </div>
     </>
