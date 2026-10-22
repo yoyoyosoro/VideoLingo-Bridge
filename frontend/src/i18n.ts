@@ -236,6 +236,19 @@ const DICT: Record<string, [string, string]> = {
   setCheckRun: ["开始检查", "Test now"],
   setCheckFail: ["调用失败", "Failed"],
   setChecking: ["检查中…", "Testing..."],
+
+  appearance: ["外观皮肤", "Skin"],
+  appearanceHint: [
+    "Claude 是原来那套；Apple 是流光毛玻璃 + 动态壁纸，两套样式完全隔离。",
+    "Claude is the original look; Apple is glassmorphism over vector wallpapers. The two never share styles.",
+  ],
+  skinClaude: ["Claude 皮肤", "Claude"],
+  skinApple: ["Apple 流光", "Apple glass"],
+  wallpaper: ["壁纸", "Wallpaper"],
+  wallSonoma: ["索诺玛", "Sonoma"],
+  wallSequoia: ["红杉", "Sequoia"],
+  wallVisionos: ["空间", "VisionOS"],
+  wallMonterey: ["蒙特利", "Monterey"],
 };
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (key: string) => string };

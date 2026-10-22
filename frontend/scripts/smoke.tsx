@@ -2,13 +2,16 @@ import { renderToString } from "react-dom/server";
 import { App } from "../src/App";
 import { SettingsPanel } from "../src/components/SettingsPanel";
 import { I18nProvider } from "../src/i18n";
+import { SkinProvider } from "../src/skin";
 import { ThemeProvider } from "../src/theme";
 import { dubbingFields, llmFields, subtitleFields } from "../src/settings";
 
 const html = renderToString(
   <I18nProvider>
     <ThemeProvider>
-      <App />
+      <SkinProvider>
+        <App />
+      </SkinProvider>
     </ThemeProvider>
   </I18nProvider>,
 );
@@ -16,7 +19,9 @@ const html = renderToString(
 // The drawer is closed by default, so render it separately to cover its markup.
 const drawer = renderToString(
   <I18nProvider>
-    <SettingsPanel open onClose={() => undefined} audioOnly={false} />
+    <SkinProvider>
+      <SettingsPanel open onClose={() => undefined} audioOnly={false} />
+    </SkinProvider>
   </I18nProvider>,
 );
 
@@ -44,6 +49,8 @@ const checks: Array<[string, boolean]> = [
 
   ["drawer markup", drawer.includes("vl-drawer") && drawer.includes("vl-drawer-tabs")],
   ["drawer tabs", (drawer.match(/class="vl-tab/g) ?? []).length === 3],
+  ["appearance switch", drawer.includes("vl-seg") && drawer.includes("Claude 皮肤")],
+  ["apple picker hidden on claude", !html.includes("vl-walls")],
 
   ["llm openai fields", openAi.join(",") === "api.protocol,api.key,api.base_url,api.model,api.llm_support_json"],
   ["llm cc switch hides key", !ccSwitch.includes("api.key") && ccSwitch.includes("api.cc_switch_model")],

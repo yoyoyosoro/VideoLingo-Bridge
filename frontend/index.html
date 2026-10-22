@@ -5,15 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>VideoLingo</title>
     <script>
-      // Applied before first paint so the dark theme never flashes light.
+      // Applied before first paint so neither the dark theme nor the Apple skin
+      // ever flashes the wrong look.
       (function () {
+        var root = document.documentElement;
+        var params;
+        try {
+          params = new URLSearchParams(location.search);
+        } catch (e) {
+          params = null;
+        }
+
         var t = "dark";
         try {
-          var forced = new URLSearchParams(location.search).get("theme");
-          if (forced === "light" || forced === "dark") t = forced;
+          var forcedTheme = params && params.get("theme");
+          if (forcedTheme === "light" || forcedTheme === "dark") t = forcedTheme;
           else if (localStorage.getItem("videolingo-theme") === "light") t = "light";
         } catch (e) {}
-        document.documentElement.setAttribute("data-vl-theme", t);
+        root.setAttribute("data-vl-theme", t);
+
+        var known = ["sonoma", "sequoia", "visionos", "monterey"];
+        var skin = "claude";
+        var wallpaper = "sonoma";
+        try {
+          var forcedSkin = params && params.get("skin");
+          if (forcedSkin === "apple" || forcedSkin === "claude") skin = forcedSkin;
+          else if (localStorage.getItem("videolingo-skin") === "apple") skin = "apple";
+
+          var forcedWall = params && params.get("wallpaper");
+          if (forcedWall && known.indexOf(forcedWall) >= 0) wallpaper = forcedWall;
+          else {
+            var saved = localStorage.getItem("videolingo-wallpaper");
+            if (saved && known.indexOf(saved) >= 0) wallpaper = saved;
+          }
+        } catch (e) {}
+        root.setAttribute("data-skin", skin);
+        root.setAttribute("data-wallpaper", wallpaper);
       })();
     </script>
   </head>

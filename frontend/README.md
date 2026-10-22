@@ -36,13 +36,18 @@ npm run dev                                    # http://127.0.0.1:5180
   - 选了 CC Switch 就隐去 API Key，换成 CC Switch 地址和逻辑模型；选了 ElevenLabs 才出现它的 Key。
   - 下拉、开关改了立刻保存；文本框离开输入框才保存（免得每敲一个字都写盘）。
   - 密钥只回传“已设置 + 打码后的样子”，浏览器永远拿不到明文；输入框留空表示不改动，另有“清除”。
+- 字幕多选下载：四个字幕文件用 pills 多选，选一个直接下 SRT，多个打包 ZIP，选择写回
+  `config.yaml` 的 `subtitle_download_selection`（和 Streamlit 侧栏共用）。
+- “检查 API 是否可用”：真的向模型发一句测试请求，返回可用/失败原因。
+- Apple 皮肤（Cupertino Glass）：`[data-skin="apple"]` 完全隔离，4 套矢量壁纸、玻璃卡片、
+  苹果色板与弹簧曲线；抽屉里切换皮肤和壁纸，`?skin=apple` 可直接打开。
+  细节与和设计稿的差异见 `docs/apple-skin-notes.md`。
 
 ## 还没做
 
-- 字幕多选下载（现在单个下载 + 全部打包）。
-- 与现有界面逐屏像素对比。
-- Apple 皮肤（等 Claude 皮肤验收后再按 `data-skin` 隔离接入）。
-- 设置里的“检查 API 是否可用”（Streamlit 侧栏有，会真的请求一次模型）。
+- 与现有 Streamlit 界面逐屏像素对比。
+- 设计稿里的 Hero 横幅、双语字幕只读表格、声波均衡器、已归档面板、敲击音效（前三项属于
+  新增功能，按“只改 UI”的约定没有做，见 `docs/apple-skin-notes.md`）。
 
 ## 目录
 
@@ -52,12 +57,14 @@ src/
   App.tsx             三段式页面、真实状态与交互
   api.ts              后端接口客户端 + SSE 订阅
   settings.ts         设置抽屉的字段声明（按协议/运行方式/TTS 方法动态生成）
+  skin.tsx            皮肤（Claude / Apple）与壁纸状态、持久化
   theme.tsx           主题上下文（深色默认、持久化、揭示动画）
   i18n.ts             中英文文案
   icons.tsx           图标（直接 SVG）
   types.ts            共享视图类型
   components/         TopBar、FlowBar、SettingsPanel、ui.tsx（卡片/步骤/进度/按钮等）
-  styles/             tokens.css（设计 token）、app.css（壳层与组件样式）
+  styles/             tokens.css（设计 token）、app.css（壳层与组件样式）、skins/apple.css
+public/wallpapers/    Apple 皮肤的 4 套矢量壁纸
 scripts/smoke.tsx     SSR 冒烟测试（esbuild 打包成 cjs 后 node 运行）
 scripts/shot.py       截图助手（CDP 驱动无头 Edge，可滚动/窄屏仿真）
 ```

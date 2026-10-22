@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTheme } from "../theme";
 import { useI18n } from "../i18n";
 import { Icon } from "../icons";
+import { useSkin, WALLPAPERS } from "../skin";
 
 function Logo() {
   return (
@@ -48,6 +49,7 @@ function ThemeToggle() {
 
 export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
   const { lang, setLang, t } = useI18n();
+  const { skin, wallpaper, setWallpaper } = useSkin();
   const [stuck, setStuck] = useState(false);
 
   useEffect(() => {
@@ -67,6 +69,21 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
         </div>
       </div>
       <div className="vl-spacer" />
+      {skin === "apple" ? (
+        <span className="vl-walls" role="group" aria-label={t("wallpaper")}>
+          {WALLPAPERS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`vl-wall ${item.id}${wallpaper === item.id ? " on" : ""}`}
+              title={t(item.labelKey)}
+              aria-label={t(item.labelKey)}
+              aria-pressed={wallpaper === item.id}
+              onClick={() => setWallpaper(item.id)}
+            />
+          ))}
+        </span>
+      ) : null}
       <span className="vl-select">
         <select
           className="vl-btn"

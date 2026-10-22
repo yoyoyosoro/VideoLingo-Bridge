@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="mon-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#120E2E" />
+      <stop offset="50%" stop-color="#1F1545" />
+      <stop offset="100%" stop-color="#0E1738" />
+    </linearGradient>
+
+    <linearGradient id="mon-wave1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5" />
+      <stop offset="50%" stop-color="#7C3AED" />
+      <stop offset="100%" stop-color="#C026D3" />
+    </linearGradient>
+
+    <linearGradient id="mon-wave2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#E11D48" />
+      <stop offset="50%" stop-color="#DB2777" />
+      <stop offset="100%" stop-color="#9333EA" />
+    </linearGradient>
+
+    <linearGradient id="mon-wave3" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="60%" stop-color="#38BDF8" />
+      <stop offset="100%" stop-color="#818CF8" />
+    </linearGradient>
+
+    <radialGradient id="mon-sun" cx="30%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#F43F5E" stop-opacity="0.4" />
+      <stop offset="60%" stop-color="#4F46E5" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect width="2560" height="1440" fill="url(#mon-bg)" />
+  <rect width="2560" height="1440" fill="url(#mon-sun)" />
+
+  <path d="M-100,1400 C400,1050 700,600 1300,720 C1800,830 2200,480 2700,550 L2700,1600 L-100,1600 Z" fill="url(#mon-wave1)" opacity="0.88" />
+  <path d="M-50,1250 C500,850 900,450 1450,580 C1950,700 2300,320 2700,380 L2700,1600 L-50,1600 Z" fill="url(#mon-wave2)" opacity="0.82" />
+  <path d="M0,1500 C550,1200 1000,850 1600,920 C2100,990 2350,700 2700,760 L2700,1600 L0,1600 Z" fill="url(#mon-wave3)" opacity="0.85" />
+</svg>

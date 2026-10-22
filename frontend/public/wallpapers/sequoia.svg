@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="seq-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0A1826" />
+      <stop offset="40%" stop-color="#142B3B" />
+      <stop offset="70%" stop-color="#2D1B36" />
+      <stop offset="100%" stop-color="#1A0D1E" />
+    </linearGradient>
+
+    <!-- Forest Emerald to Cyan Gradient -->
+    <linearGradient id="seq-pine" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0B3C49" />
+      <stop offset="50%" stop-color="#1F7A8C" />
+      <stop offset="100%" stop-color="#55D6BE" />
+    </linearGradient>
+
+    <!-- Warm Terracotta & Ember Gradient -->
+    <linearGradient id="seq-ember" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#800E13" />
+      <stop offset="35%" stop-color="#AD2831" />
+      <stop offset="70%" stop-color="#D9480F" />
+      <stop offset="100%" stop-color="#F76707" />
+    </linearGradient>
+
+    <!-- Golden Sequoia Sunset Gradient -->
+    <linearGradient id="seq-gold" x1="100%" y1="50%" x2="0%" y2="50%">
+      <stop offset="0%" stop-color="#FFD166" />
+      <stop offset="50%" stop-color="#F48C06" />
+      <stop offset="100%" stop-color="#DC2F02" />
+    </linearGradient>
+
+    <radialGradient id="seq-sun" cx="80%" cy="25%" r="70%">
+      <stop offset="0%" stop-color="#FFD166" stop-opacity="0.5" />
+      <stop offset="40%" stop-color="#E85D04" stop-opacity="0.25" />
+      <stop offset="80%" stop-color="#0A1826" stop-opacity="0" />
+    </radialGradient>
+
+    <filter id="seq-blur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="70" />
+    </filter>
+  </defs>
+
+  <rect width="2560" height="1440" fill="url(#seq-bg)" />
+  <rect width="2560" height="1440" fill="url(#seq-sun)" />
+
+  <!-- Redwood Topography Waves -->
+  <path d="M-100,1500 C500,1100 800,600 1350,750 C1850,880 2150,450 2700,520 L2700,1600 L-100,1600 Z" fill="url(#seq-pine)" opacity="0.85" />
+  <path d="M-50,1350 C450,950 950,550 1500,680 C2000,800 2300,380 2700,420 L2700,1600 L-50,1600 Z" fill="url(#seq-ember)" opacity="0.88" />
+  <path d="M0,1500 C600,1300 1100,900 1700,980 C2200,1050 2400,750 2700,800 L2700,1600 L0,1600 Z" fill="url(#seq-gold)" opacity="0.9" />
+
+  <!-- Soft Ambient Highlights -->
+  <circle cx="2000" cy="350" r="500" fill="#FFD166" opacity="0.3" filter="url(#seq-blur)" />
+  <circle cx="800" cy="650" r="450" fill="#E85D04" opacity="0.25" filter="url(#seq-blur)" />
+  <circle cx="1400" cy="850" r="400" fill="#55D6BE" opacity="0.2" filter="url(#seq-blur)" />
+</svg>

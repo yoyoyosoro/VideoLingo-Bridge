@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, type ConfigResponse, type ConfigValue } from "../api";
 import { useI18n } from "../i18n";
 import { Icon } from "../icons";
+import { useSkin, SKINS, WALLPAPERS } from "../skin";
 import { asBool, asString, dubbingFields, llmFields, subtitleFields, type SettingsField, type SettingsTab } from "../settings";
 
 type SaveState = "saving" | "saved" | "failed";
@@ -28,6 +29,7 @@ export function SettingsPanel({
   audioOnly: boolean;
 }) {
   const { t } = useI18n();
+  const { skin, setSkin, wallpaper, setWallpaper } = useSkin();
   const [config, setConfig] = useState<ConfigResponse | null>(null);
   const [draft, setDraft] = useState<Record<string, ConfigValue>>({});
   const [tab, setTab] = useState<SettingsTab>("llm");
@@ -329,6 +331,47 @@ export function SettingsPanel({
         </div>
 
         <div className="vl-drawer-body">
+          <div className="vl-set-field">
+            <div className="vl-set-top">
+              <span className="vl-set-label">{t("appearance")}</span>
+            </div>
+            <div className="vl-seg" role="group" aria-label={t("appearance")}>
+              {SKINS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={skin === item.id ? "on" : ""}
+                  aria-pressed={skin === item.id}
+                  onClick={() => setSkin(item.id)}
+                >
+                  {t(item.labelKey)}
+                </button>
+              ))}
+            </div>
+            <div className="vl-set-hint">{t("appearanceHint")}</div>
+          </div>
+
+          {skin === "apple" ? (
+            <div className="vl-set-field">
+              <div className="vl-set-top">
+                <span className="vl-set-label">{t("wallpaper")}</span>
+              </div>
+              <div className="vl-pills">
+                {WALLPAPERS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`vl-pill${wallpaper === item.id ? " on" : ""}`}
+                    aria-pressed={wallpaper === item.id}
+                    onClick={() => setWallpaper(item.id)}
+                  >
+                    {t(item.labelKey)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           {error ? (
             <div className="vl-alert error">
               <Icon name="alert" />
