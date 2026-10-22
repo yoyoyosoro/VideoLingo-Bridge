@@ -1,0 +1,72 @@
+import { useTheme } from "../theme";
+import { useI18n } from "../i18n";
+import { Icon } from "../icons";
+
+function Logo() {
+  return (
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+      <defs>
+        <linearGradient id="vl-logo" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="var(--vl-c1)" />
+          <stop offset="55%" stopColor="var(--vl-c2)" />
+          <stop offset="100%" stopColor="var(--vl-c3)" />
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="30" height="30" rx="9" fill="url(#vl-logo)" />
+      <path d="M13 10.5l9 5.5-9 5.5z" fill="var(--vl-bg)" opacity="0.92" />
+    </svg>
+  );
+}
+
+function ThemeToggle() {
+  const { theme, toggle } = useTheme();
+  const { t } = useI18n();
+  const light = theme === "light";
+  return (
+    <button
+      type="button"
+      className="vl-theme-toggle"
+      role="switch"
+      aria-checked={light}
+      title={light ? t("themeToDark") : t("themeToLight")}
+      onClick={(event) => toggle(event.currentTarget.getBoundingClientRect())}
+    >
+      <span className="vl-tt-track">
+        <span className="vl-tt-ico vl-tt-moon">
+          <Icon name="moon" size={14} />
+        </span>
+        <span className="vl-tt-ico vl-tt-sun">
+          <Icon name="sun" size={14} />
+        </span>
+        <span className="vl-tt-knob" />
+      </span>
+      <span>{light ? t("themeLight") : t("themeDark")}</span>
+    </button>
+  );
+}
+
+export function TopBar() {
+  const { lang, setLang, t } = useI18n();
+  return (
+    <header className="vl-topbar">
+      <div className="vl-brand">
+        <Logo />
+        <div className="vl-brand-text">
+          <div className="vl-brand-name">VideoLingo</div>
+          <div className="vl-brand-sub">{t("brandSub")}</div>
+        </div>
+      </div>
+      <div className="vl-spacer" />
+      <select
+        className="vl-btn"
+        aria-label="Display language"
+        value={lang}
+        onChange={(event) => setLang(event.target.value === "en" ? "en" : "zh")}
+      >
+        <option value="zh">中文</option>
+        <option value="en">English</option>
+      </select>
+      <ThemeToggle />
+    </header>
+  );
+}

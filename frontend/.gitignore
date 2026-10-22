@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.local
+preview/
+scripts/smoke.cjs
+scripts/smoke.mjs

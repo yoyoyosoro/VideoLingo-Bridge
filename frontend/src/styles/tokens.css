@@ -1,0 +1,94 @@
+/* ------------
+   Claude skin design tokens — ported 1:1 from core/st_utils/theme.css
+   Dark is the default; light is the `html[data-vl-theme="light"]` override.
+   Do not hard-code colours elsewhere: everything reads these variables.
+   ------------ */
+:root {
+  --vl-bg: #170f1f;
+  --vl-sidebar: #1c1327;
+  --vl-surface: #22182f;
+  --vl-surface-2: #2a1f39;
+  --vl-surface-3: #372946;
+  --vl-border: #342640;
+  --vl-border-strong: #473652;
+  --vl-text: #f8eff9;
+  --vl-text-2: #cbb9d1;
+  --vl-text-3: #96829d;
+  --vl-primary: #ff7a59;
+  --vl-primary-hover: #ff9273;
+  --vl-primary-text: #2b0f07;
+  --vl-link: #ffa488;
+  --vl-accent: #f472b6;
+  --vl-accent-2: #a78bfa;
+  --vl-c1: #ff8a6b;
+  --vl-c2: #f472b6;
+  --vl-c3: #a78bfa;
+  --vl-success: #4ade80;
+  --vl-warning: #fcd34d;
+  --vl-danger: #ff5c7a;
+  --vl-player-bg: #0c0710;
+  --vl-menu-bg: #2a1f39;
+  --vl-tooltip-bg: #f8eff9;
+  --vl-tooltip-text: #1c1327;
+  --vl-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 24px -12px rgba(0, 0, 0, .45);
+  --vl-shadow-pop: 0 16px 40px rgba(0, 0, 0, .45), 0 0 0 1px var(--vl-border-strong);
+  --vl-aurora: 1;
+  --vl-soft: 17%;
+  --vl-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --vl-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+html[data-vl-theme="light"] {
+  --vl-bg: #fdf7f5;
+  --vl-sidebar: #ffffff;
+  --vl-surface: #ffffff;
+  --vl-surface-2: #fcf6f4;
+  --vl-surface-3: #f5e9e6;
+  --vl-border: #f0e1dd;
+  --vl-border-strong: #e1cac4;
+  --vl-text: #2a1720;
+  --vl-text-2: #5f4652;
+  --vl-text-3: #8f7680;
+  --vl-primary: #cc4420;
+  --vl-primary-hover: #b53a19;
+  --vl-primary-text: #ffffff;
+  --vl-link: #b53a19;
+  --vl-accent: #db2777;
+  --vl-accent-2: #7c3aed;
+  --vl-c1: #cc4420;
+  --vl-c2: #db2777;
+  --vl-c3: #7c3aed;
+  --vl-success: #15803d;
+  --vl-warning: #b45309;
+  --vl-danger: #dc2626;
+  --vl-menu-bg: #ffffff;
+  --vl-tooltip-bg: #2a1720;
+  --vl-tooltip-text: #ffffff;
+  --vl-shadow: 0 1px 2px rgba(40, 20, 30, .04), 0 6px 20px -10px rgba(204, 68, 32, .22);
+  --vl-shadow-pop: 0 14px 36px rgba(40, 20, 30, .14), 0 0 0 1px var(--vl-border);
+  --vl-aurora: .7;
+  --vl-soft: 10%;
+}
+
+/* derived tokens (color-mix, same formulas as the original skin) */
+:root {
+  --vl-primary-soft: color-mix(in srgb, var(--vl-primary) var(--vl-soft), transparent);
+  --vl-primary-line: color-mix(in srgb, var(--vl-primary) 48%, transparent);
+  --vl-success-soft: color-mix(in srgb, var(--vl-success) 13%, transparent);
+  --vl-success-line: color-mix(in srgb, var(--vl-success) 40%, transparent);
+  --vl-warning-soft: color-mix(in srgb, var(--vl-warning) 13%, transparent);
+  --vl-warning-line: color-mix(in srgb, var(--vl-warning) 40%, transparent);
+  --vl-danger-soft: color-mix(in srgb, var(--vl-danger) 12%, transparent);
+  --vl-danger-line: color-mix(in srgb, var(--vl-danger) 42%, transparent);
+  --vl-glow: color-mix(in srgb, var(--vl-primary) 42%, transparent);
+  --vl-focus: 0 0 0 3px color-mix(in srgb, var(--vl-primary) 32%, transparent);
+}
+
+html[data-vl-theme="light"] {
+  --vl-primary-soft: color-mix(in srgb, var(--vl-primary) 10%, transparent);
+  --vl-success-soft: color-mix(in srgb, var(--vl-success) 9%, transparent);
+  --vl-warning-soft: color-mix(in srgb, var(--vl-warning) 10%, transparent);
+  --vl-danger-soft: color-mix(in srgb, var(--vl-danger) 8%, transparent);
+  --vl-glow: color-mix(in srgb, var(--vl-primary) 28%, transparent);
+  --vl-focus: 0 0 0 3px color-mix(in srgb, var(--vl-primary) 22%, transparent);
+}
