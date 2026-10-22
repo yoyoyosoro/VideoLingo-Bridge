@@ -54,6 +54,27 @@ def find_browser() -> str:
     raise SystemExit("no Edge/Chrome found; set VL_BROWSER")
 
 
+def _kill_leftovers(profile: str) -> None:
+    """Kill every msedge that belongs to this temp profile.
+
+    `taskkill /T` only follows children of the pid we launched, and Edge's launcher
+    exits early, so renderers get reparented and survive. Matching on the (unique)
+    --user-data-dir path catches them regardless of parentage.
+    """
+    if os.name != "nt":
+        return
+    script = (
+        "Get-CimInstance Win32_Process -Filter \"Name='msedge.exe'\" | "
+        f"Where-Object {{ $_.CommandLine -and $_.CommandLine.Contains('{profile}') }} | "
+        "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
+    )
+    subprocess.run(
+        ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
 def free_port() -> int:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -179,7 +200,18 @@ async def capture(args) -> None:
                     print(line[:400])
             print(f"wrote {out} ({out.stat().st_size:,} bytes)")
     finally:
-        proc.terminate()
+        # Edge spawns a whole process tree; terminating only the parent leaves the
+        # renderer/GPU children behind and they pile up (hundreds after a few dozen
+        # screenshots), which eventually starves the machine.
+        if os.name == "nt":
+            subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            _kill_leftovers(profile)
+        else:
+            proc.terminate()
         try:
             proc.wait(timeout=10)
         except subprocess.TimeoutExpired:
