@@ -67,15 +67,17 @@ export function TopBar() {
         </div>
       </div>
       <div className="vl-spacer" />
-      <select
-        className="vl-btn"
-        aria-label="Display language"
-        value={lang}
-        onChange={(event) => setLang(event.target.value === "en" ? "en" : "zh")}
-      >
-        <option value="zh">中文</option>
-        <option value="en">English</option>
-      </select>
+      <span className="vl-select">
+        <select
+          className="vl-btn"
+          aria-label="Display language"
+          value={lang}
+          onChange={(event) => setLang(event.target.value === "en" ? "en" : "zh")}
+        >
+          <option value="zh">中文</option>
+          <option value="en">English</option>
+        </select>
+      </span>
       <ThemeToggle />
     </header>
   );

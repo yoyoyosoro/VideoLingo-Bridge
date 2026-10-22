@@ -36,6 +36,8 @@
   --vl-soft: 17%;
   --vl-ease-out: cubic-bezier(.22, 1, .36, 1);
   --vl-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  /* dropdown chevron, masked so it picks up whatever colour the parent sets */
+  --vl-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 8.5l7 7 7-7'/%3E%3C/svg%3E");
 }
 
 html[data-vl-theme="light"] {

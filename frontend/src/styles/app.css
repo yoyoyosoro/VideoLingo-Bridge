@@ -80,6 +80,27 @@ a:hover { text-decoration: underline; }
 
 .vl-spacer { flex: 1 1 auto; }
 
+/* ---------- selects ----------
+   The native arrow is drawn by the browser a few pixels from the border box, so
+   it looked glued to the edge. Draw our own chevron instead and inset it. */
+.vl-select { position: relative; display: block; }
+.vl-select > select { appearance: none; -webkit-appearance: none; }
+/* element+class selector so these beat `.vl-input.short` / `.vl-btn.lg` padding */
+.vl-select select.vl-btn { padding-right: 38px; }
+.vl-select select.vl-input { padding-right: 36px; }
+.vl-select::after {
+  content: "";
+  position: absolute; top: 50%; right: 18px;
+  width: 13px; height: 13px; margin-top: -7px;
+  pointer-events: none;
+  background: var(--vl-text-2);
+  opacity: .8;
+  -webkit-mask: var(--vl-chevron) center / 13px 13px no-repeat;
+          mask: var(--vl-chevron) center / 13px 13px no-repeat;
+  transition: opacity .15s;
+}
+.vl-select:hover::after { opacity: 1; }
+
 /* ---------- theme toggle ---------- */
 .vl-theme-toggle {
   display: inline-flex; align-items: center; gap: 8px;

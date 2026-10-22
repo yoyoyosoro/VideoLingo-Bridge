@@ -325,18 +325,20 @@ export function App() {
                     <label className="vl-label" htmlFor="media-res">
                       {t("resolution")}
                     </label>
-                    <select
-                      id="media-res"
-                      className="vl-input short"
-                      value={resolution}
-                      onChange={(event) => setResolution(event.target.value)}
-                    >
-                      {RESOLUTIONS.map((item) => (
-                        <option key={item} value={item}>
-                          {item}
-                        </option>
-                      ))}
-                    </select>
+                    <span className="vl-select">
+                      <select
+                        id="media-res"
+                        className="vl-input short"
+                        value={resolution}
+                        onChange={(event) => setResolution(event.target.value)}
+                      >
+                        {RESOLUTIONS.map((item) => (
+                          <option key={item} value={item}>
+                            {item}
+                          </option>
+                        ))}
+                      </select>
+                    </span>
                   </div>
                   <Button
                     variant="primary"
