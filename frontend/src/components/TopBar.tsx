@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useTheme } from "../theme";
 import { useI18n } from "../i18n";
 import { Icon } from "../icons";
@@ -47,8 +48,17 @@ function ThemeToggle() {
 
 export function TopBar() {
   const { lang, setLang, t } = useI18n();
+  const [stuck, setStuck] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setStuck(window.scrollY > 4);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="vl-topbar">
+    <header className={`vl-topbar${stuck ? " is-stuck" : ""}`}>
       <div className="vl-brand">
         <Logo />
         <div className="vl-brand-text">

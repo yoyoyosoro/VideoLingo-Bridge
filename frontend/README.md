@@ -28,15 +28,14 @@ npm run dev                                    # http://127.0.0.1:5180
 
 - Claude 皮肤：24 个颜色 token + `color-mix` 派生 token，深色默认，`html[data-vl-theme]` 切换。
 - 主题持久化：`localStorage["videolingo-theme"]`，无记录时深色；多标签同步；view-transition 圆形揭示。
-- 壳层：极光背景、1040px 主容器、吸顶栏。
+- 壳层：极光背景、1040px 主容器、顶部卡片栏（吸顶、与下方模块同宽同圆角，滚动时浮起）。
 - 真实链路：上传媒体 / 链接下载 → 开始字幕 → SSE 进度 → 暂停/继续/停止 → 下载 / 打包 ZIP / 归档；官方 SRT 上传与移除；纯音频与官方 SRT 的配音锁定。
-- 播放器：源视频/音频、压制成片、配音成片都可直接播放（支持拖动进度条）。
+- 播放器：源视频/音频、压制成片、配音成片都可直接播放（支持拖动进度条）。
 - 上传显示百分比进度；服务预热提示、接口错误提示、中英文切换。
 
 ## 还没做
 
 - 侧栏三组设置（LLM / 字幕 / 配音）的完整表单，目前只读展示少量元信息。
-- 播放器（视频/音频）与上传进度条。
 - 字幕多选下载（现在单个下载 + 全部打包）。
 - 与现有界面逐屏像素对比。
 - Apple 皮肤（等 Claude 皮肤验收后再按 `data-skin` 隔离接入）。
@@ -55,4 +54,21 @@ src/
   components/         TopBar、FlowBar、ui.tsx（卡片/步骤/进度/按钮等）
   styles/             tokens.css（设计 token）、app.css（壳层与组件样式）
 scripts/smoke.tsx     SSR 冒烟测试（esbuild 打包成 cjs 后 node 运行）
+scripts/shot.py       截图助手（CDP 驱动无头 Edge，可滚动/窄屏仿真）
 ```
+
+## 截图
+
+`msedge --screenshot` 只能拍首屏，拍不到滚动后的吸顶态、窄屏布局。`scripts/shot.py`
+直接驱动无头 Edge，所以能先滚动再拍：
+
+```powershell
+# 宽屏首屏
+.venv\Scripts\python.exe frontend\scripts\shot.py "http://127.0.0.1:5180/?live=0" shot.png --size 1920x900
+# 滚动 300px 后的吸顶态
+... --js "window.scrollTo(0,300)"
+# 窄屏（无头窗口最窄约 500px，必须用视口仿真）
+... --viewport 390x800 --size 1280x900
+```
+
+依赖 venv 里已有的 `websockets`，不额外安装浏览器。
