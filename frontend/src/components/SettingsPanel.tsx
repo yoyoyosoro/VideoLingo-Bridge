@@ -1,0 +1,371 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { api, type ConfigResponse, type ConfigValue } from "../api";
+import { useI18n } from "../i18n";
+import { Icon } from "../icons";
+import { asBool, asString, dubbingFields, llmFields, subtitleFields, type SettingsField, type SettingsTab } from "../settings";
+
+type SaveState = "saving" | "saved" | "failed";
+
+/** Same rule the backend uses, so the hint looks identical after saving. */
+function maskClient(value: string): string {
+  if (!value) return "";
+  return value.length > 12 ? `${value.slice(0, 6)}…${value.slice(-4)}` : "•".repeat(value.length);
+}
+
+const TABS: Array<{ id: SettingsTab; labelKey: string }> = [
+  { id: "llm", labelKey: "setTabLlm" },
+  { id: "subs", labelKey: "setTabSubs" },
+  { id: "dub", labelKey: "setTabDub" },
+];
+
+export function SettingsPanel({
+  open,
+  onClose,
+  audioOnly,
+}: {
+  open: boolean;
+  onClose: () => void;
+  audioOnly: boolean;
+}) {
+  const { t } = useI18n();
+  const [config, setConfig] = useState<ConfigResponse | null>(null);
+  const [draft, setDraft] = useState<Record<string, ConfigValue>>({});
+  const [tab, setTab] = useState<SettingsTab>("llm");
+  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<Record<string, SaveState>>({});
+  const [reloading, setReloading] = useState(false);
+  const panelRef = useRef<HTMLElement>(null);
+  const timers = useRef<number[]>([]);
+
+  const load = useCallback(async () => {
+    try {
+      const next = await api.config();
+      setConfig(next);
+      setDraft({ ...next.values });
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (open) void load();
+  }, [open, load]);
+
+  useEffect(() => {
+    if (!open) return;
+    // Focus the panel itself, not the close button: a focus ring on "×" reads as an
+    // error state. Escape still closes from anywhere.
+    panelRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previous;
+    };
+  }, [open, onClose]);
+
+  useEffect(() => () => timers.current.forEach((id) => window.clearTimeout(id)), []);
+
+  const flash = useCallback((key: string, state: SaveState) => {
+    setStatus((prev) => ({ ...prev, [key]: state }));
+    if (state === "saved") {
+      const id = window.setTimeout(() => {
+        setStatus((prev) => {
+          const next = { ...prev };
+          delete next[key];
+          return next;
+        });
+      }, 1800);
+      timers.current.push(id);
+    }
+  }, []);
+
+  const commit = useCallback(
+    async (key: string, value: ConfigValue) => {
+      flash(key, "saving");
+      try {
+        await api.patchConfig({ [key]: value });
+        flash(key, "saved");
+        setError(null);
+      } catch (err) {
+        flash(key, "failed");
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [flash],
+  );
+
+  /** toggles / selects apply immediately, like the Streamlit sidebar */
+  const applyNow = useCallback(
+    (key: string, value: ConfigValue) => {
+      setDraft((prev) => ({ ...prev, [key]: value }));
+      void commit(key, value);
+    },
+    [commit],
+  );
+
+  /** text fields keep a draft until blur, so we do not write on every keypress */
+  const applyText = useCallback(
+    (key: string, value: string) => {
+      const loaded = config?.values[key];
+      if (asString(loaded) === value) return;
+      void commit(key, value);
+    },
+    [commit, config],
+  );
+
+  const saveSecret = useCallback(
+    async (key: string, value: string) => {
+      if (!value) return;
+      flash(key, "saving");
+      try {
+        await api.patchConfig({ [key]: value });
+        flash(key, "saved");
+        setDraft((prev) => ({ ...prev, [key]: "" }));
+        setConfig((prev) =>
+          prev ? { ...prev, secrets: { ...prev.secrets, [key]: { set: true, masked: maskClient(value) } } } : prev,
+        );
+        setError(null);
+      } catch (err) {
+        flash(key, "failed");
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [flash],
+  );
+
+  const clearSecret = useCallback(
+    async (key: string) => {
+      flash(key, "saving");
+      try {
+        await api.patchConfig({ [key]: "" });
+        setConfig((prev) => (prev ? { ...prev, secrets: { ...prev.secrets, [key]: { set: false, masked: "" } } } : prev));
+        flash(key, "saved");
+      } catch (err) {
+        flash(key, "failed");
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    },
+    [flash],
+  );
+
+  const fields = useMemo<SettingsField[]>(() => {
+    if (tab === "llm") return llmFields(draft);
+    if (tab === "subs") return subtitleFields(draft, audioOnly);
+    return dubbingFields(draft);
+  }, [tab, draft, audioOnly]);
+
+  if (!open) return null;
+
+  const stateLabel = (key: string) => {
+    const state = status[key];
+    if (state === "saving") return <span className="vl-set-state">{t("setSaving")}</span>;
+    if (state === "saved") return <span className="vl-set-state ok">{t("setSaved")}</span>;
+    if (state === "failed") return <span className="vl-set-state bad">{t("setFailed")}</span>;
+    return null;
+  };
+
+  const renderField = (field: SettingsField) => {
+    const id = `set-${field.key}`;
+    const hint = field.hintKey ? <div className="vl-set-hint">{t(field.hintKey)}</div> : null;
+
+    if (field.kind === "toggle") {
+      const on = asBool(draft[field.key]);
+      return (
+        <div className="vl-set-field" key={field.key}>
+          <div className="vl-set-top">
+            <label className="vl-set-label" htmlFor={id}>
+              {t(field.labelKey)}
+            </label>
+            <button
+              id={id}
+              type="button"
+              role="switch"
+              aria-checked={on}
+              disabled={field.disabled}
+              className={`vl-switch${on ? " on" : ""}`}
+              onClick={() => applyNow(field.key, !on)}
+            >
+              <span className="vl-switch-knob" />
+            </button>
+            {stateLabel(field.key)}
+          </div>
+          {hint}
+        </div>
+      );
+    }
+
+    if (field.kind === "select") {
+      const value = asString(draft[field.key]);
+      return (
+        <div className="vl-set-field" key={field.key}>
+          <div className="vl-set-top">
+            <label className="vl-set-label" htmlFor={id}>
+              {t(field.labelKey)}
+            </label>
+            {stateLabel(field.key)}
+          </div>
+          <span className="vl-select">
+            <select
+              id={id}
+              className="vl-input short"
+              value={value}
+              onChange={(event) =>
+                applyNow(field.key, field.numeric ? Number(event.target.value) : event.target.value)
+              }
+            >
+              {field.options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.labelKey ? t(option.labelKey) : option.label}
+                </option>
+              ))}
+            </select>
+          </span>
+          {hint}
+        </div>
+      );
+    }
+
+    if (field.kind === "secret") {
+      const secret = config?.secrets[field.key];
+      const isSet = Boolean(secret?.set);
+      return (
+        <div className="vl-set-field" key={field.key}>
+          <div className="vl-set-top">
+            <label className="vl-set-label" htmlFor={id}>
+              {t(field.labelKey)}
+            </label>
+            <span className={`vl-set-badge${isSet ? " on" : ""}`}>{isSet ? t("setSecretSet") : t("setSecretUnset")}</span>
+            {isSet ? (
+              <button type="button" className="vl-set-link" onClick={() => void clearSecret(field.key)}>
+                {t("setClear")}
+              </button>
+            ) : null}
+            {stateLabel(field.key)}
+          </div>
+          <input
+            id={id}
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            className="vl-input short"
+            value={asString(draft[field.key])}
+            placeholder={isSet && secret?.masked ? secret.masked : field.placeholder}
+            onChange={(event) => setDraft((prev) => ({ ...prev, [field.key]: event.target.value }))}
+            onBlur={(event) => void saveSecret(field.key, event.target.value.trim())}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }}
+          />
+          {hint}
+        </div>
+      );
+    }
+
+    return (
+      <div className="vl-set-field" key={field.key}>
+        <div className="vl-set-top">
+          <label className="vl-set-label" htmlFor={id}>
+            {t(field.labelKey)}
+          </label>
+          {stateLabel(field.key)}
+        </div>
+        <input
+          id={id}
+          type="text"
+          spellCheck={false}
+          className="vl-input short"
+          placeholder={field.placeholder}
+          value={asString(draft[field.key])}
+          onChange={(event) => setDraft((prev) => ({ ...prev, [field.key]: event.target.value }))}
+          onBlur={(event) => applyText(field.key, event.target.value.trim())}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.currentTarget.blur();
+          }}
+        />
+        {hint}
+      </div>
+    );
+  };
+
+  return (
+    <>
+      <div className="vl-drawer-backdrop" onClick={onClose} />
+      <aside className="vl-drawer" role="dialog" aria-modal="true" aria-label={t("setTitle")} ref={panelRef} tabIndex={-1}>
+        <div className="vl-drawer-head">
+          <Icon name="settings" size={17} />
+          <div className="vl-drawer-title">{t("setTitle")}</div>
+          <button
+            type="button"
+            className="vl-btn tertiary vl-icon-btn"
+            title={t("setClose")}
+            aria-label={t("setClose")}
+            onClick={onClose}
+          >
+            <Icon name="x" size={16} />
+          </button>
+        </div>
+
+        <div className="vl-drawer-tabs" role="tablist">
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.id}
+              className={`vl-tab${tab === item.id ? " on" : ""}`}
+              onClick={() => setTab(item.id)}
+            >
+              {t(item.labelKey)}
+            </button>
+          ))}
+        </div>
+
+        <div className="vl-drawer-body">
+          {error ? (
+            <div className="vl-alert error">
+              <Icon name="alert" />
+              <div>
+                <b>{t("setErrorTitle")}</b>
+                <p className="mono">{error}</p>
+              </div>
+            </div>
+          ) : null}
+
+          {!config ? (
+            <div className="vl-set-hint">{t("setLoading")}</div>
+          ) : (
+            <>
+              {fields.map(renderField)}
+              <div className="vl-set-hint" style={{ marginTop: 2 }}>
+                {t("setFooter")}
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="vl-drawer-foot">
+          <span className="mono">{config?.config_file ?? "config.yaml"}</span>
+          <button
+            type="button"
+            className="vl-btn"
+            style={{ height: 30, marginLeft: "auto", fontSize: 12.5 }}
+            disabled={reloading}
+            onClick={async () => {
+              setReloading(true);
+              await load();
+              setReloading(false);
+            }}
+          >
+            {reloading ? t("setSaving") : t("setReload")}
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+}

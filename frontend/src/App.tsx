@@ -3,6 +3,7 @@ import { api, formatBytes, subscribeTasks, type DownloadItem, type MediaInfo, ty
 import { FlowBar, type FlowItem } from "./components/FlowBar";
 import { Icon } from "./icons";
 import { TopBar } from "./components/TopBar";
+import { SettingsPanel } from "./components/SettingsPanel";
 import { Alert, Button, CardHead, Chip, MediaPlayer, MetaList, StepList, TaskProgress } from "./components/ui";
 import { useI18n } from "./i18n";
 import type { ChipTone } from "./types";
@@ -29,6 +30,7 @@ export function App() {
   const [resolution, setResolution] = useState("1080p");
   const [dragging, setDragging] = useState(false);
   const [uploadPct, setUploadPct] = useState<number | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const mediaInput = useRef<HTMLInputElement>(null);
   const srtInput = useRef<HTMLInputElement>(null);
@@ -251,7 +253,7 @@ export function App() {
       <div className="vl-aurora" />
       <div className="vl-shell">
         <div className="vl-main">
-          <TopBar />
+          <TopBar onOpenSettings={() => setSettingsOpen(true)} />
 
           {apiDown ? <Alert kind="error" title={t("apiDownTitle")} body={t("apiDownBody")} /> : null}
           {!apiDown && warm === false ? <Alert kind="info" title={t("warmTitle")} body={t("warmBody")} /> : null}
@@ -601,6 +603,12 @@ export function App() {
           />
         </div>
       </div>
+
+      <SettingsPanel
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        audioOnly={Boolean(media?.audio_only)}
+      />
     </>
   );
 }

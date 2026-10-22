@@ -107,6 +107,7 @@ async def capture(args) -> None:
 
         async with websockets.connect(target["webSocketDebuggerUrl"], max_size=64 * 1024 * 1024) as ws:
             counter = 0
+            events: list[str] = []
 
             async def send(method: str, **params):
                 nonlocal counter
@@ -119,6 +120,21 @@ async def capture(args) -> None:
                         if "error" in message:
                             raise SystemExit(f"{method} failed: {message['error']}")
                         return message.get("result", {})
+                    method_name = message.get("method")
+                    if method_name == "Runtime.exceptionThrown":
+                        detail = message["params"].get("exceptionDetails", {})
+                        text = (detail.get("exception") or {}).get("description") or detail.get("text")
+                        events.append(f"EXCEPTION {text}")
+                    elif method_name == "Runtime.consoleAPICalled":
+                        params_ = message["params"]
+                        parts = [
+                            str(arg.get("value", arg.get("description", "")))
+                            for arg in params_.get("args", [])
+                        ]
+                        events.append(f"console.{params_.get('type')} {' '.join(parts)}")
+                    elif method_name == "Log.entryAdded":
+                        entry = message["params"]["entry"]
+                        events.append(f"log.{entry.get('level')} {entry.get('text')}")
 
             await send("Page.enable")
             await send("Runtime.enable")
@@ -157,6 +173,10 @@ async def capture(args) -> None:
             out = Path(args.out)
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(base64.b64decode(shot["data"]))
+            if events:
+                print("--- browser log ---")
+                for line in events[-30:]:
+                    print(line[:400])
             print(f"wrote {out} ({out.stat().st_size:,} bytes)")
     finally:
         proc.terminate()

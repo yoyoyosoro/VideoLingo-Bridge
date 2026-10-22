@@ -32,6 +32,31 @@ def load_key_or(key, default):
     except KeyError:
         return default
 
+
+def load_keys(keys):
+    """Read many keys with a single parse.
+
+    The settings API asks for ~30 keys per call; parsing the whole file once keeps
+    that at a few milliseconds instead of tens of milliseconds per key. Missing
+    keys come back as None so callers do not need per-key try/except.
+    """
+    with lock:
+        with open(CONFIG_PATH, 'r', encoding='utf-8') as file:
+            data = yaml.load(file)
+
+    values = {}
+    for key in keys:
+        node = data
+        found = True
+        for part in key.split('.'):
+            if isinstance(node, dict) and part in node:
+                node = node[part]
+            else:
+                found = False
+                break
+        values[key] = node if found else None
+    return values
+
 def update_key(key, new_value, *, create=False):
     with lock:
         with open(CONFIG_PATH, 'r', encoding='utf-8') as file:

@@ -32,13 +32,17 @@ npm run dev                                    # http://127.0.0.1:5180
 - 真实链路：上传媒体 / 链接下载 → 开始字幕 → SSE 进度 → 暂停/继续/停止 → 下载 / 打包 ZIP / 归档；官方 SRT 上传与移除；纯音频与官方 SRT 的配音锁定。
 - 播放器：源视频/音频、压制成片、配音成片都可直接播放（支持拖动进度条）。
 - 上传显示百分比进度；服务预热提示、接口错误提示、中英文切换。
+- 设置抽屉（右上角滑杆图标）：LLM / 字幕 / 配音三组，直接读写 `config.yaml`。
+  - 选了 CC Switch 就隐去 API Key，换成 CC Switch 地址和逻辑模型；选了 ElevenLabs 才出现它的 Key。
+  - 下拉、开关改了立刻保存；文本框离开输入框才保存（免得每敲一个字都写盘）。
+  - 密钥只回传“已设置 + 打码后的样子”，浏览器永远拿不到明文；输入框留空表示不改动，另有“清除”。
 
 ## 还没做
 
-- 侧栏三组设置（LLM / 字幕 / 配音）的完整表单，目前只读展示少量元信息。
 - 字幕多选下载（现在单个下载 + 全部打包）。
 - 与现有界面逐屏像素对比。
 - Apple 皮肤（等 Claude 皮肤验收后再按 `data-skin` 隔离接入）。
+- 设置里的“检查 API 是否可用”（Streamlit 侧栏有，会真的请求一次模型）。
 
 ## 目录
 
@@ -47,11 +51,12 @@ src/
   main.tsx            入口，挂载 Provider 与样式
   App.tsx             三段式页面、真实状态与交互
   api.ts              后端接口客户端 + SSE 订阅
+  settings.ts         设置抽屉的字段声明（按协议/运行方式/TTS 方法动态生成）
   theme.tsx           主题上下文（深色默认、持久化、揭示动画）
   i18n.ts             中英文文案
   icons.tsx           图标（直接 SVG）
   types.ts            共享视图类型
-  components/         TopBar、FlowBar、ui.tsx（卡片/步骤/进度/按钮等）
+  components/         TopBar、FlowBar、SettingsPanel、ui.tsx（卡片/步骤/进度/按钮等）
   styles/             tokens.css（设计 token）、app.css（壳层与组件样式）
 scripts/smoke.tsx     SSR 冒烟测试（esbuild 打包成 cjs 后 node 运行）
 scripts/shot.py       截图助手（CDP 驱动无头 Edge，可滚动/窄屏仿真）

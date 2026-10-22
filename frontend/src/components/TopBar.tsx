@@ -46,7 +46,7 @@ function ThemeToggle() {
   );
 }
 
-export function TopBar() {
+export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
   const { lang, setLang, t } = useI18n();
   const [stuck, setStuck] = useState(false);
 
@@ -79,6 +79,15 @@ export function TopBar() {
         </select>
       </span>
       <ThemeToggle />
+      <button
+        type="button"
+        className="vl-btn tertiary vl-icon-btn"
+        title={t("setTitle")}
+        aria-label={t("setTitle")}
+        onClick={onOpenSettings}
+      >
+        <Icon name="settings" size={16} />
+      </button>
     </header>
   );
 }

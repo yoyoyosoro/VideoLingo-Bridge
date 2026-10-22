@@ -44,6 +44,18 @@ export type DownloadItem = {
 
 export type Health = { ok: boolean; warm: boolean; root: string; cwd: string; python: string };
 
+export type ConfigValue = string | number | boolean | null;
+
+export type ConfigSecret = { set: boolean; masked: string };
+
+export type ConfigResponse = {
+  values: Record<string, ConfigValue>;
+  secrets: Record<string, ConfigSecret>;
+  /** Config keys the backend will accept in a PATCH. */
+  writable: string[];
+  config_file: string;
+};
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, init);
   if (!response.ok) {
@@ -141,6 +153,14 @@ export const api = {
     }),
   archive: () => request<{ ok: boolean }>("/api/archive", { method: "POST" }),
   deleteDubbing: () => request<{ ok: boolean }>("/api/dubbing/delete", { method: "POST" }),
+
+  config: () => request<ConfigResponse>("/api/config"),
+  patchConfig: (updates: Record<string, ConfigValue>) =>
+    request<{ ok: boolean; applied: Record<string, ConfigValue> }>("/api/config", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ updates }),
+    }),
 };
 
 /** Live task progress over SSE; falls back to polling when the stream fails. */

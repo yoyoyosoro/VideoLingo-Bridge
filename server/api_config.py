@@ -1,7 +1,9 @@
 """Config endpoints: read the settings the UI needs, patch a whitelisted subset.
 
 Values live in config.yaml and are read/written through the project's own
-helpers, so behaviour matches the Streamlit sidebar exactly.
+helpers, so behaviour matches the Streamlit sidebar exactly. Secrets are never
+sent to the browser: the response says whether a key is set and shows a masked
+hint, and the UI only ever writes a new value.
 """
 
 from __future__ import annotations
@@ -13,47 +15,73 @@ from pydantic import BaseModel
 
 router = APIRouter(prefix="/api/config", tags=["config"])
 
-READ_KEYS = [
+# Everything the settings drawer can write. Anything not listed is rejected so a
+# stray UI field can never reshape config.yaml.
+WRITE_KEYS = {
     "display_language",
+    # LLM
     "api.protocol",
+    "api.key",
     "api.base_url",
     "api.model",
+    "api.llm_support_json",
     "api.cc_switch_url",
     "api.cc_switch_model",
     "api.cc_switch_reasoning",
-    "api.claude_effort",
-    "api.prompt_cache",
+    # subtitles
     "whisper.model",
     "whisper.language",
     "whisper.runtime",
+    "whisper.elevenlabs_api_key",
     "target_language",
-    "tts_method",
-    "burn_subtitles",
     "demucs",
+    "burn_subtitles",
+    # advanced subtitle knobs
     "subtitle.max_length",
     "max_split_length",
     "max_workers",
     "ytb_resolution",
-]
-
-WRITE_KEYS = {
-    "display_language",
-    "api.protocol",
-    "api.base_url",
-    "api.model",
-    "api.key",
-    "whisper.model",
-    "whisper.language",
-    "whisper.runtime",
-    "target_language",
+    # dubbing
     "tts_method",
-    "burn_subtitles",
-    "demucs",
-    "subtitle.max_length",
-    "max_split_length",
-    "max_workers",
-    "ytb_resolution",
+    "sf_fish_tts.api_key",
+    "sf_fish_tts.mode",
+    "sf_fish_tts.voice",
+    "openai_tts.api_key",
+    "openai_tts.voice",
+    "azure_tts.api_key",
+    "azure_tts.voice",
+    "fish_tts.api_key",
+    "fish_tts.character",
+    "sf_cosyvoice2.api_key",
+    "edge_tts.voice",
+    "gpt_sovits.character",
+    "gpt_sovits.refer_mode",
+    "f5tts.302_api",
 }
+
+# Read-only extras the UI shows but never writes.
+READ_ONLY_KEYS = {
+    "api.prompt_cache",
+    "api.claude_effort",
+    "subtitle.target_multiplier",
+}
+
+# Values are either returned masked or omitted; the UI shows "set / not set".
+SECRET_KEYS = {
+    "api.key",
+    "whisper.elevenlabs_api_key",
+    "sf_fish_tts.api_key",
+    "openai_tts.api_key",
+    "azure_tts.api_key",
+    "fish_tts.api_key",
+    "sf_cosyvoice2.api_key",
+    "f5tts.302_api",
+}
+
+# Placeholder secrets that ship in config.yaml mean "not configured yet".
+PLACEHOLDERS = {"YOUR_API_KEY", "YOUR_302_API_KEY", "YOUR_SF_KEY", "your_302_api_key", "your_elevenlabs_api_key"}
+
+READ_KEYS = sorted(WRITE_KEYS | READ_ONLY_KEYS)
 
 
 def _mask(value: str) -> str:
@@ -62,27 +90,32 @@ def _mask(value: str) -> str:
     return value[:6] + "…" + value[-4:] if len(value) > 12 else "•" * len(value)
 
 
+def _is_set(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip()) and value.strip() not in PLACEHOLDERS
+
+
 @router.get("")
 def read_config():
-    from core.utils.config_utils import load_key
+    from core.utils.config_utils import load_keys
+
+    raw = load_keys(READ_KEYS)
 
     values: dict[str, Any] = {}
-    for key in READ_KEYS:
-        try:
-            values[key] = load_key(key)
-        except Exception:
-            values[key] = None
+    secrets: dict[str, dict[str, Any]] = {}
 
-    try:
-        api_key = load_key("api.key")
-    except Exception:
-        api_key = ""
+    for key in READ_KEYS:
+        value = raw.get(key)
+        if key in SECRET_KEYS:
+            text = "" if value is None else str(value)
+            secrets[key] = {"set": _is_set(text), "masked": _mask(text) if _is_set(text) else ""}
+        else:
+            values[key] = value
 
     return {
         "values": values,
-        "api_key_set": bool(api_key),
-        "api_key_masked": _mask(str(api_key)),
+        "secrets": secrets,
         "writable": sorted(WRITE_KEYS),
+        "config_file": "config.yaml",
     }
 
 
@@ -98,11 +131,11 @@ def patch_config(body: PatchBody):
     if unknown:
         raise HTTPException(status_code=400, detail=f"不允许修改: {', '.join(unknown)}")
 
-    applied: dict[str, Any] = {}
     for key, value in body.updates.items():
-        try:
-            update_key(key, value, create=True)
-            applied[key] = value
-        except Exception as exc:
-            raise HTTPException(status_code=400, detail=f"{key}: {exc}") from exc
-    return {"ok": True, "applied": applied}
+        if isinstance(value, (dict, list)):
+            raise HTTPException(status_code=400, detail=f"{key}: 只支持单个值")
+        # `update_key` returns False when a parent section is missing.
+        if not update_key(key, value, create=True):
+            raise HTTPException(status_code=400, detail=f"{key}: 配置里找不到这一段")
+
+    return {"ok": True, "applied": body.updates}

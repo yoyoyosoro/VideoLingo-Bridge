@@ -47,6 +47,18 @@
 3. 进度是"第几步 / 共几步"，不是真实百分比——和现有界面口径一致。
 4. `core/` 的导入是懒加载 + 后台预热，避免启动时阻塞端口。
 
+## 配置接口的两个约定
+
+1. **密钥不出后端**。`GET /api/config` 只返回 `secrets` 里每个密钥的 `{set, masked}`，
+   值是打码的（如 `sk-f52…dfd2`），浏览器永远拿不到明文；`api_key: 'YOUR_API_KEY'`
+   这类模板占位符算"未设置"。
+2. **只能写白名单**。`WRITE_KEYS` 之外的键、以及非标量值都会被 400 拒绝，避免前端某次
+   误传把 `config.yaml` 的结构改坏。读写都走 `core/utils/config_utils.py`，所以和
+   Streamlit 侧栏改的是同一份文件、同一套语义（例如改 `whisper.language` 会同步
+   `detected_language`）。
+   `GET` 用 `load_keys()` 一次解析读完全部键（30 个键逐个 `load_key` 要 1.8 秒，
+   一次解析约 60 毫秒）。
+
 ## 自测
 
 ```powershell
