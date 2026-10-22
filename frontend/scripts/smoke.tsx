@@ -47,8 +47,9 @@ const checks: Array<[string, boolean]> = [
   ["steps list", html.includes("vl-steps")],
   ["aurora", html.includes("vl-aurora")],
 
-  ["drawer markup", drawer.includes("vl-drawer") && drawer.includes("vl-drawer-tabs")],
-  ["drawer tabs", (drawer.match(/class="vl-tab/g) ?? []).length === 3],
+  ["drawer markup", drawer.includes("vl-drawer") && drawer.includes("vl-drawer-body")],
+  ["settings sections", (drawer.match(/class="vl-set-head"/g) ?? []).length === 3],
+  ["section chevrons", (drawer.match(/vl-set-chev/g) ?? []).length === 3],
   ["appearance switch", drawer.includes("vl-seg") && drawer.includes("Claude 皮肤")],
   ["apple picker hidden on claude", !html.includes("vl-walls")],
 

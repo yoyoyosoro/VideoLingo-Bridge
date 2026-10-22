@@ -50,7 +50,9 @@ def main() -> int:
     check("audio_only flag", media.get("audio_only") is True)
 
     tasks = requests.get(f"{BASE}/api/tasks", timeout=60).json()
-    check("six text steps", len(tasks["text"]["labels"]) == 6, str(len(tasks["text"]["labels"])))
+    # Audio-only input skips the "merge subtitles into video" step, so it has one
+    # label fewer than a video run.
+    check("audio-only text steps", len(tasks["text"]["labels"]) == 5, str(len(tasks["text"]["labels"])))
     check("text mode sees audio_only", tasks["text"]["mode"]["audio_only"] is True)
 
     bad = requests.post(

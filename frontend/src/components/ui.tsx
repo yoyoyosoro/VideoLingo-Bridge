@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { Icon } from "../icons";
 import type { StepView } from "../api";
 import type { AlertKind, ChipTone } from "../types";
@@ -150,12 +150,25 @@ export function Button({
   title?: string;
   children: ReactNode;
 }) {
+  // Click ripple, same idea as the Claude skin's Streamlit buttons.
+  const ripple = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const host = event.currentTarget;
+    const rect = host.getBoundingClientRect();
+    const dot = document.createElement("span");
+    dot.className = "vl-ripple";
+    dot.style.left = `${event.clientX - rect.left}px`;
+    dot.style.top = `${event.clientY - rect.top}px`;
+    host.appendChild(dot);
+    window.setTimeout(() => dot.remove(), 650);
+  };
+
   return (
     <button
       type="button"
       className={`vl-btn ${variant === "default" ? "" : variant}${size === "lg" ? " lg" : ""}`}
       disabled={disabled}
       onClick={onClick}
+      onPointerDown={ripple}
       title={title}
     >
       {icon ? <Icon name={icon} size={15} /> : null}

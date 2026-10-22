@@ -51,7 +51,7 @@ a:hover { text-decoration: underline; }
 
 .vl-main {
   width: 100%;
-  max-width: 1040px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: .75rem 2rem 6rem;
   display: flex;
@@ -542,3 +542,124 @@ html[data-vl-theme="light"] .vl-audio { color-scheme: light; }
   box-shadow: var(--vl-shadow); font-weight: 600;
 }
 .vl-seg button:focus-visible { outline: none; box-shadow: var(--vl-focus); }
+/* ============================================================================
+   Motion ported from the Claude (Streamlit) skin
+   theme.css has these micro-interactions; the React port had dropped them.
+   ============================================================================ */
+
+/* ---------- settings sections: hover highlight + rotating chevron ---------- */
+.vl-set-section {
+  flex: 0 0 auto;   /* the drawer body is a flex column; without this the sections shrink and clip their fields */
+  border: 1px solid var(--vl-border);
+  border-radius: 10px;
+  background: var(--vl-surface);
+  transition: border-color .2s;
+  overflow: hidden;
+}
+.vl-set-section:hover { border-color: var(--vl-border-strong); }
+
+.vl-set-head {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 10px 12px;
+  border: 0; background: transparent; cursor: pointer;
+  font: inherit; color: var(--vl-text-2); text-align: left;
+  transition: background .15s, color .15s;
+}
+.vl-set-head:hover { background: var(--vl-surface-2); color: var(--vl-text); }
+.vl-set-head:focus-visible { outline: none; box-shadow: var(--vl-focus); }
+.vl-set-head.is-static,
+.vl-set-head.is-static:hover { cursor: default; background: transparent; color: var(--vl-text-2); }
+
+.vl-set-name { font-size: 13px; font-weight: 600; }
+
+.vl-set-ico {
+  width: 26px; height: 26px; flex: none; border-radius: 7px;
+  display: inline-grid; place-items: center;
+  border: 1px solid transparent;
+  transition: transform .3s var(--vl-ease-spring), color .2s;
+}
+.vl-set-ico.a { background: color-mix(in srgb, var(--vl-c1) 16%, transparent); color: var(--vl-c1); border-color: color-mix(in srgb, var(--vl-c1) 34%, transparent); }
+.vl-set-ico.b { background: color-mix(in srgb, var(--vl-c2) 16%, transparent); color: var(--vl-c2); border-color: color-mix(in srgb, var(--vl-c2) 34%, transparent); }
+.vl-set-ico.c { background: color-mix(in srgb, var(--vl-c3) 16%, transparent); color: var(--vl-c3); border-color: color-mix(in srgb, var(--vl-c3) 34%, transparent); }
+.vl-set-ico.neutral { background: var(--vl-surface-2); color: var(--vl-text-3); border-color: var(--vl-border); }
+.vl-set-head:hover .vl-set-ico { transform: rotate(-8deg) scale(1.08); }
+
+.vl-set-chev {
+  margin-left: auto; display: inline-flex; color: var(--vl-text-3);
+  transition: transform .3s var(--vl-ease-spring), color .2s;
+}
+.vl-set-head:hover .vl-set-chev { color: var(--vl-text-2); }
+.vl-set-head[aria-expanded="true"] .vl-set-chev { transform: rotate(180deg); color: var(--vl-text-2); }
+
+/* 0fr -> 1fr gives a height animation without measuring anything */
+.vl-set-body {
+  display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows .3s var(--vl-ease-out);
+}
+.vl-set-body[data-open="true"] { grid-template-rows: 1fr; }
+.vl-set-inner {
+  min-height: 0; overflow: hidden;
+  padding: 0 12px;
+  display: flex; flex-direction: column; gap: 14px;
+  opacity: 0; transform: translateY(6px);
+  transition: opacity .25s var(--vl-ease-out), transform .28s var(--vl-ease-out), padding .3s var(--vl-ease-out);
+}
+.vl-set-body[data-open="true"] .vl-set-inner { opacity: 1; transform: none; padding-bottom: 14px; }
+
+/* ---------- subtitle pills: hover lift, press, check mark ---------- */
+.vl-pill {
+  min-height: 34px;
+  border-radius: 17px;
+  transition: background .2s, border-color .2s, color .2s, transform .25s var(--vl-ease-spring);
+}
+.vl-pill:hover {
+  background: var(--vl-surface-2);
+  border-color: var(--vl-text-3);
+  color: var(--vl-text);
+}
+.vl-pill.on {
+  background: var(--vl-primary-soft);
+  border-color: var(--vl-primary-line);
+  color: var(--vl-link);
+  font-weight: 500;
+}
+.vl-pill.on::before { content: "✓ "; animation: vl-pop .3s var(--vl-ease-spring); }
+.vl-pill:active { transform: scale(.94); }
+
+/* ---------- buttons: glow, icon pop, click ripple ---------- */
+.vl-btn svg { transition: transform .25s var(--vl-ease-spring); }
+.vl-btn:hover:not(:disabled) svg { transform: scale(1.12); }
+.vl-btn.primary { box-shadow: 0 4px 14px -6px var(--vl-glow); }
+.vl-btn.primary:hover:not(:disabled) { box-shadow: 0 10px 26px -8px var(--vl-glow); }
+
+.vl-ripple {
+  position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px;
+  border-radius: 50%; pointer-events: none;
+  background: currentColor; opacity: .3;
+  animation: vl-ripple .6s var(--vl-ease-out) forwards;
+}
+
+/* ---------- brand logo & theme pill ---------- */
+.vl-logo-ico { transition: transform .5s var(--vl-ease-spring); }
+.vl-brand:hover .vl-logo-ico { transform: rotate(-8deg) scale(1.08); }
+.vl-theme-toggle { transition: background .15s, border-color .15s, color .15s, transform .15s var(--vl-ease-out); }
+.vl-theme-toggle:active { transform: scale(.96); }
+
+/* ---------- dropzone: icon lifts on hover, bobs while dragging ---------- */
+.vl-drop-ico { color: var(--vl-text-3); transition: transform .25s var(--vl-ease-out), color .2s; }
+.vl-drop:hover .vl-drop-ico,
+.vl-drop.drag .vl-drop-ico { color: var(--vl-link); transform: translateY(-3px); }
+.vl-drop.drag .vl-drop-ico { animation: vl-bob .6s ease-in-out infinite alternate; }
+
+/* ---------- alerts slide in ---------- */
+.vl-alert { animation: vl-up .4s var(--vl-ease-out) both; }
+
+@keyframes vl-pop { 0% { transform: scale(.5); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes vl-ripple { to { transform: scale(40); opacity: 0; } }
+@keyframes vl-bob { to { transform: translateY(-6px); } }
+@keyframes vl-up { from { opacity: 0; transform: translateY(12px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .vl-set-body, .vl-set-inner, .vl-pill, .vl-btn svg, .vl-logo-ico, .vl-drop-ico { transition: none; }
+  .vl-alert, .vl-ripple, .vl-pill.on::before, .vl-drop.drag .vl-drop-ico { animation: none; }
+}

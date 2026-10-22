@@ -1,4 +1,5 @@
-import { createContext, createElement, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, createElement, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { api } from "./api";
 
 type Lang = "zh" | "en";
 
@@ -266,6 +267,24 @@ function readLang(): Lang {
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(readLang);
 
+  // First visit: adopt whatever config.yaml says, so both UIs start the same.
+  useEffect(() => {
+    let stored = false;
+    try {
+      stored = Boolean(localStorage.getItem(STORAGE_KEY));
+    } catch {
+      /* private mode */
+    }
+    if (stored) return;
+    api
+      .config()
+      .then((config) => {
+        const value = config.values["display_language"];
+        if (typeof value === "string" && value.toLowerCase().startsWith("en")) setLangState("en");
+      })
+      .catch(() => undefined);
+  }, []);
+
   const setLang = useCallback((next: Lang) => {
     setLangState(next);
     try {
@@ -273,6 +292,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     } catch {
       /* private mode */
     }
+    // Keep config.yaml in step (the Streamlit sidebar writes this same key), so
+    // the choice survives a reload in either UI.
+    void api.patchConfig({ display_language: next === "en" ? "en" : "zh-CN" }).catch(() => undefined);
   }, []);
 
   const t = useCallback(

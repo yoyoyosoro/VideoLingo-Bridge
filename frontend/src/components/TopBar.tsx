@@ -6,7 +6,7 @@ import { useSkin, WALLPAPERS } from "../skin";
 
 function Logo() {
   return (
-    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" className="vl-logo-ico">
       <defs>
         <linearGradient id="vl-logo" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="var(--vl-c1)" />

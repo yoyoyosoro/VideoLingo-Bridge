@@ -335,6 +335,7 @@ export function App() {
                     if (file) void uploadFile(file);
                   }}
                 >
+                  <Icon name="upload" size={20} className="vl-drop-ico" />
                   <b>{t("uploadTitle")}</b>
                   <span>{t("uploadHint")}</span>
                 </div>

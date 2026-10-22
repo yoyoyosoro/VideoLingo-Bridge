@@ -171,6 +171,17 @@ async def capture(args) -> None:
                 )
             await asyncio.sleep(args.wait / 1000)
 
+            if args.hover:
+                # Real pointer move, so CSS :hover applies (a synthetic MouseEvent
+                # does not trigger the browser's hit test).
+                await send(
+                    "Input.dispatchMouseEvent",
+                    type="mouseMoved",
+                    x=args.hover[0],
+                    y=args.hover[1],
+                )
+                await asyncio.sleep(0.35)
+
             if args.js:
                 result = await send(
                     "Runtime.evaluate",
@@ -229,6 +240,7 @@ def main() -> int:
     parser.add_argument("--settle", type=int, default=600, help="ms to wait after --js")
     parser.add_argument("--full", action="store_true", help="capture the whole page, not just the viewport")
     parser.add_argument("--viewport", default="", help="emulate this viewport WxH (for narrow widths)")
+    parser.add_argument("--hover", default="", help="move the mouse to x,y before capturing (applies :hover)")
     args = parser.parse_args()
     try:
         width, height = (int(part) for part in args.size.lower().split("x"))
@@ -236,10 +248,15 @@ def main() -> int:
             vw, vh = (int(part) for part in args.viewport.lower().split("x"))
         else:
             vw = vh = None
+        if args.hover:
+            hx, hy = (int(part) for part in args.hover.lower().split(","))
+        else:
+            hx = hy = None
     except ValueError:
-        raise SystemExit("sizes must look like 1440x900")
+        raise SystemExit("sizes must look like 1440x900, --hover like 640,320")
     args.size = (width, height)
     args.viewport = (vw, vh) if vw else None
+    args.hover = (hx, hy) if hx is not None else None
     asyncio.run(capture(args))
     return 0
 

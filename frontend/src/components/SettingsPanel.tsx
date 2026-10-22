@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type ConfigResponse, type ConfigValue } from "../api";
 import { useI18n } from "../i18n";
 import { Icon } from "../icons";
@@ -13,10 +13,10 @@ function maskClient(value: string): string {
   return value.length > 12 ? `${value.slice(0, 6)}…${value.slice(-4)}` : "•".repeat(value.length);
 }
 
-const TABS: Array<{ id: SettingsTab; labelKey: string }> = [
-  { id: "llm", labelKey: "setTabLlm" },
-  { id: "subs", labelKey: "setTabSubs" },
-  { id: "dub", labelKey: "setTabDub" },
+const TABS: Array<{ id: SettingsTab; labelKey: string; icon: "spark" | "subtitles" | "mic"; tone: "a" | "b" | "c" }> = [
+  { id: "llm", labelKey: "setTabLlm", icon: "spark", tone: "a" },
+  { id: "subs", labelKey: "setTabSubs", icon: "subtitles", tone: "b" },
+  { id: "dub", labelKey: "setTabDub", icon: "mic", tone: "c" },
 ];
 
 export function SettingsPanel({
@@ -32,7 +32,13 @@ export function SettingsPanel({
   const { skin, setSkin, wallpaper, setWallpaper } = useSkin();
   const [config, setConfig] = useState<ConfigResponse | null>(null);
   const [draft, setDraft] = useState<Record<string, ConfigValue>>({});
-  const [tab, setTab] = useState<SettingsTab>("llm");
+  // Three collapsible sections instead of tabs, so the header can show the same
+  // hover lift + rotating chevron the Streamlit sidebar has.
+  const [openSections, setOpenSections] = useState<Record<SettingsTab, boolean>>({
+    llm: true,
+    subs: true,
+    dub: true,
+  });
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<Record<string, SaveState>>({});
   const [reloading, setReloading] = useState(false);
@@ -158,11 +164,11 @@ export function SettingsPanel({
     [flash],
   );
 
-  const fields = useMemo<SettingsField[]>(() => {
-    if (tab === "llm") return llmFields(draft);
-    if (tab === "subs") return subtitleFields(draft, audioOnly);
+  const fieldsFor = (id: SettingsTab): SettingsField[] => {
+    if (id === "llm") return llmFields(draft);
+    if (id === "subs") return subtitleFields(draft, audioOnly);
     return dubbingFields(draft);
-  }, [tab, draft, audioOnly]);
+  };
 
   if (!open) return null;
 
@@ -315,63 +321,7 @@ export function SettingsPanel({
           </button>
         </div>
 
-        <div className="vl-drawer-tabs" role="tablist">
-          {TABS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.id}
-              className={`vl-tab${tab === item.id ? " on" : ""}`}
-              onClick={() => setTab(item.id)}
-            >
-              {t(item.labelKey)}
-            </button>
-          ))}
-        </div>
-
         <div className="vl-drawer-body">
-          <div className="vl-set-field">
-            <div className="vl-set-top">
-              <span className="vl-set-label">{t("appearance")}</span>
-            </div>
-            <div className="vl-seg" role="group" aria-label={t("appearance")}>
-              {SKINS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={skin === item.id ? "on" : ""}
-                  aria-pressed={skin === item.id}
-                  onClick={() => setSkin(item.id)}
-                >
-                  {t(item.labelKey)}
-                </button>
-              ))}
-            </div>
-            <div className="vl-set-hint">{t("appearanceHint")}</div>
-          </div>
-
-          {skin === "apple" ? (
-            <div className="vl-set-field">
-              <div className="vl-set-top">
-                <span className="vl-set-label">{t("wallpaper")}</span>
-              </div>
-              <div className="vl-pills">
-                {WALLPAPERS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className={`vl-pill${wallpaper === item.id ? " on" : ""}`}
-                    aria-pressed={wallpaper === item.id}
-                    onClick={() => setWallpaper(item.id)}
-                  >
-                    {t(item.labelKey)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
           {error ? (
             <div className="vl-alert error">
               <Icon name="alert" />
@@ -382,56 +332,133 @@ export function SettingsPanel({
             </div>
           ) : null}
 
-          {!config ? (
-            <div className="vl-set-hint">{t("setLoading")}</div>
-          ) : (
-            <>
-              {fields.map(renderField)}
-              {tab === "llm" ? (
-                <div className="vl-set-field">
-                  <div className="vl-set-top">
-                    <span className="vl-set-label">{t("setCheckApi")}</span>
-                    {checkResult ? (
-                      <span className={`vl-set-state ${checkResult.ok ? "ok" : "bad"}`}>
-                        {checkResult.ok ? t("setCheckOk") : t("setCheckFail")}
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="vl-row">
-                    <button
-                      type="button"
-                      className="vl-btn"
-                      disabled={checking}
-                      onClick={async () => {
-                        setChecking(true);
-                        setCheckResult(null);
-                        try {
-                          setCheckResult(await api.checkApi());
-                        } catch (err) {
-                          setCheckResult({ ok: false, message: err instanceof Error ? err.message : String(err) });
-                        } finally {
-                          setChecking(false);
-                        }
-                      }}
-                    >
-                      {checking ? t("setChecking") : t("setCheckRun")}
-                    </button>
-                  </div>
-                  <div className="vl-set-hint">
-                    {checkResult && checkResult.message ? (
-                      <span className="mono">{checkResult.message}</span>
+          {TABS.map((section) => {
+            const expanded = openSections[section.id];
+            return (
+              <section className="vl-set-section" key={section.id}>
+                <button
+                  type="button"
+                  className="vl-set-head"
+                  aria-expanded={expanded}
+                  onClick={() => setOpenSections((prev) => ({ ...prev, [section.id]: !prev[section.id] }))}
+                >
+                  <span className={`vl-set-ico ${section.tone}`}>
+                    <Icon name={section.icon} size={15} />
+                  </span>
+                  <span className="vl-set-name">{t(section.labelKey)}</span>
+                  <span className="vl-set-chev">
+                    <Icon name="chevron" size={15} />
+                  </span>
+                </button>
+                <div className="vl-set-body" data-open={expanded}>
+                  <div className="vl-set-inner">
+                    {!config ? (
+                      section.id === "llm" ? <div className="vl-set-hint">{t("setLoading")}</div> : null
                     ) : (
-                      t("setCheckApiHint")
+                      <>
+                        {fieldsFor(section.id).map(renderField)}
+                        {section.id === "llm" ? (
+                          <div className="vl-set-field">
+                            <div className="vl-set-top">
+                              <span className="vl-set-label">{t("setCheckApi")}</span>
+                              {checkResult ? (
+                                <span className={`vl-set-state ${checkResult.ok ? "ok" : "bad"}`}>
+                                  {checkResult.ok ? t("setCheckOk") : t("setCheckFail")}
+                                </span>
+                              ) : null}
+                            </div>
+                            <div className="vl-row">
+                              <button
+                                type="button"
+                                className="vl-btn"
+                                disabled={checking}
+                                onClick={async () => {
+                                  setChecking(true);
+                                  setCheckResult(null);
+                                  try {
+                                    setCheckResult(await api.checkApi());
+                                  } catch (err) {
+                                    setCheckResult({
+                                      ok: false,
+                                      message: err instanceof Error ? err.message : String(err),
+                                    });
+                                  } finally {
+                                    setChecking(false);
+                                  }
+                                }}
+                              >
+                                {checking ? t("setChecking") : t("setCheckRun")}
+                              </button>
+                            </div>
+                            <div className="vl-set-hint">
+                              {checkResult && checkResult.message ? (
+                                <span className="mono">{checkResult.message}</span>
+                              ) : (
+                                t("setCheckApiHint")
+                              )}
+                            </div>
+                          </div>
+                        ) : null}
+                        <div className="vl-set-hint">{t("setFooter")}</div>
+                      </>
                     )}
                   </div>
                 </div>
-              ) : null}
-              <div className="vl-set-hint" style={{ marginTop: 2 }}>
-                {t("setFooter")}
+              </section>
+            );
+          })}
+
+
+          <section className="vl-set-section">
+            <div className="vl-set-head is-static">
+              <span className="vl-set-ico neutral">
+                <Icon name="settings" size={15} />
+              </span>
+              <span className="vl-set-name">{t("appearance")}</span>
+            </div>
+            <div className="vl-set-body" data-open="true">
+              <div className="vl-set-inner">
+                <div className="vl-set-field">
+                  <div className="vl-seg" role="group" aria-label={t("appearance")}>
+                    {SKINS.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={skin === item.id ? "on" : ""}
+                        aria-pressed={skin === item.id}
+                        onClick={() => setSkin(item.id)}
+                      >
+                        {t(item.labelKey)}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="vl-set-hint">{t("appearanceHint")}</div>
+                </div>
+                {skin === "apple" ? (
+                  <div className="vl-set-field">
+                    <div className="vl-set-top">
+                      <span className="vl-set-label">{t("wallpaper")}</span>
+                    </div>
+                    <div className="vl-pills">
+                      {WALLPAPERS.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className={`vl-pill${wallpaper === item.id ? " on" : ""}`}
+                          aria-pressed={wallpaper === item.id}
+                          onClick={() => setWallpaper(item.id)}
+                        >
+                          {t(item.labelKey)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
               </div>
-            </>
-          )}
+            </div>
+          </section>
         </div>
+
 
         <div className="vl-drawer-foot">
           <span className="mono">{config?.config_file ?? "config.yaml"}</span>

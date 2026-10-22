@@ -17,7 +17,12 @@ type IconName =
   | "download"
   | "archive"
   | "trash"
-  | "settings";
+  | "settings"
+  | "chevron"
+  | "spark"
+  | "subtitles"
+  | "mic"
+  | "upload";
 
 const PATHS: Record<IconName, string> = {
   check: '<polyline points="20 6 9 17 4 12"/>',
@@ -41,6 +46,15 @@ const PATHS: Record<IconName, string> = {
   /* sliders rather than a gear: fewer hairline curves, so it stays legible at 16px */
   settings:
     '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2.1"/><circle cx="15" cy="12" r="2.1"/><circle cx="8.5" cy="18" r="2.1"/>',
+  chevron: '<polyline points="6 9 12 15 18 9"/>',
+  spark:
+    '<path d="M12 3.2l1.7 4.6 4.6 1.7-4.6 1.7L12 15.8l-1.7-4.6L5.7 9.5l4.6-1.7z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+  subtitles:
+    '<rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><line x1="6.5" y1="12" x2="10.5" y2="12"/><line x1="13.5" y1="12" x2="17.5" y2="12"/><line x1="6.5" y1="16" x2="17.5" y2="16"/>',
+  mic:
+    '<path d="M12 2.5a3 3 0 0 1 3 3v5.5a3 3 0 0 1-6 0V5.5a3 3 0 0 1 3-3z"/><path d="M19 11.5a7 7 0 0 1-14 0"/><line x1="12" y1="18.5" x2="12" y2="22"/>',
+  upload:
+    '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 8 12 3 17 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
 };
 
 export function Icon({ name, size = 16, className }: { name: IconName; size?: number; className?: string }) {
