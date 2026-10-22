@@ -8,7 +8,11 @@
       // Applied before first paint so the dark theme never flashes light.
       (function () {
         var t = "dark";
-        try { if (localStorage.getItem("videolingo-theme") === "light") t = "light"; } catch (e) {}
+        try {
+          var forced = new URLSearchParams(location.search).get("theme");
+          if (forced === "light" || forced === "dark") t = forced;
+          else if (localStorage.getItem("videolingo-theme") === "light") t = "light";
+        } catch (e) {}
         document.documentElement.setAttribute("data-vl-theme", t);
       })();
     </script>
