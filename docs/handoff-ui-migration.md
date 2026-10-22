@@ -1,7 +1,7 @@
 # 交接：VideoLingo 新 UI（React 迁移 / Claude 皮肤打磨）
 
 > 写给下一个窗口的自己。读完这一份就能接手，不用翻之前的对话。
-> 最后更新：2026-10-22 · 对应提交 `b0b26fa`
+> 最后更新：2026-10-22 · 对应提交 `d161d08`
 
 ---
 
@@ -100,11 +100,17 @@ cd ..; .venv\Scripts\python.exe server\smoke_api.py   # 期望 SMOKE OK
 - 从 `theme.css` 搬过来的动效：分组表头 hover 高亮 + 图标歪头 + 箭头 180° 弹性旋转、
   展开高度动画；pills 悬停/按下/✓ 弹入；主按钮辉光 + 图标放大 + 水波纹；
   logo 歪头；上传区图标悬浮/拖入浮动；提示条滑入。
+- 动效第二轮（对照 `theme.css` 补的）：状态 chip 的圆点 + 弹入 + 呼吸圆环；
+  流程条运行态（数字实心、外圈旋转环、底部进度线、状态文字变色）与完成弹入；
+  步骤行的扫光、完成光环、失败抖动、暂停底色；进度条渐变 + 流动斜纹；
+  运行中卡片顶部扫光；开始按钮呼吸；拖拽高亮改成计数式（进出子元素不再闪）。
+  同时删掉没人用的 `.vl-demo` / `.vl-tab` / `.vl-drawer-tabs`。
 - 内容列宽 1040 → 1200。
 - 界面语言切换会同时写 `localStorage` 和 `config.yaml` 的 `display_language`。
 - Apple 皮肤（4 套壁纸、玻璃、深浅两套）——**已实现，暂停打磨**。
 
-最近提交（从新到旧）：`b0b26fa` 动效补齐 · `ca7a0bd` Apple 顶栏吸顶加厚 ·
+最近提交（从新到旧）：`d161d08` 运行态与微动效 · `a7675c2` 交接文档 ·
+`b0b26fa` 动效补齐 · `ca7a0bd` Apple 顶栏吸顶加厚 ·
 `ee6b21f` 逐屏对比 · `0cd6cb8` 配音卡显示真实 TTS · `3fca4b2` Apple 皮肤 ·
 `2deeedd` 多选下载 + 检查 API · `7614578` 截图工具清理 · `f0b3b61` 设置抽屉 ·
 `2628abf` 自定义下拉箭头 · `fd3f6c0` 顶栏改成卡片 · `69c5862` 播放器与上传进度。
@@ -121,8 +127,8 @@ cd ..; .venv\Scripts\python.exe server\smoke_api.py   # 期望 SMOKE OK
    - 推理强度（`api.reasoning_effort_*` / `cc_switch_reasoning`）与提示缓存 `api.prompt_cache`
    - “刷新模型 / 获取模型列表”（CC Switch 映射、`/v1/models` 拉取）
    - `fish_tts.character` 现在是文本框，Streamlit 是从 `character_id_dict` 里下拉
-4. 些微清理：`app.css` 里旧的 `.vl-tab`、`.vl-drawer-tabs` 已经没人用；
-   `i18n.ts` 里 `zipAll` 等几个 key 可能也空了。
+4. 些微清理：`app.css` 的 `.vl-demo`、`.vl-tab`、`.vl-drawer-tabs` 已删；
+   `i18n.ts` 里 `zipAll` 等几个 key 可能也空了（未确认，别为删 key 专门改代码）。
 5. **最终怎么交付给普通用户**（两个服务怎么一起启动/打包）还没讨论过。
 
 ## 7. 已知坑（踩过的，别再踩）
