@@ -41,6 +41,8 @@ WRITE_KEYS = {
     "max_split_length",
     "max_workers",
     "ytb_resolution",
+    # which subtitle files the ZIP button ships; a list of file names
+    "subtitle_download_selection",
     # dubbing
     "tts_method",
     "sf_fish_tts.api_key",
@@ -82,6 +84,9 @@ SECRET_KEYS = {
 PLACEHOLDERS = {"YOUR_API_KEY", "YOUR_302_API_KEY", "YOUR_SF_KEY", "your_302_api_key", "your_elevenlabs_api_key"}
 
 READ_KEYS = sorted(WRITE_KEYS | READ_ONLY_KEYS)
+
+# The one key that holds a list instead of a scalar.
+LIST_KEYS = {"subtitle_download_selection"}
 
 
 def _mask(value: str) -> str:
@@ -132,10 +137,38 @@ def patch_config(body: PatchBody):
         raise HTTPException(status_code=400, detail=f"不允许修改: {', '.join(unknown)}")
 
     for key, value in body.updates.items():
-        if isinstance(value, (dict, list)):
+        if key in LIST_KEYS:
+            if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+                raise HTTPException(status_code=400, detail=f"{key}: 需要一个字符串列表")
+        elif isinstance(value, (dict, list)):
             raise HTTPException(status_code=400, detail=f"{key}: 只支持单个值")
         # `update_key` returns False when a parent section is missing.
         if not update_key(key, value, create=True):
             raise HTTPException(status_code=400, detail=f"{key}: 配置里找不到这一段")
 
     return {"ok": True, "applied": body.updates}
+
+
+@router.post("/check")
+def check_api():
+    """Ask the configured model one tiny question.
+
+    Same probe the Streamlit sidebar uses. It costs a request (and a few tokens)
+    and can take a while on a slow provider, so the UI only calls it on click.
+    """
+    try:
+        from core.utils.ask_gpt import ask_gpt
+
+        answer = ask_gpt(
+            "This is a test, response 'message':'success' in json format.",
+            resp_type="json",
+            log_title="None",
+            use_cache=False,
+        )
+        ok = isinstance(answer, dict) and answer.get("message") == "success"
+        if ok:
+            return {"ok": True, "message": ""}
+        detail = str(answer)[:400]
+        return {"ok": False, "message": detail or "模型没有按要求的 JSON 回答"}
+    except Exception as exc:  # provider/network/key errors all land here
+        return {"ok": False, "message": f"{type(exc).__name__}: {exc}"[:400]}

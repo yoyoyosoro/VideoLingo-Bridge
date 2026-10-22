@@ -4,7 +4,7 @@ import { FlowBar, type FlowItem } from "./components/FlowBar";
 import { Icon } from "./icons";
 import { TopBar } from "./components/TopBar";
 import { SettingsPanel } from "./components/SettingsPanel";
-import { Alert, Button, CardHead, Chip, MediaPlayer, MetaList, StepList, TaskProgress } from "./components/ui";
+import { Alert, Button, CardHead, Chip, MediaPlayer, MetaList, StepList, SubTitle, TaskProgress } from "./components/ui";
 import { useI18n } from "./i18n";
 import type { ChipTone } from "./types";
 
@@ -31,6 +31,7 @@ export function App() {
   const [dragging, setDragging] = useState(false);
   const [uploadPct, setUploadPct] = useState<number | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [srtPick, setSrtPick] = useState<string[] | null>(null);
 
   const mediaInput = useRef<HTMLInputElement>(null);
   const srtInput = useRef<HTMLInputElement>(null);
@@ -71,6 +72,17 @@ export function App() {
       if (timer) window.clearTimeout(timer);
     };
   }, [refresh]);
+
+  // Restore the saved subtitle selection (shared with the Streamlit sidebar).
+  useEffect(() => {
+    api
+      .config()
+      .then((config) => {
+        const saved = config.values["subtitle_download_selection"];
+        if (Array.isArray(saved)) setSrtPick(saved.filter((name): name is string => typeof name === "string"));
+      })
+      .catch(() => undefined);
+  }, []);
 
   // Live task state over SSE. `?live=0` switches to polling, which is also the
   // fallback path when EventSource is unavailable (and what screenshots use).
@@ -152,6 +164,28 @@ export function App() {
   const loaded = Boolean(media?.loaded);
   const canDub = loaded && textDone && !audioOnly && !official;
   const subtitles = downloads.filter((item) => item.group === "subtitle");
+  const otherDownloads = downloads.filter((item) => item.group !== "subtitle");
+
+  // Which subtitle files the download button ships. Mirrors the Streamlit
+  // multiselect, and persists to config.yaml (subtitle_download_selection) so
+  // both UIs remember the same choice.
+  const subtitleNames = subtitles.map((item) => item.name);
+  const pickedNames = (srtPick ?? subtitleNames).filter((name) => subtitleNames.includes(name));
+  const allPicked = subtitleNames.length > 0 && pickedNames.length === subtitleNames.length;
+
+  const toggleSubtitlePick = (name: string) => {
+    const next = pickedNames.includes(name)
+      ? pickedNames.filter((item) => item !== name)
+      : [...pickedNames, name];
+    setSrtPick(next);
+    void api.patchConfig({ subtitle_download_selection: next }).catch(() => undefined);
+  };
+
+  const toggleAllSubtitles = () => {
+    const next = allPicked ? [] : subtitleNames;
+    setSrtPick(next);
+    void api.patchConfig({ subtitle_download_selection: next }).catch(() => undefined);
+  };
 
   const flowItems: FlowItem[] = [
     {
@@ -420,18 +454,65 @@ export function App() {
                       <MediaPlayer kind="video" src="/api/downloads/output_sub.mp4" />
                     ) : null}
                     <Alert kind="success" title={t("completed")} body={t("downloadsTitle")} />
-                    <div className="vl-downloads">
-                      {downloads.map((item) => (
-                        <a key={item.name} className="vl-btn" href={item.url} download={item.name}>
-                          {item.label}
-                        </a>
-                      ))}
-                      {subtitles.length > 1 ? (
-                        <Button icon="download" onClick={() => run("zip", () => downloadZip(subtitles.map((item) => item.name)))}>
-                          {t("zipAll")}
-                        </Button>
-                      ) : null}
+
+                    <div className="vl-field">
+                      <SubTitle>{t("subtitleFiles")}</SubTitle>
+                      <div className="vl-pills">
+                        {subtitles.map((item) => {
+                          const on = pickedNames.includes(item.name);
+                          return (
+                            <button
+                              key={item.name}
+                              type="button"
+                              className={`vl-pill${on ? " on" : ""}`}
+                              aria-pressed={on}
+                              onClick={() => toggleSubtitlePick(item.name)}
+                            >
+                              {item.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="vl-row">
+                        {pickedNames.length === 1 ? (
+                          <a
+                            className="vl-btn primary"
+                            href={`/api/downloads/${encodeURIComponent(pickedNames[0])}`}
+                            download={pickedNames[0]}
+                          >
+                            <Icon name="download" size={15} />
+                            {t("downloadSubtitle")}
+                          </a>
+                        ) : (
+                          <Button
+                            variant="primary"
+                            icon="download"
+                            disabled={pickedNames.length === 0 || busy !== null}
+                            onClick={() => run("zip", () => downloadZip(pickedNames))}
+                          >
+                            {t("zipSelected")}
+                            {pickedNames.length ? ` (${pickedNames.length})` : ""}
+                          </Button>
+                        )}
+                        {subtitles.length > 1 ? (
+                          <button type="button" className="vl-btn tertiary" onClick={toggleAllSubtitles}>
+                            {allPicked ? t("pickNone") : t("pickAll")}
+                          </button>
+                        ) : null}
+                      </div>
+                      {pickedNames.length === 0 ? <Alert kind="warning" title={t("pickEmpty")} /> : null}
                     </div>
+
+                    {otherDownloads.length ? (
+                      <div className="vl-downloads">
+                        {otherDownloads.map((item) => (
+                          <a key={item.name} className="vl-btn" href={item.url} download={item.name}>
+                            {item.label}
+                          </a>
+                        ))}
+                      </div>
+                    ) : null}
+
                     <div className="vl-foot" style={{ marginTop: 0 }}>
                       <Button icon="archive" onClick={() => run("archive", () => api.archive())}>
                         {t("archive")}

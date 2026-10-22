@@ -44,7 +44,7 @@ export type DownloadItem = {
 
 export type Health = { ok: boolean; warm: boolean; root: string; cwd: string; python: string };
 
-export type ConfigValue = string | number | boolean | null;
+export type ConfigValue = string | number | boolean | null | string[];
 
 export type ConfigSecret = { set: boolean; masked: string };
 
@@ -161,6 +161,8 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ updates }),
     }),
+  /** Asks the configured model one tiny question; can take a while. */
+  checkApi: () => request<{ ok: boolean; message?: string }>("/api/config/check", { method: "POST" }),
 };
 
 /** Live task progress over SSE; falls back to polling when the stream fails. */

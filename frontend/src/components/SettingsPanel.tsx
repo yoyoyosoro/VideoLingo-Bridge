@@ -34,6 +34,8 @@ export function SettingsPanel({
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<Record<string, SaveState>>({});
   const [reloading, setReloading] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [checkResult, setCheckResult] = useState<{ ok: boolean; message?: string } | null>(null);
   const panelRef = useRef<HTMLElement>(null);
   const timers = useRef<number[]>([]);
 
@@ -342,6 +344,45 @@ export function SettingsPanel({
           ) : (
             <>
               {fields.map(renderField)}
+              {tab === "llm" ? (
+                <div className="vl-set-field">
+                  <div className="vl-set-top">
+                    <span className="vl-set-label">{t("setCheckApi")}</span>
+                    {checkResult ? (
+                      <span className={`vl-set-state ${checkResult.ok ? "ok" : "bad"}`}>
+                        {checkResult.ok ? t("setCheckOk") : t("setCheckFail")}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="vl-row">
+                    <button
+                      type="button"
+                      className="vl-btn"
+                      disabled={checking}
+                      onClick={async () => {
+                        setChecking(true);
+                        setCheckResult(null);
+                        try {
+                          setCheckResult(await api.checkApi());
+                        } catch (err) {
+                          setCheckResult({ ok: false, message: err instanceof Error ? err.message : String(err) });
+                        } finally {
+                          setChecking(false);
+                        }
+                      }}
+                    >
+                      {checking ? t("setChecking") : t("setCheckRun")}
+                    </button>
+                  </div>
+                  <div className="vl-set-hint">
+                    {checkResult && checkResult.message ? (
+                      <span className="mono">{checkResult.message}</span>
+                    ) : (
+                      t("setCheckApiHint")
+                    )}
+                  </div>
+                </div>
+              ) : null}
               <div className="vl-set-hint" style={{ marginTop: 2 }}>
                 {t("setFooter")}
               </div>

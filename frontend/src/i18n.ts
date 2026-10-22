@@ -54,6 +54,11 @@ const DICT: Record<string, [string, string]> = {
   runningHead: ["处理中…", "Running..."],
 
   subtitleFiles: ["需要下载的字幕文件", "Subtitle files to download"],
+  downloadSubtitle: ["下载字幕 SRT", "Download subtitle SRT"],
+  zipSelected: ["下载选中的字幕 ZIP", "Download selected subtitles (ZIP)"],
+  pickAll: ["全选", "Select all"],
+  pickNone: ["全不选", "Select none"],
+  pickEmpty: ["至少选一种字幕文件", "Select at least one subtitle file"],
   original: ["原字幕", "Original"],
   translation: ["翻译字幕", "Translation"],
   both: ["原文 + 译文", "Original + Translation"],
@@ -221,6 +226,16 @@ const DICT: Record<string, [string, string]> = {
   setReferMode1: ["模式 1：只用自带的参考音频", "Mode 1: provided reference only"],
   setReferMode2: ["模式 2：用视频里的第一段音频", "Mode 2: first audio from the video"],
   setReferMode3: ["模式 3：用视频里每段音频", "Mode 3: each audio from the video"],
+
+  setCheckApi: ["检查 API 是否可用", "Test the API"],
+  setCheckApiHint: [
+    "会真的向模型发一句测试请求，可能花掉一点额度、等几秒。",
+    "Sends one tiny request to the model; costs a few tokens and takes a moment.",
+  ],
+  setCheckOk: ["可以正常调用", "Works"],
+  setCheckRun: ["开始检查", "Test now"],
+  setCheckFail: ["调用失败", "Failed"],
+  setChecking: ["检查中…", "Testing..."],
 };
 
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (key: string) => string };

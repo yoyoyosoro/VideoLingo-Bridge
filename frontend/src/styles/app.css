@@ -512,3 +512,17 @@ html[data-vl-theme="light"] .vl-audio { color-scheme: light; }
 @media (max-width: 520px) {
   .vl-drawer { width: 100vw; border-left: 0; }
 }
+/* ---------- subtitle multi-select pills ---------- */
+.vl-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.vl-pill {
+  height: 30px; padding: 0 13px; border-radius: 15px; cursor: pointer;
+  border: 1px solid var(--vl-border-strong); background: var(--vl-surface-2);
+  color: var(--vl-text-2); font: inherit; font-size: 12.5px;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.vl-pill:hover { border-color: var(--vl-primary-line); color: var(--vl-text); }
+.vl-pill.on {
+  background: var(--vl-primary-soft); border-color: var(--vl-primary-line);
+  color: var(--vl-primary); font-weight: 500;
+}
+.vl-pill:focus-visible { outline: none; box-shadow: var(--vl-focus); }
