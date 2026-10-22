@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import mimetypes
 import os
 import re
 import shutil
@@ -9,6 +10,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from . import state, tasks_service
@@ -52,6 +54,19 @@ def media():
     info["official_srt"] = tasks_service.official_mode()
     info["source_srt_name"] = _source_srt_name()
     return info
+
+
+@router.get("/file")
+def media_file():
+    """Stream the loaded media; FileResponse handles Range requests for seeking."""
+    info = tasks_service.media_info()
+    if not info.get("loaded"):
+        raise HTTPException(status_code=404, detail="还没有载入媒体文件")
+    path = Path(info["path"])
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="文件不存在")
+    guessed, _ = mimetypes.guess_type(path.name)
+    return FileResponse(path, media_type=guessed or "application/octet-stream")
 
 
 def _store_upload(file: UploadFile, payload: bytes, allowed_video: set[str], allowed_audio: set[str]) -> dict:

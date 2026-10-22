@@ -63,6 +63,7 @@ export const api = {
   health: () => request<Health>("/api/health"),
 
   media: () => request<MediaInfo>("/api/media"),
+  mediaFileUrl: (name?: string) => `/api/media/file${name ? `?v=${encodeURIComponent(name)}` : ""}`,
   uploadMedia: (file: File) => {
     const body = new FormData();
     body.append("file", file);
@@ -71,6 +72,38 @@ export const api = {
       body,
     });
   },
+  uploadMediaWithProgress: (
+    file: File,
+    onProgress: (percent: number) => void,
+  ) =>
+    new Promise<{ ok: boolean; name: string; type: string; size: number }>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/media/upload");
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          try {
+            resolve(JSON.parse(xhr.responseText));
+          } catch {
+            reject(new Error("上传响应无法解析"));
+          }
+          return;
+        }
+        let detail = `${xhr.status} ${xhr.statusText}`;
+        try {
+          detail = (JSON.parse(xhr.responseText) as { detail?: string }).detail ?? detail;
+        } catch {
+          /* keep the status text */
+        }
+        reject(new Error(detail));
+      };
+      xhr.onerror = () => reject(new Error("上传失败，连接中断"));
+      const body = new FormData();
+      body.append("file", file);
+      xhr.send(body);
+    }),
   downloadUrl: (url: string, resolution: string) =>
     request<{ ok: boolean }>("/api/media/url", {
       method: "POST",

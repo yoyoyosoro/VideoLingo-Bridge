@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { api, formatBytes, subscribeTasks, type DownloadItem, type MediaInfo, type TaskStatus } from "./api";
 import { FlowBar, type FlowItem } from "./components/FlowBar";
 import { Icon } from "./icons";
 import { TopBar } from "./components/TopBar";
-import { Alert, Button, CardHead, Chip, MetaList, StepList, TaskProgress } from "./components/ui";
+import { Alert, Button, CardHead, Chip, MediaPlayer, MetaList, StepList, TaskProgress } from "./components/ui";
 import { useI18n } from "./i18n";
 import type { ChipTone } from "./types";
 
@@ -28,6 +28,7 @@ export function App() {
   const [url, setUrl] = useState("");
   const [resolution, setResolution] = useState("1080p");
   const [dragging, setDragging] = useState(false);
+  const [uploadPct, setUploadPct] = useState<number | null>(null);
 
   const mediaInput = useRef<HTMLInputElement>(null);
   const srtInput = useRef<HTMLInputElement>(null);
@@ -125,6 +126,20 @@ export function App() {
     URL.revokeObjectURL(href);
   };
 
+  const uploadFile = async (file: File) => {
+    setBusy("upload");
+    setError(null);
+    setUploadPct(0);
+    try {
+      await api.uploadMediaWithProgress(file, setUploadPct);
+      await refresh();
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setUploadPct(null);
+      setBusy(null);
+    }
+  };
   const text = tasks?.text;
   const audio = tasks?.audio;
 
@@ -273,12 +288,23 @@ export function App() {
                     event.preventDefault();
                     setDragging(false);
                     const file = event.dataTransfer.files?.[0];
-                    if (file) void run("upload", () => api.uploadMedia(file));
+                    if (file) void uploadFile(file);
                   }}
                 >
                   <b>{t("uploadTitle")}</b>
                   <span>{t("uploadHint")}</span>
                 </div>
+
+                {uploadPct !== null ? (
+                  <div className="vl-upload">
+                    <span>
+                      {t("uploading")} {uploadPct}%
+                    </span>
+                    <div className="vl-bar" style={{ "--p": `${uploadPct}%` } as CSSProperties}>
+                      <i />
+                    </div>
+                  </div>
+                ) : null}
 
                 <div className="vl-or">{t("or")}</div>
 
@@ -324,11 +350,8 @@ export function App() {
               </div>
             ) : (
               <div className="vl-cols" style={{ marginTop: 14 }}>
-                <div className="vl-media">
-                  <span>{media?.type === "video" ? "16:9" : "AUDIO"}</span>
-                  <span className="mono">{media?.name}</span>
-                </div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <MediaPlayer kind={media?.type === "video" ? "video" : "audio"} src={api.mediaFileUrl(media?.name)} />
+                  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                   <MetaList
                     rows={[
                       { label: t("media"), value: media?.name ?? "", icon: media?.type === "video" ? "film" : "music" },
@@ -389,6 +412,9 @@ export function App() {
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {textDone ? (
                   <>
+                    {downloads.some((item) => item.name === "output_sub.mp4") ? (
+                      <MediaPlayer kind="video" src="/api/downloads/output_sub.mp4" />
+                    ) : null}
                     <Alert kind="success" title={t("completed")} body={t("downloadsTitle")} />
                     <div className="vl-downloads">
                       {downloads.map((item) => (
@@ -504,7 +530,12 @@ export function App() {
                   ]}
                 />
                 {audioDone ? (
-                  <Alert kind="success" title={t("completed")} body={t("downloadsTitle")} />
+                  <>
+                    {downloads.some((item) => item.name === "output_dub.mp4") ? (
+                      <MediaPlayer kind="video" src="/api/downloads/output_dub.mp4" />
+                    ) : null}
+                    <Alert kind="success" title={t("completed")} body={t("downloadsTitle")} />
+                  </>
                 ) : !canDub ? (
                   <div className="vl-locked">
                     <Icon name="lock" />
@@ -551,7 +582,7 @@ export function App() {
             hidden
             onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file) void run("upload", () => api.uploadMedia(file));
+              if (file) void uploadFile(file);
               event.target.value = "";
             }}
           />

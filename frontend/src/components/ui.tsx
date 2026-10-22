@@ -163,3 +163,10 @@ export function Button({
     </button>
   );
 }
+
+export function MediaPlayer({ src, kind }: { src: string; kind: "video" | "audio" }) {
+  if (kind === "audio") {
+    return <audio className="vl-audio" controls preload="metadata" src={src} />;
+  }
+  return <video className="vl-video" controls preload="metadata" src={src} />;
+}

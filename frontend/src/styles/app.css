@@ -362,3 +362,31 @@ select.vl-input.short { cursor: pointer; }
 .vl-steps li.skip { color: var(--vl-text-3); }
 .vl-steps li.skip .vl-step-dot { border-style: dashed; color: var(--vl-text-3); }
 .vl-steps li.skip .vl-step-state { color: var(--vl-text-3); }
+
+/* ---------- media players ---------- */
+.vl-video {
+  width: 100%;
+  display: block;
+  border-radius: 10px;
+  background: var(--vl-player-bg);
+  border: 1px solid var(--vl-border);
+  max-height: 420px;
+}
+.vl-audio {
+  width: 100%;
+  display: block;
+  border-radius: 10px;
+  background: var(--vl-surface-2);
+  border: 1px solid var(--vl-border);
+  padding: 8px;
+}
+html[data-vl-theme="light"] .vl-audio { color-scheme: light; }
+
+.vl-upload { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--vl-text-2); }
+.vl-upload .vl-bar { height: 5px; }
+
+/* native media controls follow the active theme */
+html[data-vl-theme="dark"] .vl-video,
+html[data-vl-theme="dark"] .vl-audio { color-scheme: dark; }
+html[data-vl-theme="light"] .vl-video,
+html[data-vl-theme="light"] .vl-audio { color-scheme: light; }
