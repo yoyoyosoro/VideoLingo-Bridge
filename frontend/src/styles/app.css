@@ -122,8 +122,8 @@ a:hover { text-decoration: underline; }
 .vl-tt-sun { color: var(--vl-text-3); }
 .vl-tt-knob {
   position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%;
-  background: var(--vl-primary); box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
-  transition: transform .35s var(--vl-ease-spring);
+  background: var(--vl-primary); box-shadow: 0 2px 8px -2px var(--vl-glow);
+  transition: transform .45s var(--vl-ease-spring), background .3s;
 }
 html[data-vl-theme="light"] .vl-tt-knob { transform: translateX(24px); }
 html[data-vl-theme="light"] .vl-tt-sun { color: var(--vl-primary-text); }
@@ -133,36 +133,60 @@ html[data-vl-theme="light"] .vl-tt-sun { color: var(--vl-primary-text); }
   display: grid; grid-template-columns: repeat(3, 1fr);
   border: 1px solid var(--vl-border); border-radius: 12px;
   background: var(--vl-surface); overflow: hidden;
+  box-shadow: var(--vl-shadow);
 }
 .vl-flow-item {
   display: flex; align-items: center; gap: 10px; padding: 12px 14px;
   color: var(--vl-text-2); position: relative;
   background: transparent; border: 0; font: inherit; text-align: left; cursor: pointer;
   transition: background .15s, color .15s;
+  animation: vl-up .5s var(--vl-ease-out) both;
 }
+.vl-flow-item:nth-child(2) { animation-delay: .06s; }
+.vl-flow-item:nth-child(3) { animation-delay: .12s; }
 .vl-flow-item + .vl-flow-item { border-left: 1px solid var(--vl-border); }
 .vl-flow-item:hover:not(.locked) { background: var(--vl-surface-2); color: var(--vl-text); }
 .vl-flow-item.locked { cursor: default; opacity: .55; }
 .vl-flow-num {
-  width: 26px; height: 26px; border-radius: 50%; flex: none;
+  width: 26px; height: 26px; border-radius: 50%; flex: none; position: relative;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--vl-border-strong); font-size: 12.5px; font-weight: 600;
+  transition: background .3s, border-color .3s, color .3s;
 }
-.vl-flow-item.done .vl-flow-num { background: var(--vl-success-soft); border-color: var(--vl-success-line); color: var(--vl-success); }
+.vl-flow-item.done .vl-flow-num { background: var(--vl-success-soft); border-color: var(--vl-success-line); color: var(--vl-success); animation: vl-pop .6s var(--vl-ease-spring); }
 .vl-flow-item.current .vl-flow-num { background: var(--vl-primary-soft); border-color: var(--vl-primary-line); color: var(--vl-primary); }
-.vl-flow-item.running .vl-flow-num { background: var(--vl-primary-soft); border-color: var(--vl-primary); color: var(--vl-primary); }
+.vl-flow-item.current .vl-flow-txt span { color: var(--vl-link); }
+.vl-flow-item.running .vl-flow-num { background: var(--vl-primary); border-color: var(--vl-primary); color: var(--vl-primary-text); }
+/* the ring keeps turning while the step runs, like the Streamlit skin */
+.vl-flow-item.running .vl-flow-num::before {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--vl-accent);
+  border-right-color: color-mix(in srgb, var(--vl-accent) 40%, transparent);
+  animation: vl-spin 1.2s linear infinite;
+}
+.vl-flow-item.running::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--p, 0%);
+  background: linear-gradient(90deg, var(--vl-primary), var(--vl-accent));
+  box-shadow: 0 0 12px var(--vl-glow);
+  transition: width .7s var(--vl-ease-out);
+}
+.vl-flow-item.running .vl-flow-txt span { color: var(--vl-link); }
 .vl-flow-item.warn .vl-flow-num { background: var(--vl-warning-soft); border-color: var(--vl-warning-line); color: var(--vl-warning); }
+.vl-flow-item.warn .vl-flow-txt span { color: var(--vl-warning); }
 .vl-flow-item.fail .vl-flow-num { background: var(--vl-danger-soft); border-color: var(--vl-danger-line); color: var(--vl-danger); }
+.vl-flow-item.fail .vl-flow-txt span { color: var(--vl-danger); }
 .vl-flow-txt { display: flex; flex-direction: column; min-width: 0; }
 .vl-flow-txt b { font-size: 13.5px; font-weight: 600; color: var(--vl-text); }
 .vl-flow-txt span { font-size: 12px; color: var(--vl-text-3); }
-.vl-flow-item.running { box-shadow: inset 0 -2px 0 var(--vl-primary); }
+.vl-flow-item.locked .vl-flow-txt b { color: var(--vl-text-3); }
 
 /* ---------- cards ---------- */
 .vl-card {
   background: var(--vl-surface); border: 1px solid var(--vl-border);
   border-radius: 12px; padding: 18px 20px; position: relative;
   box-shadow: var(--vl-shadow);
+  animation: vl-up .55s var(--vl-ease-out) both;
 }
 .vl-card.is-active { border-color: var(--vl-primary-line); }
 .vl-card.is-paused { border-color: var(--vl-warning-line); }
@@ -176,8 +200,15 @@ html[data-vl-theme="light"] .vl-tt-sun { color: var(--vl-primary-text); }
 .vl-card.is-paused::before { opacity: 1; background: var(--vl-warning); }
 .vl-card.is-done::before { opacity: 1; background: var(--vl-success); }
 .vl-card.is-error::before { opacity: 1; background: var(--vl-danger); }
+/* while a stage is actually running its top edge sweeps instead of sitting still */
+.vl-card.is-running { border-color: color-mix(in srgb, var(--vl-primary) 45%, var(--vl-border)); box-shadow: var(--vl-shadow), 0 0 0 1px color-mix(in srgb, var(--vl-primary) 18%, transparent), 0 18px 50px -24px var(--vl-glow); }
+.vl-card.is-running::before {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, var(--vl-primary), var(--vl-accent), transparent) 0 0 / 50% 100% no-repeat;
+  animation: vl-sweep 2.4s linear infinite;
+}
 
-.vl-card-head { display: flex; align-items: flex-start; gap: 12px; }
+.vl-card-head { display: flex; align-items: center; gap: 12px; margin: -18px -20px 0; padding: 15px 20px; border-bottom: 1px solid var(--vl-border); }
 .vl-badge {
   width: 30px; height: 30px; border-radius: 9px; flex: none;
   display: inline-flex; align-items: center; justify-content: center;
@@ -197,16 +228,19 @@ html[data-vl-theme="light"] .vl-tt-sun { color: var(--vl-primary-text); }
   border-radius: 12px; font-size: 12px; font-weight: 500;
   border: 1px solid var(--vl-border-strong); color: var(--vl-text-2);
   background: var(--vl-surface-2); white-space: nowrap;
+  animation: vl-pop .5s var(--vl-ease-spring);
+}
+/* the little state dot is part of the chip in the Streamlit skin */
+.vl-chip::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: currentColor; flex: none;
 }
 .vl-chip.green { background: var(--vl-success-soft); border-color: var(--vl-success-line); color: var(--vl-success); }
 .vl-chip.amber { background: var(--vl-warning-soft); border-color: var(--vl-warning-line); color: var(--vl-warning); }
 .vl-chip.red { background: var(--vl-danger-soft); border-color: var(--vl-danger-line); color: var(--vl-danger); }
 .vl-chip.blue { background: var(--vl-primary-soft); border-color: var(--vl-primary-line); color: var(--vl-primary); }
-.vl-chip.pulse::before {
-  content: ""; width: 6px; height: 6px; border-radius: 50%;
-  background: currentColor; animation: vl-pulse 1.2s ease-in-out infinite;
-}
-@keyframes vl-pulse { 50% { opacity: .25; } }
+.vl-chip.pulse::before { animation: vl-chip-pulse 1.2s ease-out infinite; }
+@keyframes vl-chip-pulse { 0% { box-shadow: 0 0 0 0 currentColor; } 100% { box-shadow: 0 0 0 6px transparent; } }
 
 /* ---------- steps ---------- */
 .vl-sub-title { font-size: 12.5px; font-weight: 600; color: var(--vl-text-2); margin: 2px 0 8px; }
@@ -215,22 +249,45 @@ html[data-vl-theme="light"] .vl-tt-sun { color: var(--vl-primary-text); }
 .vl-steps { list-style: none; margin: 0; padding: 0; border: 1px solid var(--vl-border); border-radius: 10px; overflow: hidden; }
 .vl-steps li {
   display: flex; align-items: center; gap: 10px; padding: 9px 12px;
-  font-size: 13px; color: var(--vl-text-2);
+  font-size: 13px; color: var(--vl-text-2); position: relative;
   border-bottom: 1px solid var(--vl-border);
+  transition: background .3s, color .3s;
 }
+.vl-steps li > * { position: relative; z-index: 1; }
 .vl-steps li:last-child { border-bottom: 0; }
 .vl-step-dot {
-  width: 20px; height: 20px; border-radius: 50%; flex: none;
+  width: 20px; height: 20px; border-radius: 50%; flex: none; position: relative;
   display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--vl-border-strong); font-size: 11px; color: var(--vl-text-3);
 }
 .vl-step-label { flex: 1 1 auto; min-width: 0; }
 .vl-step-state { font-size: 11.5px; color: var(--vl-text-3); }
-.vl-steps li.now { background: var(--vl-surface-2); color: var(--vl-text); }
-.vl-steps li.now .vl-step-dot { border-color: var(--vl-primary); color: var(--vl-primary); }
+.vl-steps li.now { color: var(--vl-text); font-weight: 500; }
+/* a soft light travels across the running row */
+.vl-steps li.now::before {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(90deg, var(--vl-primary-soft) 0%, color-mix(in srgb, var(--vl-primary) 26%, transparent) 50%, var(--vl-primary-soft) 100%) 0 0 / 200% 100%;
+  animation: vl-shimmer 2.4s linear infinite;
+}
+.vl-steps li.now .vl-step-dot {
+  border-color: var(--vl-primary); color: var(--vl-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--vl-primary) 18%, transparent);
+}
+.vl-steps li.now .vl-step-state { color: var(--vl-link); }
 .vl-steps li.done .vl-step-dot { background: var(--vl-success-soft); border-color: var(--vl-success-line); color: var(--vl-success); }
+.vl-steps li.just .vl-step-dot { animation: vl-pop .6s var(--vl-ease-spring); }
+.vl-steps li.just .vl-step-dot::after {
+  content: ""; position: absolute; inset: -2px; border-radius: 50%;
+  border: 2px solid var(--vl-success);
+  animation: vl-ring .7s var(--vl-ease-out) forwards;
+}
+.vl-steps li.just .vl-step-state { animation: vl-up .4s var(--vl-ease-out); }
+.vl-steps li.paused { background: var(--vl-warning-soft); color: var(--vl-text); font-weight: 500; }
 .vl-steps li.paused .vl-step-dot { background: var(--vl-warning-soft); border-color: var(--vl-warning-line); color: var(--vl-warning); }
-.vl-steps li.failed .vl-step-dot { background: var(--vl-danger-soft); border-color: var(--vl-danger-line); color: var(--vl-danger); }
+.vl-steps li.paused .vl-step-state { color: var(--vl-warning); }
+.vl-steps li.failed { background: var(--vl-danger-soft); color: var(--vl-text); font-weight: 500; }
+.vl-steps li.failed .vl-step-dot { background: var(--vl-danger-soft); border-color: var(--vl-danger-line); color: var(--vl-danger); animation: vl-shake .5s ease; }
+.vl-steps li.failed .vl-step-state { color: var(--vl-danger); }
 
 .spin { animation: vl-spin 1s linear infinite; }
 @keyframes vl-spin { to { transform: rotate(360deg); } }
@@ -242,11 +299,29 @@ html[data-vl-theme="light"] .vl-tt-sun { color: var(--vl-primary-text); }
 }
 .vl-progress.paused { border-color: var(--vl-warning-line); background: var(--vl-warning-soft); }
 .vl-progress-head { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.vl-progress-head > svg { color: var(--vl-link); flex: none; }
+.vl-progress.paused .vl-progress-head > svg { color: var(--vl-warning); }
 .vl-ph-step { color: var(--vl-text-3); font-size: 12.5px; margin-left: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vl-pct { margin-left: auto; font-weight: 600; color: var(--vl-text-2); font-variant-numeric: tabular-nums; }
-.vl-bar { height: 6px; border-radius: 999px; background: var(--vl-surface-3); overflow: hidden; }
-.vl-bar i { display: block; height: 100%; width: var(--p, 0%); background: var(--vl-primary); border-radius: 999px; transition: width .45s var(--vl-ease-out); }
-.vl-progress.paused .vl-bar i { background: var(--vl-warning); }
+.vl-pct { margin-left: auto; font-size: 15px; font-weight: 700; color: var(--vl-text); font-variant-numeric: tabular-nums; }
+.vl-bar { height: 8px; border-radius: 4px; background: var(--vl-surface-3); overflow: hidden; }
+.vl-bar i {
+  display: block; height: 100%; width: var(--p, 0%); border-radius: 4px;
+  position: relative; overflow: hidden;
+  background: linear-gradient(90deg, var(--vl-primary), var(--vl-accent));
+  box-shadow: 0 0 14px -2px var(--vl-glow);
+  transition: width .45s var(--vl-ease-out);
+  animation: vl-grow .8s var(--vl-ease-out);
+  --from: 0%;
+}
+/* moving stripes, same as the Streamlit progress bar */
+.vl-bar i::after {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, .18) 0 8px, transparent 8px 16px);
+  background-size: 22.6px 100%;
+  animation: vl-stripes 1.2s linear infinite;
+}
+.vl-progress.paused .vl-bar i { background: var(--vl-warning); box-shadow: none; }
+.vl-progress.paused .vl-bar i::after { animation: none; opacity: 0; }
 
 /* ---------- meta list ---------- */
 .vl-meta { display: flex; flex-direction: column; border: 1px solid var(--vl-border); border-radius: 10px; overflow: hidden; }
@@ -265,7 +340,7 @@ html[data-vl-theme="light"] .vl-tt-sun { color: var(--vl-primary-text); }
 .vl-alert.warning { background: var(--vl-warning-soft); border-color: var(--vl-warning-line); color: var(--vl-text); }
 .vl-alert.error { background: var(--vl-danger-soft); border-color: var(--vl-danger-line); color: var(--vl-text); }
 .vl-alert.info svg { color: var(--vl-primary); }
-.vl-alert.success svg { color: var(--vl-success); }
+.vl-alert.success svg { color: var(--vl-success); animation: vl-pop .6s var(--vl-ease-spring) .15s both; }
 .vl-alert.warning svg { color: var(--vl-warning); }
 .vl-alert.error svg { color: var(--vl-danger); }
 
@@ -293,6 +368,9 @@ html[data-vl-theme="light"] .vl-tt-sun { color: var(--vl-primary-text); }
 .vl-btn.tertiary { background: transparent; border-color: transparent; color: var(--vl-text-2); }
 .vl-btn.tertiary:hover:not(:disabled) { background: var(--vl-surface-2); color: var(--vl-text); border-color: transparent; }
 .vl-btn.lg { height: 44px; padding: 0 22px; font-size: 15px; font-weight: 600; border-radius: 22px; }
+/* start buttons breathe while they wait for a click, like the Streamlit ones */
+.vl-btn.breathe:not(:disabled) { animation: vl-breathe 2.4s ease-in-out infinite; }
+.vl-btn.breathe:hover:not(:disabled) { animation: none; }
 
 .vl-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .vl-foot { display: flex; align-items: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
@@ -300,15 +378,6 @@ html[data-vl-theme="light"] .vl-tt-sun { color: var(--vl-primary-text); }
 /* ---------- downloads ---------- */
 .vl-downloads { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
 .vl-downloads .vl-btn { justify-content: flex-start; border-radius: 10px; height: 40px; }
-
-/* ---------- demo state bar ---------- */
-.vl-demo {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  padding: 8px 12px; border: 1px dashed var(--vl-border-strong); border-radius: 10px;
-  font-size: 12px; color: var(--vl-text-3);
-}
-.vl-demo .vl-chip { cursor: pointer; }
-.vl-demo .vl-chip[aria-pressed="true"] { border-color: var(--vl-primary); color: var(--vl-primary); background: var(--vl-primary-soft); }
 
 /* ---------- form fields ---------- */
 .vl-field { display: flex; flex-direction: column; gap: 6px; }
@@ -450,17 +519,6 @@ html[data-vl-theme="light"] .vl-audio { color-scheme: light; }
 .vl-drawer-title { font-size: 14.5px; font-weight: 650; }
 .vl-icon-btn { width: 32px; height: 32px; padding: 0; border-radius: 9px; }
 .vl-drawer-head .vl-icon-btn { margin-left: auto; }
-
-.vl-drawer-tabs { display: flex; gap: 6px; padding: 12px 12px 6px; }
-.vl-tab {
-  flex: 1 1 0; height: 32px; border-radius: 9px; cursor: pointer;
-  border: 1px solid transparent; background: transparent; color: var(--vl-text-2);
-  font: inherit; font-size: 12.5px;
-  transition: background .15s, color .15s, border-color .15s;
-}
-.vl-tab:hover { background: var(--vl-surface-2); color: var(--vl-text); }
-.vl-tab.on { background: var(--vl-surface); border-color: var(--vl-border-strong); color: var(--vl-text); font-weight: 600; }
-.vl-tab:focus-visible { outline: none; box-shadow: var(--vl-focus); }
 
 .vl-drawer-body {
   flex: 1 1 auto; min-height: 0; overflow-y: auto;
@@ -658,8 +716,21 @@ html[data-vl-theme="light"] .vl-audio { color-scheme: light; }
 @keyframes vl-ripple { to { transform: scale(40); opacity: 0; } }
 @keyframes vl-bob { to { transform: translateY(-6px); } }
 @keyframes vl-up { from { opacity: 0; transform: translateY(12px); } }
+@keyframes vl-breathe { 50% { box-shadow: 0 6px 26px -4px var(--vl-glow), 0 0 0 4px color-mix(in srgb, var(--vl-primary) 10%, transparent); } }
+@keyframes vl-sweep { from { background-position: -100% 0; } to { background-position: 200% 0; } }
+@keyframes vl-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes vl-stripes { to { background-position: 22.6px 0; } }
+@keyframes vl-grow { from { width: var(--from); } }
+@keyframes vl-ring { to { transform: scale(1.9); opacity: 0; } }
+@keyframes vl-shake { 20%, 60% { transform: translateX(-3px); } 40%, 80% { transform: translateX(3px); } }
 
 @media (prefers-reduced-motion: reduce) {
   .vl-set-body, .vl-set-inner, .vl-pill, .vl-btn svg, .vl-logo-ico, .vl-drop-ico { transition: none; }
   .vl-alert, .vl-ripple, .vl-pill.on::before, .vl-drop.drag .vl-drop-ico { animation: none; }
+  .vl-card, .vl-flow-item, .vl-chip, .vl-flow-item.done .vl-flow-num,
+  .vl-steps li.now::before, .vl-steps li.just .vl-step-dot,
+  .vl-steps li.just .vl-step-dot::after, .vl-steps li.just .vl-step-state,
+  .vl-steps li.failed .vl-step-dot, .vl-card.is-running::before,
+  .vl-bar i::after, .vl-chip.pulse::before, .vl-btn.breathe,
+  .vl-flow-item.running .vl-flow-num::before, .vl-alert.success svg { animation: none; }
 }

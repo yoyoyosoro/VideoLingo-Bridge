@@ -37,6 +37,7 @@ export function App() {
 
   const mediaInput = useRef<HTMLInputElement>(null);
   const srtInput = useRef<HTMLInputElement>(null);
+  const dragDepth = useRef(0);
 
   const refresh = useCallback(async () => {
     const [mediaInfo, taskSnapshot, downloadList] = await Promise.all([api.media(), api.tasks(), api.downloads()]);
@@ -213,7 +214,7 @@ export function App() {
           ? "done"
           : text?.state === "error"
             ? "fail"
-            : text?.state === "paused"
+            : text?.state === "paused" || text?.state === "stopped"
               ? "warn"
               : text?.active
                 ? "running"
@@ -229,12 +230,23 @@ export function App() {
               : text?.active
                 ? t("running")
                 : t("notStarted"),
+      progress: text?.progress,
     },
     {
       target: "stage-c",
       num: 3,
       titleKey: "dubbing",
-      state: !canDub ? "locked" : audioDone ? "done" : audio?.active ? "running" : "current",
+      state: !canDub
+        ? "locked"
+        : audioDone
+          ? "done"
+          : audio?.state === "error"
+            ? "fail"
+            : audio?.state === "paused" || audio?.state === "stopped"
+              ? "warn"
+              : audio?.active
+                ? "running"
+                : "current",
       sub: !canDub
         ? audioDone
           ? t("completed")
@@ -248,6 +260,7 @@ export function App() {
           : audio?.active
             ? t("running")
             : t("notStarted"),
+      progress: audio?.progress,
     },
   ];
 
@@ -323,13 +336,24 @@ export function App() {
                   tabIndex={0}
                   onClick={() => mediaInput.current?.click()}
                   onKeyDown={(event) => event.key === "Enter" && mediaInput.current?.click()}
+                  onDragEnter={(event) => {
+                    event.preventDefault();
+                    dragDepth.current += 1;
+                    setDragging(true);
+                  }}
                   onDragOver={(event) => {
                     event.preventDefault();
                     setDragging(true);
                   }}
-                  onDragLeave={() => setDragging(false)}
+                  onDragLeave={() => {
+                    // dragleave also fires when crossing into a child, so only
+                    // clear once the pointer has left the dropzone for real.
+                    dragDepth.current = Math.max(0, dragDepth.current - 1);
+                    if (dragDepth.current === 0) setDragging(false);
+                  }}
                   onDrop={(event) => {
                     event.preventDefault();
+                    dragDepth.current = 0;
                     setDragging(false);
                     const file = event.dataTransfer.files?.[0];
                     if (file) void uploadFile(file);
@@ -435,10 +459,10 @@ export function App() {
                 ? " is-done"
                 : text?.state === "error"
                   ? " is-error"
-                  : text?.state === "paused"
+                  : text?.state === "paused" || text?.state === "stopped"
                     ? " is-paused"
                     : text?.active
-                      ? " is-active"
+                      ? " is-running is-active"
                       : ""
             }`}
             id="stage-b"
@@ -583,6 +607,7 @@ export function App() {
                       <Button
                         variant="primary"
                         icon="play"
+                        breathe
                         disabled={!loaded || busy !== null}
                         onClick={() => run("start", () => api.startTask("text", style))}
                       >
@@ -600,7 +625,17 @@ export function App() {
 
           {/* Stage C — dubbing */}
           <section
-            className={`vl-card${audioDone ? " is-done" : ""}`}
+            className={`vl-card${
+              audioDone
+                ? " is-done"
+                : audio?.state === "error"
+                  ? " is-error"
+                  : audio?.state === "paused" || audio?.state === "stopped"
+                    ? " is-paused"
+                    : audio?.active
+                      ? " is-running is-active"
+                      : ""
+            }`}
             id="stage-c"
             style={{ opacity: canDub || audioDone ? 1 : 0.62 }}
           >
@@ -660,7 +695,7 @@ export function App() {
                   </>
                 ) : (
                   <div className="vl-foot" style={{ marginTop: 0 }}>
-                    <Button variant="primary" icon="play" onClick={() => run("start", () => api.startTask("audio"))}>
+                    <Button variant="primary" icon="play" breathe onClick={() => run("start", () => api.startTask("audio"))}>
                       {t("startAudio")}
                     </Button>
                   </div>

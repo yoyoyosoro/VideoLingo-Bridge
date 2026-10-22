@@ -1,6 +1,7 @@
 import { useI18n } from "../i18n";
 import { Icon } from "../icons";
 import type { FlowState } from "../types";
+import type { CSSProperties } from "react";
 
 export type FlowItem = {
   target: string;
@@ -8,6 +9,8 @@ export type FlowItem = {
   titleKey: string;
   state: FlowState;
   sub: string;
+  /** 0–100; only drawn while the stage is running. */
+  progress?: number;
 };
 
 const MARK: Record<FlowState, "check" | "lock" | null> = {
@@ -39,6 +42,7 @@ export function FlowBar({ items, onJump }: { items: FlowItem[]; onJump: (target:
             key={item.target}
             type="button"
             className={`vl-flow-item ${STATE_CLASS[item.state]}`}
+            style={item.state === "running" ? ({ "--p": `${item.progress ?? 0}%` } as CSSProperties) : undefined}
             onClick={() => item.state !== "locked" && onJump(item.target)}
             aria-disabled={item.state === "locked"}
           >
