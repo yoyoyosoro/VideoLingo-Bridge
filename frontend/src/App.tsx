@@ -330,7 +330,7 @@ export function App() {
           <FlowBar items={flowItems} onJump={jump} />
 
           {/* Stage A — media */}
-          <section className={`vl-card${loaded ? " is-done" : " is-active"}`} id="stage-a">
+          <section className={`vl-card${loaded ? " is-done" : ""}`} id="stage-a">
             <CardHead
               badge="a"
               title={t("stageA")}

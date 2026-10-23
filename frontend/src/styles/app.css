@@ -30,6 +30,9 @@ a:hover { text-decoration: underline; }
    cross-fades the two snapshots, which reads as a muddy slow-down mid-way. */
 ::view-transition-old(root),
 ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* The group animation is a separate 250ms default; leaving it on makes two
+   animations fight over the snapshot near the end of the reveal. */
+::view-transition-group(root) { animation: none; }
 
 /* ---------- ambient aurora ---------- */
 .vl-aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
@@ -193,28 +196,23 @@ html[data-vl-theme="light"] .vl-tt-sun { color: var(--vl-primary-text); }
   box-shadow: var(--vl-shadow);
   animation: vl-up .55s var(--vl-ease-out) both;
 }
-.vl-card.is-active { border-color: var(--vl-primary-line); }
-.vl-card.is-paused { border-color: var(--vl-warning-line); }
-.vl-card.is-done { border-color: var(--vl-success-line); }
-.vl-card.is-error { border-color: var(--vl-danger-line); }
-/* The status highlight is a hairline across the flat part of the top edge:
-   inset past the 12px corners so it never paints over them, and it grows out
-   from the centre instead of snapping on with the state change. */
+/* The full border stays neutral in every state. Only the flat part of the top
+   edge lights up, as a 1px hairline inset past the 12px corners. Each state has
+   its own animation-name so the reveal replays when the state changes. */
 .vl-card::before {
   content: ""; position: absolute; top: -1px; left: 12px; right: 12px; height: 1px;
-  opacity: 0; transform: scaleX(.08); transform-origin: 50% 50%;
-  transition: opacity .3s var(--vl-ease-out), transform .55s var(--vl-ease-out), background-color .35s var(--vl-ease-out);
+  opacity: 0; transform: scaleX(0); transform-origin: 50% 50%;
+  pointer-events: none;
+  transition: opacity .2s var(--vl-ease-out);
 }
-.vl-card.is-active::before { opacity: 1; transform: none; background-color: var(--vl-primary); }
-.vl-card.is-paused::before { opacity: 1; transform: none; background-color: var(--vl-warning); }
-.vl-card.is-done::before { opacity: 1; transform: none; background-color: var(--vl-success); }
-.vl-card.is-error::before { opacity: 1; transform: none; background-color: var(--vl-danger); }
+.vl-card.is-active::before { background-color: var(--vl-primary); animation: vl-line-active .7s var(--vl-ease-out) both; }
+.vl-card.is-paused::before { background-color: var(--vl-warning); animation: vl-line-paused .7s var(--vl-ease-out) both; }
+.vl-card.is-done::before { background-color: var(--vl-success); animation: vl-line-done .7s var(--vl-ease-out) both; }
+.vl-card.is-error::before { background-color: var(--vl-danger); animation: vl-line-error .7s var(--vl-ease-out) both; }
 /* while a stage is actually running its top edge sweeps instead of sitting still */
-.vl-card.is-running { border-color: color-mix(in srgb, var(--vl-primary) 45%, var(--vl-border)); box-shadow: var(--vl-shadow), 0 0 0 1px color-mix(in srgb, var(--vl-primary) 18%, transparent), 0 18px 50px -24px var(--vl-glow); }
 .vl-card.is-running::before {
-  opacity: 1;
   background: linear-gradient(90deg, transparent, var(--vl-primary), var(--vl-accent), transparent) 0 0 / 50% 100% no-repeat;
-  animation: vl-sweep 2.4s linear infinite;
+  animation: vl-line-running .7s var(--vl-ease-out) both, vl-sweep 2.4s linear infinite;
 }
 
 .vl-card-head { display: flex; align-items: center; gap: 12px; margin: -18px -20px 0; padding: 15px 20px; border-bottom: 1px solid var(--vl-border); }
@@ -766,6 +764,11 @@ html[data-vl-theme="light"] .vl-audio { color-scheme: light; }
 @keyframes vl-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @keyframes vl-stripes { to { background-position: 22.6px 0; } }
 @keyframes vl-grow { from { width: var(--from); } }
+@keyframes vl-line-active { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
+@keyframes vl-line-paused { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
+@keyframes vl-line-done { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
+@keyframes vl-line-error { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
+@keyframes vl-line-running { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
 @keyframes vl-ring { to { transform: scale(1.9); opacity: 0; } }
 @keyframes vl-shake { 20%, 60% { transform: translateX(-3px); } 40%, 80% { transform: translateX(3px); } }
 
@@ -778,4 +781,7 @@ html[data-vl-theme="light"] .vl-audio { color-scheme: light; }
   .vl-steps li.failed .vl-step-dot, .vl-card.is-running::before,
   .vl-bar i::after, .vl-chip.pulse::before, .vl-btn.breathe,
   .vl-flow-item.running .vl-flow-num::before, .vl-alert.success svg { animation: none; }
+  .vl-card.is-active::before, .vl-card.is-paused::before,
+  .vl-card.is-done::before, .vl-card.is-error::before,
+  .vl-card.is-running::before { animation: none; opacity: 1; transform: none; }
 }

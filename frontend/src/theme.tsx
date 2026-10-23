@@ -67,16 +67,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
       const x = origin.left + origin.width / 2;
       const y = origin.top + origin.height / 2;
-      const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+      const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y)) + 2;
 
       const vt = doc.startViewTransition(() => setTheme(next));
       vt.ready
         .then(() => {
           const opts: KeyframeAnimationOptions = {
-            duration: 520,
-            // Standard ease-in-out curve: no long slow tail in the middle of the
-            // reveal, which the old strong ease-out produced.
-            easing: "cubic-bezier(.4, 0, .2, 1)",
+            duration: 440,
+            // Gentle S-curve; still moving at the end so the last corner does
+            // not look like a pause followed by a jump.
+            easing: "cubic-bezier(.35, .2, .65, .8)",
           };
           (opts as KeyframeAnimationOptions & { pseudoElement: string }).pseudoElement =
             "::view-transition-new(root)";
