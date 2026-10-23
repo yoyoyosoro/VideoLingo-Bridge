@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 type Theme = "dark" | "light";
 
@@ -30,8 +30,12 @@ function readTheme(): Theme {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(readTheme);
+  // Read by toggle so two clicks in quick succession cannot both compute the
+  // same "next" from a stale render.
+  const themeRef = useRef(theme);
 
   useEffect(() => {
+    themeRef.current = theme;
     document.documentElement.setAttribute("data-vl-theme", theme);
   }, [theme]);
 
@@ -46,7 +50,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const toggle = useCallback(
     (origin?: DOMRect) => {
-      const next: Theme = theme === "light" ? "dark" : "light";
+      const next: Theme = themeRef.current === "light" ? "dark" : "light";
+      themeRef.current = next;
       try {
         localStorage.setItem(STORAGE_KEY, next);
       } catch {
@@ -68,8 +73,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       vt.ready
         .then(() => {
           const opts: KeyframeAnimationOptions = {
-            duration: 650,
-            easing: "cubic-bezier(.22,1,.36,1)",
+            duration: 520,
+            // Standard ease-in-out curve: no long slow tail in the middle of the
+            // reveal, which the old strong ease-out produced.
+            easing: "cubic-bezier(.4, 0, .2, 1)",
           };
           (opts as KeyframeAnimationOptions & { pseudoElement: string }).pseudoElement =
             "::view-transition-new(root)";
@@ -82,7 +89,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
           /* older browsers: plain switch already applied */
         });
     },
-    [theme],
+    [],
   );
 
   const value = useMemo(() => ({ theme, toggle }), [theme, toggle]);

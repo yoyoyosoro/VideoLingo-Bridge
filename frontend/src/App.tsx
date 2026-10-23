@@ -30,6 +30,7 @@ export function App() {
   const [url, setUrl] = useState("");
   const [resolution, setResolution] = useState("1080p");
   const [dragging, setDragging] = useState(false);
+  const [srtDragging, setSrtDragging] = useState(false);
   const [uploadPct, setUploadPct] = useState<number | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [srtPick, setSrtPick] = useState<string[] | null>(null);
@@ -38,6 +39,7 @@ export function App() {
   const mediaInput = useRef<HTMLInputElement>(null);
   const srtInput = useRef<HTMLInputElement>(null);
   const dragDepth = useRef(0);
+  const srtDragDepth = useRef(0);
 
   const refresh = useCallback(async () => {
     const [mediaInfo, taskSnapshot, downloadList] = await Promise.all([api.media(), api.tasks(), api.downloads()]);
@@ -162,6 +164,14 @@ export function App() {
       setUploadPct(null);
       setBusy(null);
     }
+  };
+
+  const uploadSrt = (file: File) => {
+    if (!/\.srt$/i.test(file.name)) {
+      setError(t("srtOnlyError"));
+      return;
+    }
+    void run("srt", () => api.uploadSourceSrt(file));
   };
   const text = tasks?.text;
   const audio = tasks?.audio;
@@ -314,7 +324,7 @@ export function App() {
           {!apiDown && warm === false ? <Alert kind="info" title={t("warmTitle")} body={t("warmBody")} /> : null}
           {error ? <Alert kind="error" title={t("errorLabel")} body={<span className="mono">{error}</span>} /> : null}
           {busy ? (
-            <Alert kind="info" title={t(busy === "upload" ? "uploading" : busy === "url" ? "downloading" : "starting")} />
+            <Alert kind="info" title={t(busy === "upload" || busy === "srt" ? "uploading" : busy === "url" ? "downloading" : "starting")} />
           ) : null}
 
           <FlowBar items={flowItems} onJump={jump} />
@@ -433,19 +443,65 @@ export function App() {
                       },
                     ]}
                   />
-                  <div className="vl-row">
+                  <div className="vl-srt">
+                    <SubTitle>{t("originalSubtitles")}</SubTitle>
                     {official ? (
-                      <Button icon="x" onClick={() => run("srt", () => api.clearSourceSrt())}>
-                        {t("removeSrt")}
-                      </Button>
+                      <div className="vl-file-pill">
+                        <span className="ico"><Icon name="check" size={16} /></span>
+                        <div className="txt">
+                          <b>{t("srtSelected")}{media?.source_srt_name ?? ""}</b>
+                          <span>{t("srtSelectedBody")}</span>
+                        </div>
+                      </div>
                     ) : (
-                      <Button icon="download" onClick={() => srtInput.current?.click()}>
-                        {t("officialSrt")}
-                      </Button>
+                      <>
+                        <div
+                          className={`vl-drop vl-drop-srt${srtDragging ? " drag" : ""}`}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => srtInput.current?.click()}
+                          onKeyDown={(event) => event.key === "Enter" && srtInput.current?.click()}
+                          onDragEnter={(event) => {
+                            event.preventDefault();
+                            srtDragDepth.current += 1;
+                            setSrtDragging(true);
+                          }}
+                          onDragOver={(event) => {
+                            event.preventDefault();
+                            setSrtDragging(true);
+                          }}
+                          onDragLeave={() => {
+                            srtDragDepth.current = Math.max(0, srtDragDepth.current - 1);
+                            if (srtDragDepth.current === 0) setSrtDragging(false);
+                          }}
+                          onDrop={(event) => {
+                            event.preventDefault();
+                            srtDragDepth.current = 0;
+                            setSrtDragging(false);
+                            const file = event.dataTransfer.files?.[0];
+                            if (file) uploadSrt(file);
+                          }}
+                        >
+                          <Icon name="subtitles" size={18} className="vl-drop-ico" />
+                          <span className="vl-drop-txt">
+                            <b>{t("srtDrop")}</b>
+                            <span>{t("srtDropHint")}</span>
+                          </span>
+                          <span className="vl-btn">{t("browseFiles")}</span>
+                        </div>
+                        <span className="vl-hint">{t("srtNotUploaded")}</span>
+                      </>
                     )}
-                    <Button icon="trash" onClick={() => run("clear", () => api.clearMedia())}>
-                      {t("deleteMedia")}
-                    </Button>
+                    <div className="vl-row">
+                      {official ? (
+                        <Button icon="x" onClick={() => run("srt", () => api.clearSourceSrt())}>
+                          {t("removeSrt")}
+                        </Button>
+                      ) : null}
+                      <Button icon="trash" onClick={() => run("clear", () => api.clearMedia())}>
+                        {t("deleteMedia")}
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -590,8 +646,8 @@ export function App() {
                   </>
                 ) : (
                   <>
-                    <div className="vl-field">
-                      <label className="vl-label" htmlFor="video-style">
+                    <div className="vl-field vl-field-flush">
+                      <label className="vl-sub-title" htmlFor="video-style">
                         {t("voice")}
                       </label>
                       <textarea
@@ -651,7 +707,7 @@ export function App() {
             />
             <div className="vl-cols" style={{ marginTop: 14 }}>
               <StepList title={t("steps")} steps={audio?.steps ?? []} stateText={stepStates(audio)} />
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div className="vl-col-settings" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <MetaList
                   rows={[
                     { label: t("tts"), value: ttsMethodLabel(asString(config?.values["tts_method"], "azure_tts"), t) },
@@ -722,7 +778,7 @@ export function App() {
             hidden
             onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file) void run("srt", () => api.uploadSourceSrt(file));
+              if (file) uploadSrt(file);
               event.target.value = "";
             }}
           />

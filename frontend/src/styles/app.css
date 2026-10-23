@@ -26,6 +26,11 @@ a:hover { text-decoration: underline; }
 .mono { font-family: "Cascadia Mono", "JetBrains Mono", Consolas, monospace; font-size: 12.5px; }
 .muted { color: var(--vl-text-3); }
 
+/* The circular reveal is the whole transition; without this the browser also
+   cross-fades the two snapshots, which reads as a muddy slow-down mid-way. */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
 /* ---------- ambient aurora ---------- */
 .vl-aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .vl-aurora::before,
@@ -192,14 +197,18 @@ html[data-vl-theme="light"] .vl-tt-sun { color: var(--vl-primary-text); }
 .vl-card.is-paused { border-color: var(--vl-warning-line); }
 .vl-card.is-done { border-color: var(--vl-success-line); }
 .vl-card.is-error { border-color: var(--vl-danger-line); }
+/* The status highlight is a hairline across the flat part of the top edge:
+   inset past the 12px corners so it never paints over them, and it grows out
+   from the centre instead of snapping on with the state change. */
 .vl-card::before {
-  content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 2px;
-  border-radius: 12px 12px 0 0; opacity: 0; transition: opacity .2s;
+  content: ""; position: absolute; top: -1px; left: 12px; right: 12px; height: 1px;
+  opacity: 0; transform: scaleX(.08); transform-origin: 50% 50%;
+  transition: opacity .3s var(--vl-ease-out), transform .55s var(--vl-ease-out), background-color .35s var(--vl-ease-out);
 }
-.vl-card.is-active::before { opacity: 1; background: var(--vl-primary); }
-.vl-card.is-paused::before { opacity: 1; background: var(--vl-warning); }
-.vl-card.is-done::before { opacity: 1; background: var(--vl-success); }
-.vl-card.is-error::before { opacity: 1; background: var(--vl-danger); }
+.vl-card.is-active::before { opacity: 1; transform: none; background-color: var(--vl-primary); }
+.vl-card.is-paused::before { opacity: 1; transform: none; background-color: var(--vl-warning); }
+.vl-card.is-done::before { opacity: 1; transform: none; background-color: var(--vl-success); }
+.vl-card.is-error::before { opacity: 1; transform: none; background-color: var(--vl-danger); }
 /* while a stage is actually running its top edge sweeps instead of sitting still */
 .vl-card.is-running { border-color: color-mix(in srgb, var(--vl-primary) 45%, var(--vl-border)); box-shadow: var(--vl-shadow), 0 0 0 1px color-mix(in srgb, var(--vl-primary) 18%, transparent), 0 18px 50px -24px var(--vl-glow); }
 .vl-card.is-running::before {
@@ -381,6 +390,10 @@ html[data-vl-theme="light"] .vl-tt-sun { color: var(--vl-primary-text); }
 
 /* ---------- form fields ---------- */
 .vl-field { display: flex; flex-direction: column; gap: 6px; }
+/* A field whose heading must line up with the step-list title in the other
+   column: the heading uses .vl-sub-title (same line box and margins), and the
+   flex gap is dropped so the first control starts level with the step list. */
+.vl-field-flush { gap: 0; }
 .vl-label { font-size: 13px; font-weight: 500; color: var(--vl-text-2); }
 .vl-input {
   width: 100%; font: inherit; font-size: 13.5px; color: var(--vl-text);
@@ -485,6 +498,38 @@ html[data-vl-theme="light"] .vl-audio { color-scheme: light; }
 
 .vl-upload { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--vl-text-2); }
 .vl-upload .vl-bar { height: 5px; }
+
+/* ---------- official SRT: drop zone + selected-file pill ---------- */
+/* 29.375px = .vl-sub-title line box (19.375) + 2px top margin + 8px bottom
+   margin, so the right column starts level with the step list on the left. */
+.vl-col-settings { padding-top: 29.375px; }
+.vl-srt { display: flex; flex-direction: column; gap: 8px; }
+.vl-drop-srt {
+  flex-direction: row; align-items: center; gap: 12px;
+  padding: 12px 14px; text-align: left;
+}
+.vl-drop-srt .vl-drop-ico { flex: none; }
+.vl-drop-txt { display: flex; flex-direction: column; gap: 1px; flex: 1 1 auto; min-width: 0; }
+.vl-drop-txt b { font-size: 13.5px; }
+.vl-drop-txt span { font-size: 12px; }
+.vl-drop-srt .vl-btn {
+  flex: none; pointer-events: none;
+  height: 32px; padding: 0 14px; font-size: 13px; color: var(--vl-text);
+}
+.vl-hint { font-size: 12px; color: var(--vl-text-3); }
+.vl-file-pill {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--vl-success-line); background: var(--vl-success-soft);
+  animation: vl-up .4s var(--vl-ease-out) both;
+}
+.vl-file-pill .ico {
+  width: 34px; height: 34px; border-radius: 8px; flex: none;
+  display: grid; place-items: center;
+  background: var(--vl-surface); color: var(--vl-success);
+}
+.vl-file-pill .txt { flex: 1 1 auto; min-width: 0; }
+.vl-file-pill .txt b { display: block; font-weight: 500; color: var(--vl-text); word-break: break-all; }
+.vl-file-pill .txt span { font-size: 12.5px; color: var(--vl-text-2); }
 
 /* native media controls follow the active theme */
 html[data-vl-theme="dark"] .vl-video,
