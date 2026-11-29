@@ -1,3 +1,5 @@
+> **VideoLingo Bridge (`custom`)**: New frontend / 新界面与 Agent 安装步骤见[仓库 README](../../../README.md)。本页主要介绍 Streamlit 和原有处理流程。
+
 # VideoLingo: Connecting the World, Frame by Frame
 
 ## 🌟 Overview ([Try VideoLingo Now!](https://videolingo.io))
@@ -63,8 +65,8 @@ Install [Git](https://git-scm.com/downloads), [uv](https://docs.astral.sh/uv/get
 1. Clone the repository
 
 ```bash
-git clone https://github.com/Huanshere/VideoLingo.git
-cd VideoLingo
+git clone --branch custom --single-branch https://github.com/yoyoyosoro/VideoLingo-Bridge.git
+cd VideoLingo-Bridge
 ```
 
 2. Create the Python 3.13 environment and install dependencies

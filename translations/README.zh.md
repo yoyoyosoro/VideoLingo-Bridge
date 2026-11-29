@@ -1,3 +1,5 @@
+> **VideoLingo Bridge (`custom`)**: Installation and Agent setup instructions / 自定义版安装与 Agent 指引：[README](../README.md)。下方保留原项目功能介绍。
+
 <div align="center">
 
 <img src="/docs/logo.png" alt="VideoLingo Logo" height="140">
@@ -101,8 +103,8 @@ uv 自动下载 Python 3.13 并创建隔离的 `.venv`，下面的命令不需�
 1. 克隆仓库
 
 ```bash
-git clone https://github.com/Huanshere/VideoLingo.git
-cd VideoLingo
+git clone --branch custom --single-branch https://github.com/yoyoyosoro/VideoLingo-Bridge.git
+cd VideoLingo-Bridge
 ```
 
 2. 创建环境并安装依赖

@@ -7,14 +7,28 @@
 
 ## 启动
 
+先按[根目录 README](../README.md)配置 FFmpeg 7 共享库，并执行
+`uv run --no-project --python 3.13 setup_env.py` 创建项目环境。
+`requirements.txt` 已明确声明 FastAPI、Uvicorn、python-multipart 和 Pydantic。
+已有环境使用 `.venv\Scripts\python.exe installer.py --yes` 同步，
+再运行 `.venv\Scripts\python.exe installer.py --check`。
+
 ```powershell
 # 项目根目录
 .venv\Scripts\python.exe server\serve.py     # http://127.0.0.1:8000
 ```
 
-前端另开一个终端：`cd frontend && npm run dev`（5180，`/api` 自动代理到 8000）。
+macOS / Linux 使用 `.venv/bin/python server/serve.py`。
+前端另开一个终端，先进入 `frontend`，首次执行 `npm ci`，再执行 `npm run dev`。
+需安装 Node.js（推荐 24，兼容范围 `^20.19.0 || >=22.12.0`）和 npm。
+打开 **http://localhost:5180**，`/api` 自动代理到 8000。两个终端都需保持运行，
+停止时分别按 `Ctrl+C`。不要同时从新旧界面运行处理任务。
 
-首次启动要加载处理引擎（torch/whisperx），可能要几十秒；`/api/health` 的 `warm` 字段会变成 `true`，前端在此之前显示"预热中"。
+首次启动会后台预加载处理引擎（torch/whisperx），可能要几十秒甚至更久。
+检查 `http://127.0.0.1:8000/api/health` 及
+`http://localhost:5180/api/health`，两者应返回 `ok: true`，用来确认后端和代理连接。
+`warm` 表示预加载结束；当前实现会忽略预加载异常，所以 `warm: true` 不能证明
+处理依赖全部可用。环境检查和真实素材验收方式见根目录 README。
 
 ## 接口
 

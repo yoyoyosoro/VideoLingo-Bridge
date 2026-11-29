@@ -16,6 +16,30 @@ Use `python installer.py --upgrade` (inside the environment) or
 `python setup_env.py --shared --upgrade` to refresh dependencies within the declared
 ranges. Normal startup checks do not unconditionally upgrade dependencies.
 `OneKeyStart.bat --check-only` reports health without repairing or launching the app.
+The separate `OneKeyStart_uv.bat --check-only` only verifies the selected Python
+and the Streamlit import. For an explicit environment check, use that
+environment's Python to run `installer.py --check`.
+
+### Local API bridge and new frontend
+
+The `custom` branch also contains a React/Vite frontend and a FastAPI bridge.
+`requirements.txt` declares FastAPI, Uvicorn, python-multipart (file uploads),
+and Pydantic (request models), so the common installer installs both Python
+entry points. Existing environments must rerun `installer.py --yes` after this
+requirements change; do not suppress the outdated-install-state warning.
+
+The new frontend additionally needs Node.js and npm; Node.js 24 is recommended.
+The declared engine range matches Vite 7: `^20.19.0 || >=22.12.0`. From
+`frontend/`, run `npm ci` once, then `npm run dev`. Run `server/serve.py` with
+the application environment's Python in another terminal. Open
+`http://localhost:5180`; Vite proxies `/api` to `127.0.0.1:8000`.
+Both processes must remain running. Existing BAT files and the Docker recipe
+still launch Streamlit, not the new frontend. Complete steps and acceptance
+boundaries are in the [root README](../README.md).
+
+The health endpoint's `warm` flag indicates preload completion only. Preload
+exceptions can be ignored by the current implementation; this flag does not
+replace environment checks or a real processing test.
 
 ### Why the GPU stack remains matched
 

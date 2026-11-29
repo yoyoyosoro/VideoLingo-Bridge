@@ -1,3 +1,5 @@
+> **VideoLingo Bridge (`custom`)**: New frontend / 新界面与 Agent 安装步骤见[仓库 README](../../../README.md)。本页主要介绍 Streamlit 和原有处理流程。
+
 # VideoLingo: 连接世界的每一帧
 
 **QQ 群：875297969**
@@ -65,8 +67,8 @@ https://github.com/user-attachments/assets/47d965b2-b4ab-4a0b-9d08-b49a7bf3508c
 1. 克隆仓库
 
 ```bash
-git clone https://github.com/Huanshere/VideoLingo.git
-cd VideoLingo
+git clone --branch custom --single-branch https://github.com/yoyoyosoro/VideoLingo-Bridge.git
+cd VideoLingo-Bridge
 ```
 
 2. 创建 Python 3.13 环境并安装依赖

@@ -1,7 +1,17 @@
 # VideoLingo 前端（迁移中）
 
 React + TypeScript + Vite 的新前端，通过 `server/` 的本地 API 调用现有处理流程。
-Streamlit 界面仍然可用，两者互不影响。
+Streamlit 旧界面仍然可用，两者共用同一套处理流程、配置和输出文件。
+
+## 安装前准备
+
+先按[根目录 README](../README.md)安装 Git、uv、FFmpeg 7 共享库及项目 Python 环境。
+`setup_env.py` 也会安装后端需要的 FastAPI、Uvicorn、python-multipart 和 Pydantic，
+不需要另外寻找后端依赖清单。已有环境在项目根目录运行
+`.venv\Scripts\python.exe installer.py --yes` 同步依赖。
+
+前端另需 Node.js 和 npm。推荐 Node.js 24；最低版本范围为 `^20.19.0 || >=22.12.0`，
+与 Vite 7 一致。先检查 `node --version` 和 `npm --version`。
 
 ## 运行（两个终端）
 
@@ -11,11 +21,21 @@ Streamlit 界面仍然可用，两者互不影响。
 
 # 终端 2：前端
 cd frontend
-npm install
-npm run dev                                    # http://127.0.0.1:5180
+npm ci                                         # 首次安装或依赖更新后执行
+npm run dev                                    # http://localhost:5180
 ```
 
-`npm run build` 做类型检查并产出 `dist/`。
+macOS / Linux 的后端命令为 `.venv/bin/python server/serve.py`，在项目根目录运行。
+两个终端都要保持打开，停止时分别按 `Ctrl+C`。下次使用直接执行两个启动命令。
+新旧界面共用配置和输出目录，不要同时处理任务。
+
+Vite 可能只监听 IPv6 的 localhost，优先打开 **http://localhost:5180**。
+后端 `http://127.0.0.1:8000/api/health` 和经前端代理的
+`http://localhost:5180/api/health` 都应返回 `ok: true`。`warm: true` 不是完整处理验收；
+还需按根目录 README 完成环境检查，并在使用者同意后验证一段真实素材。
+
+`npm run build` 做类型检查并产出 `dist/`，不会启动 Python 后端。尚无新界面的
+双击启动或打包安装入口；现有 BAT 文件仍启动 Streamlit 旧界面。
 
 ## 调试参数
 
@@ -44,6 +64,10 @@ npm run dev                                    # http://127.0.0.1:5180
   细节与和设计稿的差异见 `docs/apple-skin-notes.md`。
 
 ## 还没做
+
+- Claude 皮肤的卡片顶部高亮和深浅色圆形切换仍待用户验收，不标记为已解决。
+- 设置抽屉尚未覆盖旧侧栏全部选项，包括推理强度、提示缓存和刷新模型列表。
+  需要完整设置时使用旧界面；具体状态见[交接文档](../docs/handoff-ui-migration.md)。
 
 - 与现有 Streamlit 界面逐屏像素对比。
 - 设计稿里的 Hero 横幅、双语字幕只读表格、声波均衡器、已归档面板、敲击音效（前三项属于

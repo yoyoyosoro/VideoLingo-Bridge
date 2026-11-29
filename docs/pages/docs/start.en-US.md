@@ -1,3 +1,5 @@
+> **VideoLingo Bridge (`custom`)**: New frontend / 新界面与 Agent 安装步骤见[仓库 README](../../../README.md)。本页主要介绍 Streamlit 和原有处理流程。
+
 # 🚀 Getting Started
 
 ## 📋 API Configuration
@@ -153,8 +155,8 @@ uv provisions Python 3.13 in `.venv`. Existing application environments are supp
 
 1. Clone the project:
    ```bash
-   git clone https://github.com/Huanshere/VideoLingo.git
-   cd VideoLingo
+   git clone --branch custom --single-branch https://github.com/yoyoyosoro/VideoLingo-Bridge.git
+   cd VideoLingo-Bridge
    ```
 
 2. Create the environment and install dependencies:
