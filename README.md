@@ -95,7 +95,7 @@ npm ci        # 仅首次或依赖更新时需要
 npm run dev
 ```
 
-打开浏览器访问：**http://localhost:5180**（请使用 `localhost` 而非 `127.0.0.1`），在右上角设置中填入你的 API 地址、Key 和模型即可使用。
+打开浏览器访问：`http://localhost:5180`（请使用 `localhost` 而非 `127.0.0.1`），在右上角设置中填入你的 API 地址、Key 和模型即可使用。
 
 - **健康检查**：`http://127.0.0.1:8000/api/health`（后端）与 `http://localhost:5180/api/health`（前端代理）均返回 JSON 即正常。
 - **停止服务**：在两个终端中分别按 `Ctrl+C`。
